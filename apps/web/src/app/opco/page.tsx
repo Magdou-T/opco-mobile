@@ -50,11 +50,11 @@ export default function OpcoIndexPage() {
       <DonneesStructurees graphe={GRAPHE} />
       <header className="border-b border-filet/70">
         <div className="mx-auto max-w-6xl px-4 pt-10 pb-12 sm:px-6 md:pt-14 md:pb-16">
-          <p className="surtitre">Le répertoire · critères 2026</p>
-          <h1 className="mt-5 max-w-4xl text-affiche font-bold text-texte">
+          <p className="surtitre apparition">Le répertoire · critères 2026</p>
+          <h1 className="apparition mt-5 max-w-4xl text-affiche font-bold text-texte [--delai:60ms]">
             Les {OPCOS.length} <span className="mark">opérateurs</span> de compétences
           </h1>
-          <p className="mt-5 max-w-2xl text-chapeau text-texte-doux">
+          <p className="apparition mt-5 max-w-2xl text-chapeau text-texte-doux [--delai:140ms]">
             En règle générale, une entreprise relève d&apos;un seul OPCO, celui de sa convention collective (code IDCC). Chaque fiche
             rassemble les barèmes publiés, leur source officielle et les dispositifs complémentaires&nbsp;: certains
             s&apos;ajoutent à votre budget, d&apos;autres ont leur propre enveloppe ou remplacent le plan de développement
@@ -79,7 +79,7 @@ export default function OpcoIndexPage() {
           <div className="grid gap-3 sm:grid-cols-2 sm:gap-4 lg:grid-cols-3 xl:grid-cols-4">
             <ul role="list" className="contents">
               {OPCOS.map((o) => (
-                <Card as="li" key={o.slug} interactive padding="none" className="group flex min-w-0 flex-col">
+                <Card as="li" key={o.slug} interactive padding="none" className="revele group flex min-w-0 flex-col">
                   <div className="flex flex-1 flex-col p-5">
                     <h3 className="pr-8 text-lg leading-snug font-bold tracking-[-0.01em] text-texte">
                       <Link href={`/opco/${o.slug}/`} className="lien-etendu">
@@ -101,7 +101,7 @@ export default function OpcoIndexPage() {
                 </Card>
               ))}
             </ul>
-            <Card tone="teintee" interactive padding="none" className="group flex flex-col">
+            <Card tone="teintee" interactive padding="none" className="revele group flex flex-col">
               <div className="flex flex-1 flex-col p-5">
                 <p className="pr-8 font-display text-lg leading-snug font-bold tracking-[-0.01em] text-texte">
                   <Link href="/simulateur/" className="lien-etendu">

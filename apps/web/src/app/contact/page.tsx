@@ -25,13 +25,13 @@ export default function ContactPage() {
       <DonneesStructurees graphe={GRAPHE} />
       <header className="border-b border-filet/70">
         <div className="mx-auto max-w-6xl px-4 pt-10 pb-12 sm:px-6 md:pt-14 md:pb-16">
-          <p className="surtitre">Contact · réponse sous 48&nbsp;h ouvrées</p>
-          <h1 className="mt-5 max-w-4xl text-affiche font-bold text-texte">
+          <p className="surtitre apparition">Contact · réponse sous 48&nbsp;h ouvrées</p>
+          <h1 className="apparition mt-5 max-w-4xl text-affiche font-bold text-texte [--delai:60ms]">
             Parlons de votre
             <br />
             projet de <span className="mark">formation</span>
           </h1>
-          <p className="mt-6 max-w-2xl text-chapeau text-texte-doux">
+          <p className="apparition mt-6 max-w-2xl text-chapeau text-texte-doux [--delai:140ms]">
             Un doute sur votre OPCO, un dossier de prise en charge à monter, un besoin de formation pour vos
             équipes&nbsp;: décrivez votre situation, un conseiller formation vous répond sous 48&nbsp;h ouvrées.
           </p>

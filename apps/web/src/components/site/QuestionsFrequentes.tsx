@@ -20,7 +20,7 @@ export function QuestionsFrequentes({
   sansTitre?: boolean;
 }) {
   const liste = (
-    <div className={sansTitre ? 'border-b border-filet' : 'mt-6 border-b border-filet'}>
+    <div className={sansTitre ? 'cascade border-b border-filet' : 'cascade mt-6 border-b border-filet'}>
       {questions.map((q) => (
         <div key={q.question} className="border-t border-filet py-5">
           <h3 className="text-xl leading-snug text-texte">{typo(q.question)}</h3>
@@ -32,7 +32,7 @@ export function QuestionsFrequentes({
   if (sansTitre) return liste;
   const idTitre = `titre-${id}`;
   return (
-    <section id={id} aria-labelledby={idTitre} className="rule-double pt-6">
+    <section id={id} aria-labelledby={idTitre} className="rule-double trace pt-6">
       <TitreDeSection id={idTitre} titre={titre} />
       {liste}
     </section>

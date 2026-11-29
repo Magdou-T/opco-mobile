@@ -2,6 +2,7 @@ import type { ReactNode } from 'react';
 import Link from 'next/link';
 import { FilDAriane } from '@/components/site/FilDAriane';
 import type { Etape } from '@/lib/donnees-structurees';
+import { delai } from '@/lib/apparition';
 import { dateFr } from '@/lib/format';
 import { BandeAppel } from '@/components/site/BandeAppel';
 import { Sommaire } from '@/components/site/Sommaire';
@@ -41,11 +42,15 @@ export function GuideHero({
             <FilDAriane page={fil.page} intermediaires={fil.intermediaires} />
           </div>
         )}
-        <p className="surtitre">{eyebrow}</p>
-        <h1 className="mt-5 max-w-4xl text-affiche font-bold text-texte">{typoDesEnfants(title)}</h1>
-        <p className="mt-6 max-w-2xl text-chapeau text-texte-doux">{typo(lead)}</p>
+        <p className="surtitre apparition">{eyebrow}</p>
+        <h1 className="apparition mt-5 max-w-4xl text-affiche font-bold text-texte" style={delai(60)}>
+          {typoDesEnfants(title)}
+        </h1>
+        <p className="apparition mt-6 max-w-2xl text-chapeau text-texte-doux" style={delai(140)}>
+          {typo(lead)}
+        </p>
         {revue && (
-          <p className="mt-6 text-sm text-texte-discret">
+          <p className="apparition mt-6 text-sm text-texte-discret" style={delai(220)}>
             Rédigé et vérifié par l&apos;équipe financementopco · mis à jour le{' '}
             <time dateTime={revue}>{dateFr(revue)}</time> ·{' '}
             <Link href="/a-propos/" className="lien">
@@ -76,7 +81,7 @@ export function GuideSection({
 }) {
   const idTitre = `titre-${id}`;
   return (
-    <section id={id} aria-labelledby={idTitre} className="rule-double pt-6">
+    <section id={id} aria-labelledby={idTitre} className="rule-double trace pt-6">
       <div className="flex items-start gap-4">
         <span
           aria-hidden="true"

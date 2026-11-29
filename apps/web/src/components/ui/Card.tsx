@@ -57,7 +57,8 @@ export function Card({
         'relative rounded-carte',
         TONS[tone],
         MARGES[padding],
-        interactive && 'transition-[border-color,background-color] duration-150 ease-out hover:border-encre',
+        interactive &&
+          'souleve transition-[border-color,background-color,translate,box-shadow] duration-150 ease-out hover:border-encre',
         className,
       )}
       {...props}

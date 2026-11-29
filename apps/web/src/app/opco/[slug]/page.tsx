@@ -76,7 +76,7 @@ function grapheDeFiche(opco: NonNullable<ReturnType<typeof getEmbeddedOpcoBySlug
 }
 
 /** Classes d'une section de la fiche : filet de section ponctué d'orange, au-dessus du titre. */
-const SECTION = 'rule-double pt-6';
+const SECTION = 'rule-double trace pt-6';
 
 export default async function OpcoFichePage({
   params,
@@ -141,9 +141,11 @@ export default async function OpcoFichePage({
 
           <div className="mt-6 grid gap-8 lg:mt-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,24rem)] lg:items-end lg:gap-14">
             <div>
-              <p className="surtitre">Fiche OPCO · critères 2026</p>
-              <h1 className="mt-4 text-affiche font-bold text-texte">{opco.name}</h1>
-              {opco.nom_complet && <p className="mt-3 max-w-2xl text-chapeau text-texte-doux">{typo(opco.nom_complet)}</p>}
+              <p className="surtitre apparition">Fiche OPCO · critères 2026</p>
+              <h1 className="apparition mt-4 text-affiche font-bold text-texte [--delai:60ms]">{opco.name}</h1>
+              {opco.nom_complet && (
+                <p className="apparition mt-3 max-w-2xl text-chapeau text-texte-doux [--delai:140ms]">{typo(opco.nom_complet)}</p>
+              )}
               {opco.derniere_verification && (
                 <p className="mt-5">
                   <Etiquette tone="turquoise">Barèmes vérifiés le {dateFr(opco.derniere_verification)}</Etiquette>

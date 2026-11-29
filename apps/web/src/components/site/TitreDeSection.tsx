@@ -8,7 +8,7 @@ import type { ReactNode } from 'react';
  */
 export function TitreDeSection({ id, titre, chapeau }: { id: string; titre: ReactNode; chapeau?: ReactNode }) {
   return (
-    <div className="max-w-3xl">
+    <div className="revele max-w-3xl">
       <h2
         id={id}
         tabIndex={-1}
