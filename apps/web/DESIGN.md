@@ -112,7 +112,8 @@ Chiffres : `.amount` (DM Mono 500, chiffres tabulaires) ; `.montant-cle` pour le
   ne reste que sur ce qui est rond par nature (puces de liste, bouton radio, indicateur de chargement qui tourne).
 - Aucune ombre douce (`shadow-douce` et `shadow-etiquette` ne dessinent rien). La seule ombre est celle, décalée et
   pleine, de la feuille : `.feuille` ou `shadow-flottante` (`10px 10px 0` en `#E4DED0`), réservée au plan de financement
-  et aux documents.
+  et aux documents. Au survol, un bouton plein ou une carte cliquable se soulève de 2 px et laisse voir la même ombre en
+  petit (`.souleve`, `3px 3px 0` en filet, bleu de Prusse foncé sur la bande d'appel) : section 7.
 - Filets : 1 px `filet` pour séparer ; filet encre au-dessus d'un titre de section (`.rule-double`) ; 1,5 px encre pour
   le contour d'un champ.
 - Largeur : contenu dans `max-w-6xl` (1 152 px) avec `px-4 sm:px-6` ; texte courant limité à `max-w-2xl` ou
@@ -137,7 +138,7 @@ un `<a>` pour une adresse externe (nouvel onglet annoncé aux lecteurs d'écran)
 |---|---|---|
 | `variant` | `primary` (bleu de Prusse plein, survol bleu foncé), `secondary` (encre plein), `ghost` (lien souligné bleu de Prusse), `inverse` (surligneur, texte encre, sur la bande bleue) | `primary` |
 | `size` | `sm` et `md` 44 px, `lg` 52 px | `md` |
-| `fleche` | flèche après le libellé, qui glisse au survol | |
+| `fleche` | flèche après le libellé, qui glisse de 4 px au survol | |
 | `icone` | nom d'icône avant le libellé | |
 | `pleineLargeur` | `true` ou `'mobile'` (pleine largeur sous 640 px) | |
 
@@ -148,12 +149,15 @@ un `<a>` pour une adresse externe (nouvel onglet annoncé aux lecteurs d'écran)
 ```
 
 Une seule action `primary` par zone. Le libellé dit ce qui se passe (« Trouver mes financements », pas « Valider »).
+Les variantes pleines (`primary`, `secondary`, `inverse`) portent `.souleve` : elles se soulèvent au survol et se
+reposent à l'appui (section 7). Un bouton `disabled` ou `aria-disabled` ne bouge pas.
 
 ### `Card` (`components/ui/Card.tsx`)
 
 `tone` : `plain` (feuille, filet), `teintee` (papier foncé, filet), `orange` et `turquoise` (aplat bleu de Prusse),
 `nuit` (aplat encre). `padding` : `none`, `sm`, `md`, `lg`. `as` : `div`, `article`, `section`, `aside`, `li`. Carte
-cliquable : `interactive` et, dedans, un lien `lien-etendu` qui porte le titre. Une carte claire remet `--focus` au bleu
+cliquable : `interactive` (elle se soulève au survol, `.souleve`) et, dedans, un lien `lien-etendu` qui porte le titre.
+Une carte claire remet `--focus` au bleu
 de Prusse, même posée sur une surface sombre ; dans un aplat, l'anneau se dessine à l'intérieur du bord, en surligneur.
 
 ### `Etiquette` (`components/ui/Etiquette.tsx`)
@@ -214,7 +218,7 @@ sigle écrit dans un texte du site l'est en toutes lettres suivies du sigle.
 
 Bande d'appel de fin de page : aplat bleu de Prusse (`surface-orange`), `h2` Newsreader blanc, phrase facultative en
 `texte-sur-prusse`, `Button` inverse. Une par page : l'accueil (« Cinq minutes pour chiffrer votre projet. ») et chaque
-guide.
+guide. Quand elle entre à l'écran, le titre paraît, puis le bouton, que deux ondes en surligneur entourent (`.anneau`).
 
 ```tsx
 <BandeAppel id="titre-appel" titre="Cinq minutes pour chiffrer votre projet." libelle="Trouver mes financements" />
@@ -223,7 +227,17 @@ guide.
 ### Plan de financement (accueil, `PlanDeFinancement` dans `app/page.tsx`)
 
 Une feuille (`.feuille`) : lignes `.ligne-montant` (libellé, `.pointilles`, montant en DM Mono), total sous un filet
-encre, la prise en charge en `.montant-cle`. Exemple étiqueté comme tel, montants fictifs.
+encre, la prise en charge en `.montant-cle`. Exemple étiqueté comme tel, montants fictifs. C'est une scène (section 7) :
+l'étiquette « Exemple » se pose comme un tampon, les lignes paraissent l'une après l'autre, les pointillés se tracent,
+les montants se comptent de zéro, le surligneur passe sous la prise en charge, la barre s'emplit ; la feuille se soulève
+au survol (`.feuille-vivante`).
+
+### Vignettes des étapes (accueil, `components/site/VignettesEtapes.tsx`)
+
+Une petite feuille au-dessus de chaque étape de la méthode, qui montre le simulateur à l'œuvre sur l'exemple du plan du
+haut de page : le nom de l'entreprise se tape dans le champ, les réponses se remplissent, la barre du plan s'emplit.
+Chacune porte l'étiquette « Exemple », reste muette pour les lecteurs d'écran (`aria-hidden`) et disparaît à
+l'impression (`.decor`). Mêmes montants fictifs que le plan : une vignette n'affirme rien de plus que lui.
 
 ### Classes signatures (`globals.css`)
 
@@ -245,8 +259,18 @@ encre, la prise en charge en `.montant-cle`. Exemple étiqueté comme tel, monta
 | `.surface-orange`, `.surface-turquoise` | aplat bleu de Prusse, texte blanc, focus surligneur |
 | `.surface-encre`, `.surface-nuit` | aplat encre, texte `texte-sur-encre`, focus surligneur |
 | `.aplat-turquoise` | ancien aplat de marque, devenu papier foncé (décor) |
-| `.apparition` | apparition douce (délai par la variable `--delai`) |
+| `.apparition` | apparition douce au chargement (délai par la variable `--delai`) ; l'accent `.mark` d'un titre qui la porte se surligne de gauche à droite |
 | `.devoilement` | la barre empilée des résultats se dévoile de gauche à droite |
+| `.revele` | l'élément monte de 10 px et paraît quand il entre à l'écran (`--delai`) |
+| `.cascade` | les enfants directs paraissent l'un après l'autre, à 70 ms d'écart (douze rangs au plus) |
+| `.trace` | le filet du haut se trace de gauche à droite ; s'emploie avec `.rule-double`, pas avec une bordure utilitaire |
+| `.scene`, `.scene-rejouable` | séquence jouée à l'entrée à l'écran ; rejouable, elle rejoue quand elle y revient |
+| `.scene-ligne`, `.scene-barre`, `.frappe`, `.curseur` | dans une scène : ligne qui paraît à son `--delai`, barre qui s'emplit, texte tapé lettre à lettre (`--lettres`), curseur qui clignote trois fois |
+| `[data-compte]` | dans une scène : montant compté de zéro à sa valeur |
+| `.tampon` | étiquette posée comme un tampon (elle arrive grande et de travers, puis se cale) |
+| `.anneau` | deux ondes en surligneur autour du bouton de la bande d'appel |
+| `.souleve`, `.feuille-vivante` | pièce qui se soulève au survol : bouton plein, carte cliquable ; feuille du plan d'exemple |
+| `.nav-trait` | trait bleu de Prusse qui se tire sous un lien de l'en-tête survolé |
 | `.reflet` | ancien balayage lumineux, retiré (classe sans effet, gardée pour les composants anciens) |
 
 ## 6. Aplats, couleurs des financeurs et icônes
@@ -265,9 +289,31 @@ encre, la prise en charge en `.montant-cle`. Exemple étiqueté comme tel, monta
 
 ## 7. Mouvement, accessibilité, impression
 
-- Mouvement sobre : apparition douce au chargement (0,5 s), barre des résultats qui se dévoile, flèche de bouton qui
-  glisse. Sous `prefers-reduced-motion: reduce`, tout s'arrête (état final immédiat), y compris le filet de l'en-tête lié
-  au défilement.
+- Mouvement (depuis novembre 2026, le site n'est plus immobile) : il sert à montrer le simulateur à l'œuvre et à rythmer
+  la lecture, jamais à décorer. Tout vient de `globals.css` (section « Mouvement »), de `lib/mouvement.ts` et du composant
+  `Mouvement` posé dans le gabarit ; aucune bibliothèque d'animation.
+  - Au chargement : surtitre, titre, chapeau et boutons de l'en-tête de page paraissent l'un après l'autre
+    (`.apparition`, 0,5 s) ; le surligneur passe sous l'accent du titre.
+  - Au défilement : titres et blocs paraissent (`.revele`), les listes en cascade (`.cascade`), les filets de section se
+    tracent (`.trace`), les étiquettes de fiabilité se posent comme des tampons (`.tampon`). Une révélation ne joue
+    qu'une fois ; le texte courant d'un guide n'est jamais masqué, seuls son titre et son filet s'animent.
+  - Scènes (`.scene`) : le plan de financement de l'accueil et les trois vignettes des étapes. Une scène dure moins de
+    cinq secondes, rejoue quand elle revient à l'écran et ne tourne jamais en boucle (WCAG 2.2.2 : rien à mettre en
+    pause).
+  - Au survol et à l'appui : bouton plein et carte cliquable qui se soulèvent (`.souleve`), flèche qui glisse, trait
+    sous les liens de l'en-tête (`.nav-trait`), feuille du plan qui se soulève.
+  - Sous l'en-tête, un trait bleu de Prusse de 2 px suit l'avancée de la lecture (CSS seul, `animation-timeline` ; absent
+    du simulateur, qui a sa progression, et des navigateurs qui ne connaissent pas cette propriété).
+  - Rien n'est masqué sans garantie de révélation : la feuille de style ne masque un élément que sous l'attribut
+    `data-mouvement` de la racine, posé avant l'affichage par un script de l'en-tête quand le mouvement est permis. Sans
+    JavaScript, rien n'est masqué. Si le script du site ne se charge pas, l'attribut est retiré au bout de 4 s. Un
+    élément présent à l'écran sans avoir passé la ligne d'entrée (bas de page, mode intégré) est révélé au bout de
+    700 ms. Le contenu ajouté après coup (changement de page, écran de résultats) est suivi à son tour.
+  - Sous `prefers-reduced-motion: reduce`, tout s'arrête : l'attribut n'est pas posé, les animations et les transitions
+    tombent à l'état final, les pièces ne se soulèvent plus, le trait de lecture et le filet de l'en-tête liés au
+    défilement sont figés. À l'impression, aucun état masqué.
+  - Garde : `tests/mouvement.test.ts` (script de l'en-tête, délai de secours, montants comptés puis rendus au caractère
+    près, aucun état masqué hors de l'attribut, aucune animation `infinite` dans `globals.css`).
 - Zoom et espacement de texte (WCAG 1.4.10 et 1.4.12, contrôlés à 320, 375 et 640 px) : aucun texte rogné ni défilement
   horizontal de la page. Un mot plus long que sa ligne se coupe (`break-words`, `[overflow-wrap:anywhere]` pour une
   adresse électronique), une rangée de boutons passe à la ligne, un tableau trop large défile dans son cadre
@@ -336,6 +382,10 @@ encre, la prise en charge en `.montant-cle`. Exemple étiqueté comme tel, monta
 - Un sélecteur CSS accroché à un texte (`nav[aria-label="…"]`) : une classe.
 - Une étiquette de fiabilité ou « Source officielle » sur un montant d'exemple.
 - Un composant client pour du rendu statique : seuls l'état et les événements justifient `'use client'`.
+- Une animation en boucle (`infinite`), une scène de plus de cinq secondes, un texte courant masqué en attendant le
+  défilement, une bibliothèque d'animation.
+- Un état masqué (`opacity: 0`) hors de `html[data-mouvement]` : sans JavaScript, l'élément ne paraîtrait jamais.
+- `.cascade` sur un élément en `display: contents` (il n'a pas de boîte à observer) : `.revele` sur chaque enfant.
 
 ## 11. Liste de contrôle d'un nouvel écran
 
@@ -349,7 +399,8 @@ encre, la prise en charge en `.montant-cle`. Exemple étiqueté comme tel, monta
 6. Rendu vérifié à 375, 768 et 1 280 px, sans débordement horizontal (`document.documentElement.scrollWidth` égal à la
    largeur de la fenêtre).
 7. Navigation au clavier : ordre logique, focus visible, menus fermables par Échap.
-8. Mouvement coupé sous `prefers-reduced-motion`, impression lisible.
+8. Mouvement coupé sous `prefers-reduced-motion`, impression lisible ; page lisible sans JavaScript (aucun élément
+   masqué), aucun élément resté masqué après un défilement jusqu'en bas.
 9. Textes relus selon la section 9 ; `npm run check:charte` au vert.
 10. Aucune affirmation qui devance le produit : toute promesse se vérifie contre l'écran réel.
 

@@ -6,6 +6,8 @@ import { SiteFooter } from "@/components/site/SiteFooter";
 import { DonneesStructurees } from "@/components/site/DonneesStructurees";
 import { grapheDuSite } from "@/lib/donnees-structurees";
 import { SCRIPT_DETECTION_INTEGRATION } from "@/lib/integration";
+import { SCRIPT_MOUVEMENT } from "@/lib/mouvement";
+import { Mouvement } from "@/components/site/Mouvement";
 import { ADRESSE_DU_SITE, GABARIT_DU_TITRE, PAGES } from "@/lib/metadonnees";
 
 // Charte financementopco (kit d'identité de novembre 2026) : titres en Newsreader (500, italique pour l'accent, axe de
@@ -53,11 +55,14 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    // suppressHydrationWarning : le script de l'en-tête pose l'attribut data-integre sur <html> avant l'hydratation
-    // (mode intégré, lib/integration.ts), React ne doit pas y voir une différence.
+    // suppressHydrationWarning : les scripts de l'en-tête posent les attributs data-integre (mode intégré,
+    // lib/integration.ts) et data-mouvement (lib/mouvement.ts) sur <html> avant l'hydratation, React ne doit pas y voir
+    // une différence.
     <html lang="fr" className={`${newsreader.variable} ${instrument.variable} ${dmMono.variable} h-full antialiased`} suppressHydrationWarning>
       <head>
         <script dangerouslySetInnerHTML={{ __html: SCRIPT_DETECTION_INTEGRATION }} />
+        {/* Mouvement permis (lib/mouvement.ts) : l'attribut data-mouvement est posé avant l'affichage. */}
+        <script dangerouslySetInnerHTML={{ __html: SCRIPT_MOUVEMENT }} />
         {/* Éditeur et site (Schema.org) : chaque page y renvoie par leur @id (lib/donnees-structurees.ts). */}
         <DonneesStructurees graphe={grapheDuSite()} />
       </head>
@@ -73,6 +78,7 @@ export default function RootLayout({
           {children}
         </div>
         <SiteFooter />
+        <Mouvement />
       </body>
     </html>
   );

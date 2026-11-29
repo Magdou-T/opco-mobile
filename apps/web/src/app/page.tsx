@@ -16,6 +16,7 @@ import { SFG_DEVELOPPEMENT } from '@/lib/sites-lies';
 import { BandeAppel } from '@/components/site/BandeAppel';
 import { DonneesStructurees } from '@/components/site/DonneesStructurees';
 import { QuestionsFrequentes } from '@/components/site/QuestionsFrequentes';
+import { VignetteEtape } from '@/components/site/VignettesEtapes';
 import { Button } from '@/components/ui/Button';
 import { ConfidenceBadge } from '@/components/ui/ConfidenceBadge';
 import { Etiquette } from '@/components/ui/Etiquette';
@@ -27,6 +28,10 @@ export const metadata: Metadata = metadonnees(PAGES.accueil);
    Accueil (charte financementopco, maquette reference/accueil.html du kit d'identité) : hero avec un plan de
    financement d'exemple sur une feuille, puis des sections numérotées en DM Mono dans une colonne de repères, des
    filets et des tableaux plutôt que des cartes. Données lues dans le catalogue au build (composant serveur).
+
+   Mouvement (globals.css, section « Mouvement » ; DESIGN.md, section 7) : le plan d'exemple se remplit ligne à ligne,
+   les titres et les listes paraissent quand ils entrent à l'écran (`.revele`, `.cascade`), les trois étapes de la
+   méthode jouent chacune une courte scène. Sans JavaScript ou en mouvement réduit, tout s'affiche d'emblée.
    ============================================================ */
 
 const AIDES_ACTIVES = EMBEDDED_AIDES.filter((a) => a.statut !== 'suspendu');
@@ -102,6 +107,9 @@ const ETAPES = [
       "Coût, financé, reste à charge : les financements s'empilent jusqu'au coût de la formation, chacun avec sa source. Le plan s'imprime pour accompagner votre demande.",
   },
 ];
+
+/** Départ de la scène de chaque étape quand elles sont côte à côte : la deuxième attend la première, la troisième la deuxième. */
+const DEPARTS = ['', 'md:[--depart:1200ms]', 'md:[--depart:2400ms]'];
 
 const FIABILITE = [
   {
@@ -215,12 +223,16 @@ function Section({
   return (
     <section aria-labelledby={idTitre} className={fonce ? 'bg-papier-fonce' : undefined}>
       <div className="mx-auto grid max-w-6xl gap-4 border-t border-filet px-4 py-16 sm:px-6 md:py-24 lg:grid-cols-[11rem_minmax(0,1fr)] lg:gap-12">
-        <p className="surtitre self-start lg:pt-4">{repere}</p>
+        <p className="surtitre revele self-start lg:pt-4">{repere}</p>
         <div className="min-w-0">
-          <h2 id={idTitre} className="max-w-3xl text-titre text-texte">
+          <h2 id={idTitre} className="revele max-w-3xl text-titre text-texte">
             {titre}
           </h2>
-          {chapeau && <p className="mt-5 max-w-2xl text-chapeau text-texte-doux">{typo(chapeau)}</p>}
+          {chapeau && (
+            <p className="revele mt-5 max-w-2xl text-chapeau text-texte-doux" style={delai(90)}>
+              {typo(chapeau)}
+            </p>
+          )}
           <div className="mt-10 md:mt-12">{children}</div>
         </div>
       </div>
@@ -228,45 +240,53 @@ function Section({
   );
 }
 
-/** Ligne libellé · pointillés · montant d'un plan de financement. */
-function LigneMontant({ libelle, montant }: { libelle: string; montant: string }) {
+/**
+ * Ligne libellé · pointillés · montant d'un plan de financement. `apres` : délai, en millisecondes, après lequel la
+ * ligne paraît dans la scène du plan ; les pointillés se tracent et le montant se compte de zéro (`data-compte`).
+ */
+function LigneMontant({ libelle, montant, apres }: { libelle: string; montant: string; apres: number }) {
   return (
-    <div className="ligne-montant">
+    <div className="ligne-montant scene-ligne" style={delai(apres)}>
       <dt className="text-texte-doux">{libelle}</dt>
       <span aria-hidden="true" className="pointilles" />
-      <dd className="amount text-texte">{montant}</dd>
+      <dd className="amount text-texte" data-compte="">
+        {montant}
+      </dd>
     </div>
   );
 }
 
 /* Plan de financement d'exemple (montants fictifs) : feuille du kit. Seule l'étiquette « Exemple » y figure : ni
-   étiquette de fiabilité ni lien de source sur des montants inventés. */
+   étiquette de fiabilité ni lien de source sur des montants inventés.
+   Scène (`.scene`) : l'étiquette se pose comme un tampon, les lignes paraissent l'une après l'autre, les montants se
+   comptent, le surligneur passe sous la prise en charge, puis la barre s'emplit. Elle rejoue quand le plan revient à
+   l'écran ; la feuille se soulève au survol. */
 function PlanDeFinancement() {
   return (
-    <figure className="apparition mx-auto w-full max-w-[30rem] lg:mr-0" style={delai(120)}>
-      <div className="feuille p-6 sm:p-8">
+    <figure className="apparition scene scene-rejouable mx-auto w-full max-w-[30rem] lg:mr-0" style={delai(120)}>
+      <div className="feuille feuille-vivante p-6 sm:p-8">
         <div className="flex items-center justify-between gap-3">
           <p className="font-mono text-xs tracking-[0.06em] text-ardoise uppercase">Plan de financement</p>
-          <Etiquette>Exemple</Etiquette>
+          <Etiquette className="tampon">Exemple</Etiquette>
         </div>
-        <p className="mt-3 border-b border-encre pb-3 font-display text-2xl leading-snug text-texte">
+        <p className="scene-ligne mt-3 border-b border-encre pb-3 font-display text-2xl leading-snug text-texte" style={delai(100)}>
           Formation bureautique, 35&nbsp;heures
         </p>
         <dl className="mt-5 space-y-3 text-[0.9375rem]">
-          <LigneMontant libelle="Coûts pédagogiques" montant={'1 750,00 €'} />
-          <LigneMontant libelle="Plafond horaire de l'OPCO" montant={'25,00 €/h'} />
-          <LigneMontant libelle="Durée retenue" montant={'35 h'} />
+          <LigneMontant apres={350} libelle="Coûts pédagogiques" montant={'1 750,00 €'} />
+          <LigneMontant apres={550} libelle="Plafond horaire de l'OPCO" montant={'25,00 €/h'} />
+          <LigneMontant apres={750} libelle="Durée retenue" montant={'35 h'} />
         </dl>
         <dl className="mt-5 space-y-3 border-t border-encre pt-4 text-[0.9375rem]">
-          <div className="flex items-baseline justify-between gap-4">
+          <div className="scene-ligne flex items-baseline justify-between gap-4" style={delai(1100)}>
             <dt className="font-semibold text-texte">Prise en charge OPCO</dt>
-            <dd className="montant-cle text-2xl text-texte">875,00&nbsp;€</dd>
+            <dd className="montant-cle text-2xl text-texte" data-compte="">875,00&nbsp;€</dd>
           </div>
-          <LigneMontant libelle="Reste à charge" montant={'875,00 €'} />
+          <LigneMontant apres={1400} libelle="Reste à charge" montant={'875,00 €'} />
         </dl>
-        <div className="mt-6" aria-hidden="true">
+        <div className="scene-ligne mt-6" aria-hidden="true" style={delai(1700)}>
           <div className="flex h-3.5 border border-encre">
-            <span className="w-1/2 bg-prusse" />
+            <span className="scene-barre w-1/2 bg-prusse" style={delai(1850)} />
             <span className="w-1/2 bg-papier-fonce" />
           </div>
           <div className="mt-2 flex justify-between font-mono text-xs text-texte-discret">
@@ -327,7 +347,7 @@ export default function Home() {
         titre="Partez de votre situation"
         chapeau="Les financements ne sont pas les mêmes pour un employeur, un salarié ou une personne qui cherche un emploi. Chaque page dit qui paie quoi, à quelles conditions, avec les sources."
       >
-        <ul className="grid border-b border-filet sm:grid-cols-2 sm:gap-x-12">
+        <ul className="cascade grid border-b border-filet sm:grid-cols-2 sm:gap-x-12">
           {PROFILS.map((p) => (
             <li key={p.href} className="group relative border-t border-filet py-5">
               <h3 className="pr-8 text-xl text-texte">
@@ -338,7 +358,7 @@ export default function Home() {
               <p className="mt-1.5 max-w-md text-sm leading-relaxed text-texte-doux">{typo(p.texte)}</p>
               <Icon
                 name="fleche"
-                className="absolute top-6 right-0 size-5 text-prusse transition-transform duration-150 group-hover:translate-x-0.5"
+                className="absolute top-6 right-0 size-5 text-prusse transition-transform duration-200 ease-out group-hover:translate-x-1"
               />
             </li>
           ))}
@@ -347,27 +367,35 @@ export default function Home() {
 
       {/* ================= MÉTHODE ================= */}
       <Section id="methode" repere="02 · Méthode" titre="De votre SIREN à votre plan de financement">
+        {/* Chaque étape est une scène : sa vignette joue quand elle entre à l'écran, puis son filet se trace. À partir
+            de 768 px, les trois étapes sont côte à côte et partent l'une après l'autre (`--depart`). */}
         <ol className="grid gap-10 md:grid-cols-3 md:gap-8">
           {ETAPES.map((e, i) => (
-            <li key={e.titre} className="border-t border-encre pt-4">
-              <span aria-hidden="true" className="font-display text-5xl leading-none text-prusse italic">
-                {i + 1}
-              </span>
-              <h3 className="mt-4 text-xl text-texte">
-                <span className="sr-only">Étape {i + 1} : </span>
-                {e.titre}
-              </h3>
-              <p className="mt-2 text-sm leading-relaxed text-texte-doux">{typo(e.texte)}</p>
+            <li key={e.titre} className={`scene scene-rejouable ${DEPARTS[i] ?? ''}`}>
+              <VignetteEtape rang={i} />
+              <div className="rule-double trace pt-4">
+                <span aria-hidden="true" className="scene-ligne inline-block font-display text-5xl leading-none text-prusse italic">
+                  {i + 1}
+                </span>
+                <h3 className="mt-4 text-xl text-texte">
+                  <span className="sr-only">Étape {i + 1} : </span>
+                  {e.titre}
+                </h3>
+                <p className="mt-2 text-sm leading-relaxed text-texte-doux">{typo(e.texte)}</p>
+              </div>
             </li>
           ))}
         </ol>
 
-        <h3 className="mt-16 text-2xl text-texte">Une étiquette de fiabilité sur chaque aide</h3>
-        <ul className="mt-6 border-b border-filet">
+        <h3 className="revele mt-16 text-2xl text-texte">Une étiquette de fiabilité sur chaque aide</h3>
+        <ul className="cascade mt-6 border-b border-filet">
           {FIABILITE.map((f) => (
             <li key={f.confidence} className="grid gap-3 border-t border-filet py-4 sm:grid-cols-[11rem_minmax(0,1fr)] sm:gap-6">
               <span>
-                <ConfidenceBadge confidence={f.confidence} />
+                {/* L'étiquette se pose comme un tampon quand sa ligne paraît. */}
+                <span className="tampon inline-flex">
+                  <ConfidenceBadge confidence={f.confidence} />
+                </span>
               </span>
               <p className="text-sm leading-relaxed text-texte-doux">{typo(f.texte)}</p>
             </li>
@@ -384,7 +412,7 @@ export default function Home() {
         titre="Votre OPCO d'abord, puis les autres financeurs"
         chapeau="Pour former ou reconvertir un salarié, le simulateur part des barèmes de votre OPCO. Pour tout projet, il passe en revue un catalogue d'aides et vérifie, pour chacune, si votre situation remplit les critères publiés."
       >
-        <ul className="grid sm:grid-cols-2 sm:gap-x-12">
+        <ul className="cascade grid sm:grid-cols-2 sm:gap-x-12">
           {FAMILLES.map((f) => (
             <li key={f.titre} className="border-t border-filet py-5">
               <h3 className="text-xl text-texte">{f.titre}</h3>
@@ -392,7 +420,7 @@ export default function Home() {
             </li>
           ))}
         </ul>
-        <p className="mt-6 border-t border-encre pt-4 text-sm text-texte-doux">
+        <p className="rule-double trace mt-6 pt-4 text-sm text-texte-doux">
           Former sans entamer le budget annuel de l&apos;entreprise&nbsp;: actions collectives, CPF, FSE+.{' '}
           <Link href="/former-sans-budget/" className="lien">
             Lire le guide Se former sans budget
@@ -427,7 +455,7 @@ export default function Home() {
               </th>
             </tr>
           </thead>
-          <tbody className="divide-y divide-filet-fonce max-sm:block">
+          <tbody className="cascade divide-y divide-filet-fonce max-sm:block">
             {OPCOS.map((o) => (
               <tr key={o.slug} className="group relative max-sm:block max-sm:py-3">
                 <th scope="row" className="py-3.5 pr-4 text-left align-top max-sm:block max-sm:p-0">
@@ -439,7 +467,7 @@ export default function Home() {
                   {secteurs(o.secteurs)}
                 </td>
                 <td className="py-3.5 text-right align-top max-sm:absolute max-sm:top-3 max-sm:right-0 max-sm:p-0">
-                  <Icon name="fleche" className="inline size-5 text-prusse transition-transform duration-150 group-hover:translate-x-0.5" />
+                  <Icon name="fleche" className="inline size-5 text-prusse transition-transform duration-200 ease-out group-hover:translate-x-1" />
                 </td>
               </tr>
             ))}
@@ -471,7 +499,7 @@ export default function Home() {
       {/* ================= ACCOMPAGNEMENT ================= */}
       <Section id="accompagnement" repere="06 · Accompagnement" titre="Un conseiller pour monter votre dossier">
         <div className="grid gap-12 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,0.9fr)] lg:gap-16">
-          <div>
+          <div className="revele">
             <p className="max-w-xl text-chapeau text-texte-doux">
               Le simulateur vous dit ce qui est possible. Pour la suite, un conseiller formation constitue la demande de
               prise en charge avec vous et organise la formation. Décrivez votre projet, vous avez une réponse sous
@@ -492,7 +520,7 @@ export default function Home() {
           </div>
           <div>
             <p className="font-mono text-xs tracking-[0.06em] text-ardoise uppercase">Formations proposées</p>
-            <ul className="mt-3 border-b border-filet">
+            <ul className="cascade mt-3 border-b border-filet">
               {DOMAINES_DE_FORMATION.map((d) => (
                 <li key={d.label} className="border-t border-filet py-2.5 font-display text-lg text-texte">
                   {d.label}

@@ -31,7 +31,9 @@ function estActive(chemin: string, href: string): boolean {
   return c === href || c.startsWith(`${href}/`);
 }
 
-/* Charte financementopco : liens de texte, page active soulignée d'un trait de 2 px (aucune pilule ni pastille). */
+/* Charte financementopco : liens de texte, page active soulignée d'un trait de 2 px (aucune pilule ni pastille). Dans
+   l'en-tête, un trait bleu de Prusse se tire sous un lien survolé (`.nav-trait`, globals.css) ; dans le menu des petits
+   écrans, le lien se souligne. */
 const VARIANTES = {
   /**
    * Une seule ligne d'en-tête (à partir de 1 280 px) : libellés de 14 px, pilules serrées. Mesuré à 1 280 px avec une
@@ -40,16 +42,19 @@ const VARIANTES = {
   ligne: {
     liste: 'flex items-center gap-0.5',
     lien: 'inline-flex h-11 items-center px-2 text-sm whitespace-nowrap underline-offset-[0.45em] transition-[color]',
+    inactif: 'nav-trait text-texte hover:text-prusse',
   },
   /** Seconde ligne, sous l'en-tête collant (1 024 à 1 279 px) : elle défile avec la page. */
   'seconde-ligne': {
     liste: 'mx-auto flex h-12 max-w-6xl items-center gap-1 px-4 sm:px-6 [&>li:first-child]:-ml-3',
     lien: 'inline-flex h-11 items-center px-3 text-[0.9375rem] underline-offset-[0.45em] transition-[color]',
+    inactif: 'nav-trait text-texte [--marge-trait:0.75rem] hover:text-prusse',
   },
   /** Menu des petits écrans : cibles de 48 px. */
   menu: {
     liste: 'mx-auto max-w-6xl px-4 py-3 sm:px-6',
     lien: 'flex min-h-12 items-center gap-3 border-b border-filet px-1 text-base underline-offset-[0.4em] transition-[color]',
+    inactif: 'text-texte hover:text-prusse hover:underline hover:decoration-1',
   },
 } as const;
 
@@ -77,7 +82,7 @@ export function LiensNavigation({
                 v.lien,
                 actif
                   ? 'font-semibold text-texte underline decoration-prusse decoration-2'
-                  : 'text-texte hover:text-prusse hover:underline hover:decoration-1',
+                  : v.inactif,
               )}
             >
               {menu ? <span className="flex-1">{item.label}</span> : item.label}

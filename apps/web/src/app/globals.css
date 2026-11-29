@@ -432,6 +432,193 @@
     animation: devoiler 0.9s var(--ease-sortie) 0.25s both;
   }
 
+  /* ============================================================
+     Mouvement (DESIGN.md, section 7). Le script de layout.tsx pose `data-mouvement` sur la racine quand le mouvement est
+     permis (JavaScript present, pas de mouvement reduit) ; le composant Mouvement pose `data-vu` sur un element quand il
+     entre a l'ecran. Sans `data-mouvement`, rien n'est masque : le site s'affiche tel quel. Aucune animation ne tourne
+     en boucle ; une scene dure moins de cinq secondes.
+     - .revele : l'element monte et parait quand il entre a l'ecran (delai : --delai).
+     - .cascade : ses enfants directs paraissent l'un apres l'autre (70 ms d'ecart, rang pose par :nth-child).
+     - .trace : le filet du haut se trace de gauche a droite. S'emploie avec .rule-double : une bordure posee par une
+       classe utilitaire (border-t) resterait visible sous le trait.
+     - .scene : sequence de lignes .scene-ligne (delai : --delai, depart de la scene : --depart), avec pointilles qui se
+       tracent, barre .scene-barre qui s'emplit, texte .frappe qui se tape, etiquette .tampon qui se pose.
+     ============================================================ */
+  .cascade > :nth-child(2) { --rang: 1; }
+  .cascade > :nth-child(3) { --rang: 2; }
+  .cascade > :nth-child(4) { --rang: 3; }
+  .cascade > :nth-child(5) { --rang: 4; }
+  .cascade > :nth-child(6) { --rang: 5; }
+  .cascade > :nth-child(7) { --rang: 6; }
+  .cascade > :nth-child(8) { --rang: 7; }
+  .cascade > :nth-child(9) { --rang: 8; }
+  .cascade > :nth-child(10) { --rang: 9; }
+  .cascade > :nth-child(11) { --rang: 10; }
+  .cascade > :nth-child(n + 12) { --rang: 11; }
+
+  @media not print {
+    html[data-mouvement] .revele:not([data-vu]),
+    html[data-mouvement] .cascade:not([data-vu]) > *,
+    html[data-mouvement] .scene:not([data-vu]) :is(.scene-ligne, .tampon) {
+      opacity: 0;
+    }
+    html[data-mouvement] .revele[data-vu] {
+      animation: apparaitre 0.7s var(--ease-sortie) var(--delai, 0ms) backwards;
+    }
+    html[data-mouvement] .cascade[data-vu] > * {
+      animation: apparaitre 0.6s var(--ease-sortie) calc(var(--delai, 0ms) + var(--rang, 0) * 70ms) backwards;
+    }
+
+    /* Filet qui se trace : le bord du haut laisse la place a un trait qui s'etire depuis la gauche. */
+    html[data-mouvement] .trace {
+      position: relative;
+      border-top-color: transparent;
+    }
+    html[data-mouvement] .trace::before {
+      content: "";
+      position: absolute;
+      top: -1px;
+      right: 0;
+      left: 0;
+      height: 1px;
+      background: var(--encre);
+      transform: scaleX(0);
+      transform-origin: 0 50%;
+    }
+    html[data-mouvement] .trace[data-vu]::before {
+      transform: none;
+      transition: transform 0.9s var(--ease-sortie) calc(var(--depart, 0ms) + var(--delai, 0ms));
+    }
+
+    /* Scene : les lignes paraissent dans l'ordre de leur delai, les pointilles se tracent, la barre s'emplit. */
+    html[data-mouvement] .scene[data-vu] .scene-ligne {
+      animation: apparaitre 0.5s var(--ease-sortie) calc(var(--depart, 0ms) + var(--delai, 0ms)) backwards;
+    }
+    html[data-mouvement] .scene[data-vu] .scene-ligne > .pointilles {
+      animation: devoiler 0.6s ease-out calc(var(--depart, 0ms) + var(--delai, 0ms) + 120ms) backwards;
+    }
+    html[data-mouvement] .scene .scene-barre {
+      transform-origin: 0 50%;
+    }
+    html[data-mouvement] .scene:not([data-vu]) .scene-barre {
+      transform: scaleX(0);
+    }
+    html[data-mouvement] .scene[data-vu] .scene-barre {
+      animation: emplir 0.9s var(--ease-sortie) calc(var(--depart, 0ms) + var(--delai, 0ms)) backwards;
+    }
+    /* Le surligneur passe sous le montant cle, de gauche a droite : un cache de la couleur du fond se retire. */
+    html[data-mouvement] .scene[data-vu] .montant-cle {
+      animation: surligner-montant 0.7s ease-out calc(var(--depart, 0ms) + var(--delai, 0ms) + 350ms) backwards;
+    }
+    /* Texte tape lettre a lettre (DM Mono : une lettre vaut 1ch), puis curseur qui clignote trois fois. */
+    html[data-mouvement] .scene:not([data-vu]) .frappe {
+      width: 0;
+    }
+    html[data-mouvement] .scene[data-vu] .frappe {
+      animation: frapper calc(var(--lettres, 12) * 60ms) steps(var(--lettres, 12))
+        calc(var(--depart, 0ms) + var(--delai, 0ms)) backwards;
+    }
+    html[data-mouvement] .scene[data-vu] .curseur {
+      animation: clignoter 0.7s steps(1) calc(var(--depart, 0ms) + var(--delai, 0ms)) 3;
+    }
+    /* Etiquette posee comme un tampon : elle arrive grande et de travers, puis se cale. */
+    html[data-mouvement] :is(.scene, .cascade, .revele)[data-vu] .tampon {
+      animation: tamponner 0.45s cubic-bezier(0.3, 1.4, 0.5, 1)
+        calc(var(--depart, 0ms) + var(--delai, 0ms) + var(--rang, 0) * 70ms + 250ms) backwards;
+    }
+    /* Anneau du bouton de la bande d'appel : deux ondes quand la bande entre a l'ecran. */
+    html[data-mouvement] .anneau[data-vu]::after {
+      animation: onde 1.1s ease-out 0.7s 2;
+    }
+  }
+
+  .frappe {
+    display: inline-block;
+    overflow: hidden;
+    width: calc(var(--lettres, 12) * 1ch);
+    white-space: nowrap;
+    vertical-align: bottom;
+  }
+  .curseur {
+    display: inline-block;
+    width: 1.5px;
+    height: 1.15em;
+    margin-left: 1px;
+    background: var(--encre);
+    vertical-align: text-bottom;
+    opacity: 0;
+  }
+  .anneau {
+    position: relative;
+  }
+  .anneau::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border: 2px solid var(--surligneur);
+    border-radius: 3px;
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  /* Titre d'ouverture : le surligneur passe sous l'accent une fois le titre paru (fond papier). */
+  .apparition .mark {
+    animation: surligner 0.8s ease-out calc(var(--delai, 0ms) + 450ms) backwards;
+  }
+  :is(.surface-nuit, .surface-encre, .surface-turquoise, .surface-orange) .mark {
+    animation: none;
+  }
+  .feuille {
+    --fond-surlignage: var(--feuille);
+  }
+
+  /* Piece qui se souleve au survol : elle glisse de 2 px et laisse voir une ombre decalee pleine, comme une feuille ;
+     elle se repose a l'appui. Reserve aux boutons pleins et aux cartes cliquables. */
+  @media (hover: hover) and (pointer: fine) {
+    .souleve:hover:not(:disabled, [aria-disabled="true"]) {
+      translate: -2px -2px;
+      box-shadow: 3px 3px 0 var(--ombre-survol, var(--filet));
+    }
+    .feuille-vivante {
+      transition:
+        translate 0.25s var(--ease-sortie),
+        box-shadow 0.25s var(--ease-sortie);
+    }
+    .feuille-vivante:hover {
+      translate: -3px -3px;
+      box-shadow: 13px 13px 0 var(--ombre-feuille);
+    }
+    /* Lien de navigation : un trait bleu de Prusse se tire sous le libelle. */
+    .nav-trait:is(:hover, :focus-visible)::after {
+      transform: none;
+    }
+  }
+  .souleve:active:not(:disabled, [aria-disabled="true"]) {
+    translate: 0 0;
+    box-shadow: none;
+  }
+  :is(a, button).souleve:active:not(:disabled, [aria-disabled="true"]) {
+    scale: 0.98;
+  }
+  :is(.surface-turquoise, .surface-orange) .souleve {
+    --ombre-survol: var(--prusse-fonce);
+  }
+  .nav-trait {
+    position: relative;
+  }
+  .nav-trait::after {
+    content: "";
+    position: absolute;
+    right: var(--marge-trait, 0.5rem);
+    bottom: 0.55rem;
+    left: var(--marge-trait, 0.5rem);
+    height: 1px;
+    background: var(--prusse);
+    transform: scaleX(0);
+    transform-origin: 0 50%;
+    transition: transform 0.25s var(--ease-sortie);
+  }
+
   /* Controles de la barre collante du simulateur : leur marge de defilement annule la reserve du bas. */
   .barre-collante :is(a, button, input, select, textarea, [tabindex]) {
     scroll-margin-bottom: calc(-1 * var(--reserve-barre-simulateur, 0px));
@@ -449,6 +636,25 @@
       animation: entete-ombre linear both;
       animation-timeline: scroll(root);
       animation-range: 0 96px;
+    }
+    /* Avancee de la lecture : un trait bleu de Prusse suit le defilement sous l'en-tete (sauf sur le simulateur, qui a
+       sa propre progression). */
+    .entete-site::after {
+      content: "";
+      position: absolute;
+      right: 0;
+      bottom: -1px;
+      left: 0;
+      height: 2px;
+      background: var(--prusse);
+      transform: scaleX(0);
+      transform-origin: 0 50%;
+      pointer-events: none;
+      animation: avancer linear both;
+      animation-timeline: scroll(root);
+    }
+    html:has(.barre-collante) .entete-site::after {
+      display: none;
     }
   }
 }
@@ -469,6 +675,77 @@
   }
   to {
     clip-path: inset(0 0 0 0);
+  }
+}
+@keyframes emplir {
+  from {
+    transform: scaleX(0);
+  }
+}
+@keyframes avancer {
+  to {
+    transform: none;
+  }
+}
+/* Surlignage qui se trace : un cache de la couleur du fond, pose par une ombre interieure, se retire vers la droite. */
+@keyframes surligner {
+  from {
+    box-shadow:
+      inset -7em 0 0 var(--fond-surlignage, var(--papier)),
+      inset 0 -0.34em 0 var(--surligneur);
+  }
+  to {
+    box-shadow:
+      inset 0 0 0 var(--fond-surlignage, var(--papier)),
+      inset 0 -0.34em 0 var(--surligneur);
+  }
+}
+@keyframes surligner-montant {
+  from {
+    box-shadow:
+      inset -6em 0 0 var(--fond-surlignage, var(--papier)),
+      inset 0 -0.42em 0 var(--surligneur);
+  }
+  to {
+    box-shadow:
+      inset 0 0 0 var(--fond-surlignage, var(--papier)),
+      inset 0 -0.42em 0 var(--surligneur);
+  }
+}
+@keyframes frapper {
+  from {
+    width: 0;
+  }
+}
+@keyframes clignoter {
+  0% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0;
+  }
+}
+@keyframes tamponner {
+  from {
+    opacity: 0;
+    transform: scale(1.6) rotate(-8deg);
+  }
+  55% {
+    opacity: 1;
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes onde {
+  from {
+    opacity: 0.9;
+    transform: none;
+  }
+  to {
+    opacity: 0;
+    transform: scale(1.06, 1.32);
   }
 }
 @keyframes entete-ombre {
@@ -495,6 +772,14 @@
   .entete-site {
     animation: none !important;
     box-shadow: var(--ombre-entete);
+  }
+  .entete-site::after {
+    animation: none !important;
+  }
+  .souleve,
+  .feuille-vivante {
+    translate: none !important;
+    scale: none !important;
   }
 }
 
@@ -531,6 +816,7 @@ html[data-integre] {
     box-shadow: none !important;
   }
   .apparition,
+  .apparition .mark,
   .devoilement {
     animation: none !important;
   }

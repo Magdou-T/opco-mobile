@@ -15,8 +15,8 @@ export default function PageIntrouvable() {
     <main>
       <section aria-labelledby="titre-404" className="relative overflow-hidden">
         <div className="relative mx-auto max-w-6xl px-4 pt-14 pb-20 sm:px-6 md:pt-20 md:pb-28">
-          <p className="surtitre">Erreur 404</p>
-          <h1 id="titre-404" className="mt-5 max-w-3xl text-affiche font-bold text-texte">
+          <p className="surtitre apparition">Erreur 404</p>
+          <h1 id="titre-404" className="apparition mt-5 max-w-3xl text-affiche font-bold text-texte [--delai:60ms]">
             Cette page{' '}
             <span className="mark-groupe">
               <span className="mark">n&apos;existe pas</span>

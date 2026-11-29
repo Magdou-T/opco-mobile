@@ -13,6 +13,9 @@ import type { IconName } from './Icon';
  * - ghost : lien d'action souligné, bleu de Prusse ; pour une suite de lecture (« Toutes les fiches »).
  * - inverse : surligneur, texte encre (11,93:1) ; sur la bande bleu de Prusse.
  *
+ * Les boutons pleins se soulèvent au survol (`.souleve`, globals.css : glissement de 2 px, ombre décalée pleine) et se
+ * reposent à l'appui ; la flèche glisse.
+ *
  * Tailles : sm et md (44 px), lg (52 px).
  * Voir apps/web/DESIGN.md (Primitives).
  */
@@ -40,17 +43,17 @@ export type ButtonProps = ButtonAsLink | ButtonAsButton;
 
 /* Charte financementopco : boutons rectangulaires (angles de 3 px), Instrument Sans 600, cibles de 44 px au moins. */
 const BASE =
-  'group inline-flex items-center justify-center gap-2.5 rounded-[3px] text-center font-semibold leading-tight transition-[background-color,border-color,color] duration-150 ease-out disabled:cursor-not-allowed disabled:opacity-50';
+  'group inline-flex items-center justify-center gap-2.5 rounded-[3px] text-center font-semibold leading-tight transition-[background-color,border-color,color,translate,scale,box-shadow] duration-150 ease-out disabled:cursor-not-allowed disabled:opacity-50';
 
 const VARIANTES: Record<ButtonVariant, string> = {
   // Bleu de Prusse plein (blanc dessus 11,27:1), survol bleu fonce.
-  primary: 'bg-prusse text-white hover:bg-prusse-fonce disabled:bg-prusse',
+  primary: 'souleve bg-prusse text-white hover:bg-prusse-fonce disabled:bg-prusse',
   // Bouton encre plein (« Décrire mon projet » du kit).
-  secondary: 'bg-encre text-white hover:bg-nuit disabled:bg-encre',
+  secondary: 'souleve bg-encre text-white hover:bg-nuit disabled:bg-encre',
   // Lien souligne, sans fond.
   ghost: 'text-prusse underline decoration-1 underline-offset-[0.3em] hover:text-encre hover:decoration-2',
   // Sur fond bleu de Prusse : bouton surligneur, texte encre (11,93:1).
-  inverse: 'bg-surligneur text-encre hover:bg-white disabled:bg-surligneur',
+  inverse: 'souleve bg-surligneur text-encre hover:bg-white disabled:bg-surligneur',
 };
 
 const TAILLES: Record<ButtonSize, string> = {
@@ -84,7 +87,7 @@ function Contenu({ icone, fleche, children }: Pick<ButtonBase, 'icone' | 'fleche
       {fleche && (
         <Icon
           name="fleche"
-          className="size-[1.15em] shrink-0 transition-transform duration-200 ease-out group-hover:translate-x-0.5"
+          className="size-[1.15em] shrink-0 transition-transform duration-200 ease-out group-hover:translate-x-1"
         />
       )}
     </>

@@ -542,7 +542,7 @@ export default function LexiquePage() {
           {GROUPES.map((g) => {
             const id = `lettre-${g.lettre.toLowerCase()}`;
             return (
-              <section key={g.lettre} id={id} aria-labelledby={`titre-${id}`} className="rule-double pt-6">
+              <section key={g.lettre} id={id} aria-labelledby={`titre-${id}`} className="rule-double trace pt-6">
                 <h2 id={`titre-${id}`} className={TITRE_H2}>
                   <span className="sr-only">Lettre </span>
                   {g.lettre}
@@ -569,7 +569,7 @@ export default function LexiquePage() {
             );
           })}
 
-          <section aria-labelledby="titre-sources" className="rule-double pt-6">
+          <section aria-labelledby="titre-sources" className="rule-double trace pt-6">
             <h2 id="titre-sources" className={TITRE_H2}>
               Sources principales
             </h2>
