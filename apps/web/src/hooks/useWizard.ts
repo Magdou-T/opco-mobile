@@ -1,8 +1,9 @@
 'use client';
 
-import { useState, useCallback, useMemo } from 'react';
-import { ID_PROFIL_PRINCIPAL, champsDuProfilPrincipal, createInitialWizardState } from '@opco/core';
+import { useState, useCallback, useEffect, useMemo } from 'react';
+import { EMBEDDED_OPCOS, ID_PROFIL_PRINCIPAL, champsDuProfilPrincipal, createInitialWizardState } from '@opco/core';
 import type { ChampsProfil, ProjetType, WizardState } from '@opco/core';
+import { etatDepuisAdresse } from '@/lib/adresse-simulateur';
 import { ETAPES, champsManquants, indexPrecedent, indexSuivant } from '@/lib/etapes';
 import type { EtapeSite } from '@/lib/etapes';
 import {
@@ -131,6 +132,14 @@ export function useWizard() {
   const calculate = useCallback(() => {
     setShowResults(true);
   }, []);
+
+  // Ouverture par l'adresse (`?opco=...&branche=...`) : appliquée une seule fois, au montage. `reset` ne la relit pas :
+  // celui qui recommence une simulation repart d'un état vide. `window.location` plutôt que `useSearchParams`, qui
+  // demande un `Suspense` en export statique.
+  useEffect(() => {
+    const depuisAdresse = etatDepuisAdresse(window.location.search, EMBEDDED_OPCOS);
+    if (Object.keys(depuisAdresse).length > 0) updateState(depuisAdresse);
+  }, [updateState]);
 
   const reset = useCallback(() => {
     setState(createInitialWizardState());
