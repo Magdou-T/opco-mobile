@@ -1,12 +1,16 @@
+import Link from 'next/link';
 import type { AlerteOpco, OpcoData, VarianteBranche } from '@opco/core';
 import { ElementAlerte } from '@/components/ui/AlertesOpco';
 import { ConfidenceBadge } from '@/components/ui/ConfidenceBadge';
 import { Etiquette } from '@/components/ui/Etiquette';
 import { Icon } from '@/components/ui/Icon';
 import { SourceBadge } from '@/components/ui/SourceBadge';
+import { cheminDeLaBranche } from '@/lib/baremes';
 import { alertesDeLaBranche, lignesDuBareme, resumeDesAlertes, resumeIdcc } from '@/lib/fiche';
-import { de, texteFr } from '@/lib/format';
+import type { LigneBareme } from '@/lib/fiche';
+import { de, premierePhrase, texteFr } from '@/lib/format';
 import { Bareme, BaremeDegressif } from './Bareme';
+import type { DatesDesPostes } from './Bareme';
 import { ListeIdcc } from './ListeIdcc';
 import { ListeTailles } from './Tailles';
 import { TexteDonnees } from './TexteDonnees';
@@ -34,11 +38,77 @@ function AlertesDeBranche({ alertes, opcoName }: { alertes: AlerteOpco[]; opcoNa
   );
 }
 
+/** Lignes du barème qu'une branche fixe elle-même (les autres postes suivent le barème général de l'OPCO). */
+export function lignesDeLaBranche(opco: OpcoData, variante: VarianteBranche): LigneBareme[] {
+  return lignesDuBareme(
+    variante,
+    variante.prise_en_charge_salaires_mode ?? opco.prise_en_charge_salaires_mode,
+    variante.frais_restauration_unite ?? opco.frais_restauration_unite,
+  );
+}
+
+/**
+ * Barème d'une branche, commun à sa carte (fiche OPCO) et à sa page : les postes que la branche fixe elle-même (tableau ou
+ * cartes), son barème dégressif, son budget et ses plafonds par taille. `dates` : date de vérification de chaque poste
+ * (page de la branche). Rendu en fragment : le conteneur parent espace les blocs.
+ */
+export function BaremeDeLaBranche({
+  opco,
+  variante,
+  sigles,
+  dates,
+}: {
+  opco: OpcoData;
+  variante: VarianteBranche;
+  sigles: Sigles;
+  dates?: DatesDesPostes;
+}) {
+  const lignes = lignesDeLaBranche(opco, variante);
+  const seuils = variante.cout_horaire_seuils ?? [];
+  const tailles = variante.plafonds_par_taille ?? [];
+  return (
+    <>
+      <div className="space-y-3">
+        <p className="text-sm text-texte-discret">
+          Postes que cette branche fixe elle-même&nbsp;; les autres postes suivent le barème général {de(opco.name)}.
+        </p>
+        {lignes.length > 0 && (
+          <Bareme
+            lignes={lignes}
+            legende={`Barème de la branche ${variante.branche_nom}, poste par poste`}
+            sigles={sigles}
+            dates={dates}
+          />
+        )}
+      </div>
+      {seuils.length > 0 && (
+        <BaremeDegressif
+          seuils={seuils}
+          mode={variante.cout_horaire_seuils_mode ?? opco.cout_horaire_seuils_mode}
+          certifiant={variante.cout_horaire_seuils_certifiant ?? opco.cout_horaire_seuils_certifiant}
+        />
+      )}
+      {variante.budget_annuel_description && (
+        <p className="text-sm leading-relaxed text-texte-doux [overflow-wrap:anywhere]">
+          <span className="font-semibold text-texte">Budget annuel&nbsp;:</span>{' '}
+          <TexteDonnees texte={variante.budget_annuel_description} sigles={sigles} />
+        </p>
+      )}
+      {tailles.length > 0 && (
+        <div>
+          <h4 className="mb-3 text-[0.9375rem] leading-snug font-bold text-texte">Selon la taille de l&apos;entreprise</h4>
+          <ListeTailles plafonds={tailles} sigles={sigles} titres={false} />
+        </div>
+      )}
+    </>
+  );
+}
+
 /**
  * Barème d'une branche professionnelle, replié (`<details>`, ancre = identifiant de la branche) : le résumé donne le nom,
  * les conventions collectives, la fiabilité et, s'il y en a, le type des alertes qui la visent ; le contenu, ces alertes,
- * la note, la source, les postes que la branche fixe elle-même (tableau ou cartes), son barème dégressif, son budget et
- * ses plafonds par taille.
+ * la première phrase de la note et le lien vers la page de la branche (qui porte la note entière), la source, puis son
+ * barème (`BaremeDeLaBranche`). Une branche sans page (enveloppe épuisée) garde sa note entière, sans lien.
  */
 export function CarteBranche({
   opco,
@@ -49,14 +119,8 @@ export function CarteBranche({
   variante: VarianteBranche;
   sigles: Sigles;
 }) {
-  const lignes = lignesDuBareme(
-    variante,
-    variante.prise_en_charge_salaires_mode ?? opco.prise_en_charge_salaires_mode,
-    variante.frais_restauration_unite ?? opco.frais_restauration_unite,
-  );
   const alertes = alertesDeLaBranche(opco.alertes ?? [], variante.idcc);
-  const seuils = variante.cout_horaire_seuils ?? [];
-  const tailles = variante.plafonds_par_taille ?? [];
+  const chemin = cheminDeLaBranche(opco, variante);
   return (
     <details id={variante.id} className="group/branche rounded-carte border border-filet bg-white shadow-douce">
       {/* Le résumé ne contient que du texte courant et un titre (modèle de contenu de <summary>) : la grille place la
@@ -85,7 +149,15 @@ export function CarteBranche({
         {alertes.length > 0 && <AlertesDeBranche alertes={alertes} opcoName={opco.name} />}
         {variante.note && (
           <p className="text-sm leading-relaxed text-texte-doux [overflow-wrap:anywhere]">
-            <TexteDonnees texte={variante.note} sigles={sigles} />
+            <TexteDonnees texte={chemin ? premierePhrase(variante.note) : variante.note} sigles={sigles} />
+          </p>
+        )}
+        {chemin && (
+          <p className="text-sm print:hidden">
+            <Link href={chemin} className="lien inline-flex min-h-11 items-center font-semibold md:min-h-6">
+              Voir la page de la branche
+              <span className="sr-only">{` (${texteFr(variante.branche_nom)})`}</span>
+            </Link>
           </p>
         )}
         <div className="flex flex-wrap items-start gap-x-5 gap-y-2 text-sm text-texte-discret">
@@ -97,33 +169,7 @@ export function CarteBranche({
             </div>
           )}
         </div>
-        <div className="space-y-3">
-          <p className="text-sm text-texte-discret">
-            Postes que cette branche fixe elle-même&nbsp;; les autres postes suivent le barème général {de(opco.name)}.
-          </p>
-          {lignes.length > 0 && (
-            <Bareme lignes={lignes} legende={`Barème de la branche ${variante.branche_nom}, poste par poste`} sigles={sigles} />
-          )}
-        </div>
-        {seuils.length > 0 && (
-          <BaremeDegressif
-            seuils={seuils}
-            mode={variante.cout_horaire_seuils_mode ?? opco.cout_horaire_seuils_mode}
-            certifiant={variante.cout_horaire_seuils_certifiant ?? opco.cout_horaire_seuils_certifiant}
-          />
-        )}
-        {variante.budget_annuel_description && (
-          <p className="text-sm leading-relaxed text-texte-doux [overflow-wrap:anywhere]">
-            <span className="font-semibold text-texte">Budget annuel&nbsp;:</span>{' '}
-            <TexteDonnees texte={variante.budget_annuel_description} sigles={sigles} />
-          </p>
-        )}
-        {tailles.length > 0 && (
-          <div>
-            <h4 className="mb-3 text-[0.9375rem] leading-snug font-bold text-texte">Selon la taille de l&apos;entreprise</h4>
-            <ListeTailles plafonds={tailles} sigles={sigles} titres={false} />
-          </div>
-        )}
+        <BaremeDeLaBranche opco={opco} variante={variante} sigles={sigles} />
       </div>
     </details>
   );

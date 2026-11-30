@@ -3,7 +3,8 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { CHANGEMENTS_OPCO, EMBEDDED_OPCOS } from '@opco/core';
 import { trierParNom } from '../src/lib/fiche';
-import { ANNEE_DES_BAREMES, anneeDuBareme, dateDeLaNote, dateDeLaValeur, enAttenteDuBaremeSuivant, lignesDuComparatif, COLONNES_COMPARATIF, branchesPubliees, echeancesPubliees, VARIANTES_SANS_PAGE, csvDesBaremes, champCsv, ANNEE_DU_REFERENTIEL, changementsAffiches, libelleDuChamp } from '../src/lib/baremes';
+import { ANNEE_DES_BAREMES, anneeDuBareme, dateDeLaNote, dateDeLaValeur, enAttenteDuBaremeSuivant, lignesDuComparatif, COLONNES_COMPARATIF, branchesPubliees, echeancesPubliees, VARIANTES_SANS_PAGE, csvDesBaremes, champCsv, ANNEE_DU_REFERENTIEL, changementsAffiches, libelleDuChamp, avisSansPage, cheminDeLaBranche, exempleDeCalcul, alertesDeLaPageDeBranche } from '../src/lib/baremes';
+import { INSECABLE } from '../src/lib/insecable';
 import { ID_EDITEUR, noeudJeuDeDonnees } from '../src/lib/donnees-structurees';
 
 test('dateDeLaNote prend la plus récente', () => {
@@ -185,6 +186,75 @@ test('changements affichés : OPCO, branche nommée et sa page, champ en clair',
   assert.match(String(epuise.branche?.nom), /enveloppe PDC 2026 épuisée/);
   assert.deepEqual(inconnue.branche, { nom: 'nulle-part', chemin: null });
 });
+// --- Pages de branche ----------------------------------------------------------------------------------------------
+
+const BRANCHE = (id: string) => branchesPubliees(EMBEDDED_OPCOS).find((x) => x.variante.id === id)!;
+
+test('adresses des pages de branche : segments simples, aucune collision avec opengraph-image', () => {
+  for (const b of branchesPubliees(EMBEDDED_OPCOS)) {
+    const segments = b.chemin.split('/').filter(Boolean);
+    assert.equal(segments.length, 3, b.chemin);
+    assert.equal(segments[0], 'opco');
+    for (const s of segments) assert.match(s, /^[a-z0-9-]+$/, b.chemin);
+    assert.notEqual(b.variante.id, 'opengraph-image');
+  }
+  for (const o of EMBEDDED_OPCOS) for (const v of o.variantes_branche ?? []) assert.notEqual(v.id, 'opengraph-image');
+});
+test("avis sans page : seule l'enveloppe AKTO épuisée", () => {
+  const avis = avisSansPage(EMBEDDED_OPCOS);
+  assert.deepEqual(
+    avis.map((a) => [a.opco.slug, a.variante.id]),
+    [['akto', 'akto-pdc-2026-epuise']],
+  );
+});
+test('chemin de la branche : celui de branchesPubliees, null pour une variante sans page', () => {
+  for (const b of branchesPubliees(EMBEDDED_OPCOS)) assert.equal(cheminDeLaBranche(b.opco, b.variante), b.chemin);
+  const [{ opco, variante }] = avisSansPage(EMBEDDED_OPCOS);
+  assert.equal(cheminDeLaBranche(opco, variante), null);
+});
+test('exemple de calcul tiré du moteur, jamais négatif', () => {
+  for (const b of branchesPubliees(EMBEDDED_OPCOS)) {
+    const e = exempleDeCalcul(b);
+    if (e) { assert.ok(e.finance >= 0 && e.reste >= 0); assert.equal(e.finance + e.reste, e.coutHT); }
+  }
+});
+test('coiffure (OPCO EP) : 14 h à 25 € HT/h', () => {
+  const b = branchesPubliees(EMBEDDED_OPCOS).find((x) => x.variante.id === 'coiffure')!;
+  assert.equal(exempleDeCalcul(b)?.coutHT, 350);
+});
+test("exemple : 14 h au plafond horaire qui s'applique à une entreprise de moins de 11 salariés", () => {
+  const coiffure = exempleDeCalcul(BRANCHE('coiffure'))!;
+  assert.deepEqual(coiffure, {
+    heures: 14,
+    coutHT: 350,
+    finance: 350,
+    reste: 0,
+    hypotheses: `formation transverse de 14${INSECABLE}h, 1${INSECABLE}salarié, entreprise de moins de 11${INSECABLE}salariés`,
+  });
+  // Bâtiment : 24 € HT/h pour les moins de 11 salariés (19 € HT/h au-delà), le plafond que le moteur applique.
+  assert.equal(exempleDeCalcul(BRANCHE('batiment'))?.coutHT, 336);
+  assert.equal(exempleDeCalcul(BRANCHE('batiment'))?.finance, 336);
+  // Barème dégressif de la branche (32 € HT/h jusqu'à 70 h) : appliqué par le moteur.
+  assert.equal(exempleDeCalcul(BRANCHE('sport'))?.finance, 448);
+  assert.equal(exempleDeCalcul(BRANCHE('organismes-de-formation'))?.coutHT, 840);
+});
+test('exemple : aucun quand la branche ne publie pas de plafond horaire (ou un plafond à 0, enveloppe épuisée)', () => {
+  assert.equal(exempleDeCalcul(BRANCHE('bureaux-etudes-betic')), null);
+  assert.equal(exempleDeCalcul(BRANCHE('restauration-rapide')), null);
+  assert.equal(exempleDeCalcul(BRANCHE('eclat')), null);
+  assert.equal(exempleDeCalcul(BRANCHE('commerces-detail-non-alimentaires')), null);
+  const avecExemple = branchesPubliees(EMBEDDED_OPCOS).filter((b) => exempleDeCalcul(b) !== null);
+  assert.equal(avecExemple.length, 22);
+});
+test('alertes de la page de branche : celles qui la visent et les échéances de toutes les branches', () => {
+  const types = (id: string) => alertesDeLaPageDeBranche(BRANCHE(id)).map((a) => a.type);
+  assert.deepEqual(types('organismes-de-formation'), ['fonds_epuises', 'echeance']);
+  assert.deepEqual(types('hcr'), ['echeance']);
+  assert.deepEqual(types('batiment'), ['changement_criteres']);
+  assert.deepEqual(types('sport'), []);
+  assert.deepEqual(types('optique-lunetterie'), ['echeance', 'echeance']);
+});
+
 test('le journal réel se lit en entier', () => {
   const lignes = changementsAffiches(CHANGEMENTS_OPCO, EMBEDDED_OPCOS);
   assert.equal(lignes.length, CHANGEMENTS_OPCO.length);

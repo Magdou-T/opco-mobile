@@ -1,9 +1,10 @@
 // Dates de vérification par valeur et année des barèmes.
-import { applyVarianteBranche } from '@opco/core';
+import { applyVarianteBranche, calculateFunding, createInitialWizardState } from '@opco/core';
 import type { AlerteOpco, ChangementOpco, Confidence, OpcoData, VarianteBranche } from '@opco/core';
-import { chiffresDeLaTaille, elementsDeTexte, libelleValeurAbsente, lignesDuBareme, sourceDuTexte, trierParNom } from './fiche';
+import { alertesDeLaBranche, chiffresDeLaTaille, elementsDeTexte, libelleValeurAbsente, lignesDuBareme, sourceDuTexte, trierParNom } from './fiche';
 import type { LigneBareme } from './fiche';
 import { MENTION_DE_VERIFICATION, premierePhrase } from './format';
+import { INSECABLE } from './insecable';
 
 const DATE_ISO = /\b(\d{4})-(\d{2})-(\d{2})\b/g;
 const DATE_FR = /\b(\d{2})\/(\d{2})\/(\d{4})\b/g;
@@ -216,18 +217,78 @@ export interface BranchePubliee {
   titre: string;
 }
 
+/** Chemin de la page d'une branche (/opco/<slug>/<id>/) ; null pour une variante sans page. */
+export function cheminDeLaBranche(opco: Pick<OpcoData, 'slug'>, variante: Pick<VarianteBranche, 'id'>): string | null {
+  return VARIANTES_SANS_PAGE.includes(variante.id) ? null : `/opco/${opco.slug}/${variante.id}/`;
+}
+
 /** Une entrée par variante qui a une page, OPCO par nom puis ordre des données. */
 export function branchesPubliees(opcos: readonly OpcoData[]): BranchePubliee[] {
   return trierParNom(opcos).flatMap((opco) =>
-    (opco.variantes_branche ?? [])
-      .filter((variante) => !VARIANTES_SANS_PAGE.includes(variante.id))
-      .map((variante) => ({
-        opco,
-        variante,
-        chemin: `/opco/${opco.slug}/${variante.id}/`,
-        titre: `${variante.branche_nom} : barème ${opco.name} ${anneeDuBareme(opco.slug)}`,
-      })),
+    (opco.variantes_branche ?? []).flatMap((variante) => {
+      const chemin = cheminDeLaBranche(opco, variante);
+      return chemin
+        ? [{ opco, variante, chemin, titre: `${variante.branche_nom} : barème ${opco.name} ${anneeDuBareme(opco.slug)}` }]
+        : [];
+    }),
   );
+}
+
+/**
+ * Alertes de l'OPCO affichées sur la page d'une branche, dans l'ordre des données : celles qui visent l'un de ses codes
+ * IDCC (tous types) et les échéances qui valent pour toutes les branches (sans code IDCC).
+ */
+export function alertesDeLaPageDeBranche({ opco, variante }: Pick<BranchePubliee, 'opco' | 'variante'>): AlerteOpco[] {
+  const alertes = opco.alertes ?? [];
+  const deLaBranche = new Set(alertesDeLaBranche(alertes, variante.idcc));
+  return alertes.filter((a) => deLaBranche.has(a) || (a.type === 'echeance' && a.idcc.length === 0));
+}
+
+export interface ExempleDeCalcul {
+  heures: 14;
+  coutHT: number;
+  finance: number;
+  reste: number;
+  /** Ce que l'exemple suppose, en minuscules (« formation transverse de 14 h, 1 salarié, … »). */
+  hypotheses: string;
+}
+
+const HEURES_DE_L_EXEMPLE = 14;
+
+/**
+ * Exemple chiffré d'une page de branche : formation transverse (non certifiante) de 14 h, 1 salarié, entreprise de moins
+ * de 11 salariés, au coût horaire égal au plafond qui s'applique à cette situation (celui de la taille s'il est publié,
+ * sinon le plafond inter-entreprises de la branche ou, à défaut, de l'OPCO). Prise en charge et reste à charge sont ceux
+ * de la ligne pédagogique de `calculateFunding`, jamais recalculés ici. null sans plafond horaire publié, ou à 0
+ * (marqueur d'enveloppe épuisée, pas un taux).
+ */
+export function exempleDeCalcul({ opco, variante }: Pick<BranchePubliee, 'opco' | 'variante'>): ExempleDeCalcul | null {
+  const bareme = applyVarianteBranche(opco, variante);
+  const taille = (bareme.plafonds_par_taille ?? []).find((p) => p.taille === 'less_11');
+  const plafond = taille?.cout_horaire_max ?? bareme.cout_horaire_inter.value;
+  if (plafond == null || plafond <= 0) return null;
+  const resultat = calculateFunding(opco, {
+    ...createInitialWizardState(),
+    projetType: 'formation_salarie',
+    opcoKnown: true,
+    selectedOpcoSlug: opco.slug,
+    selectedBrancheId: variante.id,
+    companySize: 'less_11',
+    contractType: 'cdi',
+    formationType: 'non_certifiante',
+    durationHours: HEURES_DE_L_EXEMPLE,
+    pedagogyCostPerHour: plafond,
+    pedagogyCostTotal: plafond * HEURES_DE_L_EXEMPLE,
+  });
+  const ligne = resultat.lines.find((l) => l.poste === 'pedagogie');
+  if (!ligne) return null;
+  return {
+    heures: HEURES_DE_L_EXEMPLE,
+    coutHT: ligne.requestedAmount,
+    finance: ligne.fundedAmount,
+    reste: ligne.remainder,
+    hypotheses: `formation transverse de ${HEURES_DE_L_EXEMPLE}${INSECABLE}h, 1${INSECABLE}salarié, entreprise de moins de 11${INSECABLE}salariés`,
+  };
 }
 
 /** Les variantes sans page, à signaler dans la fiche de leur OPCO. */
@@ -286,7 +347,7 @@ export function changementsAffiches(changements: readonly ChangementOpco[], opco
         ? null
         : {
             nom: variante?.branche_nom ?? c.branche,
-            chemin: variante && !VARIANTES_SANS_PAGE.includes(variante.id) ? `/opco/${c.opco}/${variante.id}/` : null,
+            chemin: variante ? cheminDeLaBranche({ slug: c.opco }, variante) : null,
           };
     return {
       dateEffet: c.date_effet,
