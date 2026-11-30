@@ -1,5 +1,5 @@
 // Dates de vérification par valeur et année des barèmes.
-import type { Confidence, OpcoData } from '@opco/core';
+import type { AlerteOpco, Confidence, OpcoData, VarianteBranche } from '@opco/core';
 import { chiffresDeLaTaille, elementsDeTexte, libelleValeurAbsente, lignesDuBareme, sourceDuTexte, trierParNom } from './fiche';
 import type { LigneBareme } from './fiche';
 import { MENTION_DE_VERIFICATION, premierePhrase } from './format';
@@ -193,4 +193,46 @@ export function lignesDuComparatif(opcos: readonly OpcoData[], aujourdhui: Date)
       },
     };
   });
+}
+
+// --- Branches publiées et échéances ---------------------------------------------------------------------------------
+
+/** Variantes sans page propre : l'enveloppe AKTO épuisée n'a plus de barème à publier. */
+export const VARIANTES_SANS_PAGE: readonly string[] = ['akto-pdc-2026-epuise'];
+
+export interface BranchePubliee {
+  opco: OpcoData;
+  variante: VarianteBranche;
+  /** Chemin de la page de la branche : /opco/<slug>/<id>/ */
+  chemin: string;
+  /** « {branche_nom} : barème {OPCO} {année} », sans numéro d'IDCC. */
+  titre: string;
+}
+
+/** Une entrée par variante qui a une page, OPCO par nom puis ordre des données. */
+export function branchesPubliees(opcos: readonly OpcoData[]): BranchePubliee[] {
+  return trierParNom(opcos).flatMap((opco) =>
+    (opco.variantes_branche ?? [])
+      .filter((variante) => !VARIANTES_SANS_PAGE.includes(variante.id))
+      .map((variante) => ({
+        opco,
+        variante,
+        chemin: `/opco/${opco.slug}/${variante.id}/`,
+        titre: `${variante.branche_nom} : barème ${opco.name} ${anneeDuBareme(opco.slug)}`,
+      })),
+  );
+}
+
+/** Les variantes sans page, à signaler dans la fiche de leur OPCO. */
+export function avisSansPage(opcos: readonly OpcoData[]): { opco: OpcoData; variante: VarianteBranche }[] {
+  return trierParNom(opcos).flatMap((opco) =>
+    (opco.variantes_branche ?? []).filter((variante) => VARIANTES_SANS_PAGE.includes(variante.id)).map((variante) => ({ opco, variante })),
+  );
+}
+
+/** Alertes de type échéance par OPCO (par nom), groupes vides retirés. */
+export function echeancesPubliees(opcos: readonly OpcoData[]): { opco: OpcoData; alertes: AlerteOpco[] }[] {
+  return trierParNom(opcos)
+    .map((opco) => ({ opco, alertes: (opco.alertes ?? []).filter((a) => a.type === 'echeance') }))
+    .filter((g) => g.alertes.length > 0);
 }

@@ -3,7 +3,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { EMBEDDED_OPCOS } from '@opco/core';
 import { trierParNom } from '../src/lib/fiche';
-import { ANNEE_DES_BAREMES, anneeDuBareme, dateDeLaNote, dateDeLaValeur, enAttenteDuBaremeSuivant, lignesDuComparatif, COLONNES_COMPARATIF } from '../src/lib/baremes';
+import { ANNEE_DES_BAREMES, anneeDuBareme, dateDeLaNote, dateDeLaValeur, enAttenteDuBaremeSuivant, lignesDuComparatif, COLONNES_COMPARATIF, branchesPubliees, echeancesPubliees, VARIANTES_SANS_PAGE } from '../src/lib/baremes';
 
 test('dateDeLaNote prend la plus récente', () => {
   assert.equal(dateDeLaNote('Extrait. (vérifié le 2026-10-05 ; relu le 2026-11-27).'), '2026-11-27');
@@ -85,4 +85,23 @@ test('comparatif : frais annexes selon la branche ou sans montant fixe', () => {
     assert.ok(frais(slug).source, slug);
   }
   assert.match(frais('opco-sante').texte, /^Hébergement/);
+});
+
+test("36 pages de branche, aucune pour l'enveloppe AKTO épuisée", () => {
+  const b = branchesPubliees(EMBEDDED_OPCOS);
+  assert.equal(b.length, 36);
+  assert.ok(!b.some((x) => VARIANTES_SANS_PAGE.includes(x.variante.id)));
+  for (const id of VARIANTES_SANS_PAGE) assert.ok(EMBEDDED_OPCOS.some((o) => o.variantes_branche?.some((v) => v.id === id)));
+  assert.equal(new Set(b.map((x) => x.chemin)).size, 36);
+});
+test("titre sans numéro d'IDCC, même pour le bâtiment", () => {
+  const bat = branchesPubliees(EMBEDDED_OPCOS).find((x) => x.variante.id === 'batiment')!;
+  assert.equal(bat.variante.idcc.length > 10, true);
+  assert.doesNotMatch(bat.titre, /IDCC|\d{4}\)/);
+  assert.match(bat.titre, /: barème Constructys 2026$/);
+});
+test('échéances : 5 au 30/11/2026, chez 4 OPCO', () => {
+  const e = echeancesPubliees(EMBEDDED_OPCOS);
+  assert.equal(e.length, 4);
+  assert.equal(e.reduce((n, g) => n + g.alertes.length, 0), 5);
 });
