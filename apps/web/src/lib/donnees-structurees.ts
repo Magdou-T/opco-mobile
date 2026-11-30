@@ -8,6 +8,7 @@
 // Chemins relatifs (pas d'alias « @/ ») : les tests importent ce module directement.
 // ============================================================
 
+import { ANNEE_DU_REFERENTIEL } from './baremes';
 import { MENTIONS } from './mentions';
 import { ADRESSE_DU_SITE, NOM_DU_SITE, PAGES } from './metadonnees';
 
@@ -99,6 +100,37 @@ export function noeudSite(): Noeud {
 /** Graphe commun à toutes les pages (layout.tsx) : l'éditeur et le site. */
 export function grapheDuSite(): Graphe {
   return { '@context': 'https://schema.org', '@graph': [noeudEditeur(), noeudSite()] };
+}
+
+/** Licence des données ouvertes du site (CSV des barèmes) : Licence Ouverte 2.0 d'Etalab. */
+export const LICENCE_OUVERTE = 'https://www.etalab.gouv.fr/licence-ouverte-open-licence/';
+
+/**
+ * Le jeu de données des barèmes (/baremes-opco/) : publié par l'éditeur, gratuit, sous Licence Ouverte 2.0, distribué
+ * en CSV. `modifieLe` : vérification la plus récente des barèmes (AAAA-MM-JJ).
+ */
+export function noeudJeuDeDonnees(modifieLe: string): Noeud {
+  const url = adresseAbsolue(PAGES.baremes.chemin);
+  return {
+    '@type': 'Dataset',
+    '@id': `${url}#donnees`,
+    name: `Barèmes des OPCO ${ANNEE_DU_REFERENTIEL}`,
+    description:
+      'Plafonds de prise en charge du plan de développement des compétences publiés par les 11 OPCO et leurs branches professionnelles : coûts horaires, budget annuel, prise en charge des salaires, frais annexes et délai de validation, avec la source officielle et la date de vérification de chaque ligne.',
+    url,
+    inLanguage: 'fr-FR',
+    dateModified: modifieLe,
+    creator: { '@id': ID_EDITEUR },
+    license: LICENCE_OUVERTE,
+    isAccessibleForFree: true,
+    distribution: [
+      {
+        '@type': 'DataDownload',
+        encodingFormat: 'text/csv',
+        contentUrl: adresseAbsolue(`${PAGES.baremes.chemin}baremes-opco.csv`),
+      },
+    ],
+  };
 }
 
 /** Une étape du fil d'Ariane. */

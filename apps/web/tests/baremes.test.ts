@@ -1,9 +1,10 @@
 // Dates de vérification par valeur et année des barèmes.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { EMBEDDED_OPCOS } from '@opco/core';
+import { CHANGEMENTS_OPCO, EMBEDDED_OPCOS } from '@opco/core';
 import { trierParNom } from '../src/lib/fiche';
-import { ANNEE_DES_BAREMES, anneeDuBareme, dateDeLaNote, dateDeLaValeur, enAttenteDuBaremeSuivant, lignesDuComparatif, COLONNES_COMPARATIF, branchesPubliees, echeancesPubliees, VARIANTES_SANS_PAGE, csvDesBaremes, champCsv } from '../src/lib/baremes';
+import { ANNEE_DES_BAREMES, anneeDuBareme, dateDeLaNote, dateDeLaValeur, enAttenteDuBaremeSuivant, lignesDuComparatif, COLONNES_COMPARATIF, branchesPubliees, echeancesPubliees, VARIANTES_SANS_PAGE, csvDesBaremes, champCsv, ANNEE_DU_REFERENTIEL, changementsAffiches, libelleDuChamp } from '../src/lib/baremes';
+import { ID_EDITEUR, noeudJeuDeDonnees } from '../src/lib/donnees-structurees';
 
 test('dateDeLaNote prend la plus récente', () => {
   assert.equal(dateDeLaNote('Extrait. (vérifié le 2026-10-05 ; relu le 2026-11-27).'), '2026-11-27');
@@ -117,4 +118,78 @@ test('CSV : les champs à ; « » ou guillemets sont entre guillemets doublés',
   assert.equal(champCsv('dit "oui"'), '"dit ""oui"""');
   assert.equal(champCsv('ligne\nsuite'), '"ligne\nsuite"');
   assert.equal(champCsv('simple'), 'simple');
+});
+
+// --- Page /baremes-opco/ ------------------------------------------------------------------------------------------------
+
+test('année du référentiel : la plus récente des barèmes', () => {
+  assert.equal(ANNEE_DU_REFERENTIEL, Math.max(...Object.values(ANNEE_DES_BAREMES)));
+  assert.equal(ANNEE_DU_REFERENTIEL, 2026);
+});
+test('Dataset sous Licence Ouverte avec le CSV', () => {
+  const n = noeudJeuDeDonnees('2026-11-27');
+  assert.equal(n['@type'], 'Dataset');
+  assert.equal(n.license, 'https://www.etalab.gouv.fr/licence-ouverte-open-licence/');
+  assert.match(JSON.stringify(n.distribution), /baremes-opco\.csv/);
+  assert.deepEqual(n.distribution, [
+    { '@type': 'DataDownload', encodingFormat: 'text/csv', contentUrl: 'https://www.financementopco.fr/baremes-opco/baremes-opco.csv' },
+  ]);
+  assert.equal(n.url, 'https://www.financementopco.fr/baremes-opco/');
+  assert.equal(n.dateModified, '2026-11-27');
+  assert.deepEqual(n.creator, { '@id': ID_EDITEUR });
+  assert.equal(n.isAccessibleForFree, true);
+  assert.match(String(n.name), /2026/);
+  // Google demande une description de 50 caractères au moins.
+  assert.ok(String(n.description).length >= 50);
+});
+test('libellé d’un champ de données en français, repli lisible pour un champ inconnu', () => {
+  assert.equal(libelleDuChamp('prise_en_charge_salaires'), 'Prise en charge des salaires');
+  assert.equal(libelleDuChamp('cout_horaire_inter'), 'Coût horaire inter-entreprises');
+  assert.equal(libelleDuChamp('frais_hebergement'), "Frais d'hébergement");
+  assert.equal(libelleDuChamp('budget_annuel_max'), 'Budget annuel maximum');
+  assert.equal(libelleDuChamp('champ_inconnu'), 'Champ inconnu');
+});
+test('changements affichés : OPCO, branche nommée et sa page, champ en clair', () => {
+  const [hcr] = changementsAffiches(
+    [
+      {
+        date_effet: '2026-10-21',
+        opco: 'akto',
+        branche: 'hcr',
+        champ: 'prise_en_charge_salaires',
+        avant: 'a',
+        apres: 'b',
+        source_url: 'https://www.akto.fr/x/',
+        extrait: '« x »',
+      },
+    ],
+    EMBEDDED_OPCOS,
+  );
+  assert.equal(hcr.opco.nom, 'AKTO');
+  assert.equal(hcr.opco.slug, 'akto');
+  assert.deepEqual(hcr.branche, { nom: 'Hôtels, cafés, restaurants (HCR)', chemin: '/opco/akto/hcr/' });
+  assert.equal(hcr.champ, 'Prise en charge des salaires');
+  assert.equal(hcr.dateEffet, '2026-10-21');
+  // Barème général (branche nulle), branche sans page, OPCO ou branche inconnus : rien d'inventé.
+  const [general, epuise, inconnue] = changementsAffiches(
+    [
+      { date_effet: '2026-10-21', opco: 'afdas', branche: null, champ: 'cout_horaire_inter', avant: 'a', apres: 'b', source_url: 'https://x.fr/', extrait: 'x' },
+      { date_effet: '2026-10-21', opco: 'akto', branche: 'akto-pdc-2026-epuise', champ: 'cout_horaire_inter', avant: 'a', apres: 'b', source_url: 'https://x.fr/', extrait: 'x' },
+      { date_effet: '2026-10-21', opco: 'akto', branche: 'nulle-part', champ: 'cout_horaire_inter', avant: 'a', apres: 'b', source_url: 'https://x.fr/', extrait: 'x' },
+    ],
+    EMBEDDED_OPCOS,
+  );
+  assert.equal(general.branche, null);
+  assert.equal(general.opco.nom, 'AFDAS');
+  assert.equal(epuise.branche?.chemin, null);
+  assert.match(String(epuise.branche?.nom), /enveloppe PDC 2026 épuisée/);
+  assert.deepEqual(inconnue.branche, { nom: 'nulle-part', chemin: null });
+});
+test('le journal réel se lit en entier', () => {
+  const lignes = changementsAffiches(CHANGEMENTS_OPCO, EMBEDDED_OPCOS);
+  assert.equal(lignes.length, CHANGEMENTS_OPCO.length);
+  for (const l of lignes) {
+    assert.ok(EMBEDDED_OPCOS.some((o) => o.slug === l.opco.slug));
+    assert.doesNotMatch(l.champ, /_/);
+  }
 });

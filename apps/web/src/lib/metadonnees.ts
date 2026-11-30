@@ -8,8 +8,10 @@
 // ============================================================
 
 import type { Metadata } from 'next';
+import { EMBEDDED_OPCOS } from '@opco/core';
 import type { OpcoData } from '@opco/core';
-import { dateFr, de } from './format';
+import { ANNEE_DU_REFERENTIEL } from './baremes';
+import { dateFr, de, verificationLaPlusRecente } from './format';
 
 /** Adresse du site en production, sans barre finale : base des adresses canoniques et du plan du site. */
 export const ADRESSE_DU_SITE = 'https://www.financementopco.fr';
@@ -101,6 +103,11 @@ export const PAGES = {
     description:
       'Fiches des 11 OPCO : secteurs couverts, plafonds de prise en charge 2026, frais annexes, actions collectives, conditions et sources officielles.',
     chemin: '/opco/',
+  },
+  baremes: {
+    titre: `Barèmes des OPCO ${ANNEE_DU_REFERENTIEL} : coûts horaires et plafonds`,
+    description: `Coûts horaires, budget annuel, salaires, frais annexes et délais des 11 OPCO côte à côte, avec leurs sources. Dernière vérification le ${dateFr(verificationLaPlusRecente(EMBEDDED_OPCOS))}.`,
+    chemin: '/baremes-opco/',
   },
   quelOpco: {
     titre: "Quel est mon OPCO ? Le trouver avec l'IDCC",

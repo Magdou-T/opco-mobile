@@ -1,6 +1,6 @@
 // Dates de vérification par valeur et année des barèmes.
 import { applyVarianteBranche } from '@opco/core';
-import type { AlerteOpco, Confidence, OpcoData, VarianteBranche } from '@opco/core';
+import type { AlerteOpco, ChangementOpco, Confidence, OpcoData, VarianteBranche } from '@opco/core';
 import { chiffresDeLaTaille, elementsDeTexte, libelleValeurAbsente, lignesDuBareme, sourceDuTexte, trierParNom } from './fiche';
 import type { LigneBareme } from './fiche';
 import { MENTION_DE_VERIFICATION, premierePhrase } from './format';
@@ -49,6 +49,9 @@ export const ANNEE_DES_BAREMES: Readonly<Record<string, number>> = {
   opcommerce: 2026,
   uniformation: 2026,
 };
+
+/** Année du référentiel (titre de /baremes-opco/, nom du jeu de données) : la plus récente des barèmes. */
+export const ANNEE_DU_REFERENTIEL: number = Math.max(...Object.values(ANNEE_DES_BAREMES));
 
 export function anneeDuBareme(slug: string): number {
   return ANNEE_DES_BAREMES[slug];
@@ -239,6 +242,63 @@ export function echeancesPubliees(opcos: readonly OpcoData[]): { opco: OpcoData;
   return trierParNom(opcos)
     .map((opco) => ({ opco, alertes: (opco.alertes ?? []).filter((a) => a.type === 'echeance') }))
     .filter((g) => g.alertes.length > 0);
+}
+
+// --- Changements décidés par les OPCO -------------------------------------------------------------------------------
+
+/** Champs des données nommés en clair (journal des changements). */
+const LIBELLES_DES_CHAMPS: Readonly<Record<string, string>> = {
+  ...Object.fromEntries(COLONNES_COMPARATIF.map((c) => [c.cle, c.libelle])),
+  budget_annuel_max: 'Budget annuel maximum',
+  frais_transport: 'Frais de transport',
+  frais_hebergement: "Frais d'hébergement",
+  frais_restauration: 'Frais de restauration',
+  frais_annexes_pourcentage: 'Frais annexes (forfait)',
+};
+
+/** Libellé d'un champ de données ; à défaut, son nom sans tirets bas, avec une majuscule. */
+export function libelleDuChamp(champ: string): string {
+  const connu = LIBELLES_DES_CHAMPS[champ];
+  if (connu) return connu;
+  const texte = champ.replace(/_/g, ' ').trim();
+  return texte.charAt(0).toUpperCase() + texte.slice(1);
+}
+
+export interface ChangementAffiche {
+  dateEffet: string;
+  opco: { slug: string; nom: string };
+  /** Branche visée (nom et page, si elle en a une) ; null pour le barème général de l'OPCO. */
+  branche: { nom: string; chemin: string | null } | null;
+  champ: string;
+  avant: string;
+  apres: string;
+  source: string;
+  extrait: string;
+}
+
+/** Les changements du journal prêts à afficher, dans son ordre : rien d'inventé quand un identifiant est inconnu. */
+export function changementsAffiches(changements: readonly ChangementOpco[], opcos: readonly OpcoData[]): ChangementAffiche[] {
+  return changements.map((c) => {
+    const opco = opcos.find((o) => o.slug === c.opco);
+    const variante = opco?.variantes_branche?.find((v) => v.id === c.branche);
+    const branche =
+      c.branche == null
+        ? null
+        : {
+            nom: variante?.branche_nom ?? c.branche,
+            chemin: variante && !VARIANTES_SANS_PAGE.includes(variante.id) ? `/opco/${c.opco}/${variante.id}/` : null,
+          };
+    return {
+      dateEffet: c.date_effet,
+      opco: { slug: c.opco, nom: opco?.name ?? c.opco },
+      branche,
+      champ: libelleDuChamp(c.champ),
+      avant: c.avant,
+      apres: c.apres,
+      source: c.source_url,
+      extrait: c.extrait,
+    };
+  });
 }
 
 // --- Fichier CSV ouvert ---------------------------------------------------------------------------------------------

@@ -108,6 +108,15 @@ describe('métadonnées des pages', () => {
     }
   });
 
+  test('PAGES.baremes', () => {
+    assert.equal(PAGES.baremes.chemin, '/baremes-opco/');
+    assert.equal(PAGES.baremes.titre, 'Barèmes des OPCO 2026 : coûts horaires et plafonds');
+    // La description donne la vérification la plus récente des barèmes.
+    const plusRecente = EMBEDDED_OPCOS.map((o) => o.derniere_verification ?? '').sort().at(-1)!;
+    const [a, m, j] = plusRecente.split('-');
+    assert.ok(PAGES.baremes.description.includes(`${j}/${m}/${a}`), PAGES.baremes.description);
+  });
+
   test('fiche d’un OPCO : son nom, l’élision, la date de vérification et son adresse', () => {
     const akto = EMBEDDED_OPCOS.find((o) => o.slug === 'akto');
     assert.ok(akto);
