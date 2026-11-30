@@ -32,10 +32,14 @@ export function adresseDuSimulateur(p: ParametresSimulateur): string {
   return requete ? `/simulateur/?${requete}` : '/simulateur/';
 }
 
-/** Nombre fini de l'adresse, entre `min` et `max` ; sinon null. */
+/**
+ * Nombre fini de l'adresse, entre `min` et `max` ; sinon null. Le formulaire de l'accueil envoyé sans JavaScript transmet
+ * la saisie telle quelle : espaces (insécables compris), virgule décimale et symbole euro final sont acceptés.
+ */
 function nombreDansLesBornes(brut: string | null, min: number, max: number): number | null {
-  if (brut == null || brut.trim() === '') return null;
-  const n = Number(brut);
+  const texte = (brut ?? '').replace(/\s/g, '').replace(/€$/, '').replace(',', '.');
+  if (texte === '' || !/^\d+(?:\.\d+)?$/.test(texte)) return null;
+  const n = Number(texte);
   return Number.isFinite(n) && n >= min && n <= max ? n : null;
 }
 

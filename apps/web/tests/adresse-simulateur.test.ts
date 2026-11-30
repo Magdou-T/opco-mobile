@@ -93,6 +93,14 @@ describe('ce que le montant express transmet', () => {
     assert.equal(etatDepuisAdresse('?siren=000000000&entreprise=Brasserie', EMBEDDED_OPCOS).companyName, '000000000');
   });
 
+  test('formulaire sans JavaScript : espaces, virgule décimale et symbole euro acceptés', () => {
+    assert.deepEqual(etatDepuisAdresse('?heures=35&cout=1%20750%2C50%20%E2%82%AC', EMBEDDED_OPCOS), {
+      durationHours: 35,
+      pedagogyCostTotal: 1750.5,
+      pedagogyCostPerHour: 50.01428571428571,
+    });
+  });
+
   test('sans paramètre : la page du simulateur', () => {
     assert.equal(adresseDuSimulateur({}), '/simulateur/');
   });
