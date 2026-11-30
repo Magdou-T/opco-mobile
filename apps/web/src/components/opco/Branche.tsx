@@ -5,7 +5,7 @@ import { ConfidenceBadge } from '@/components/ui/ConfidenceBadge';
 import { Etiquette } from '@/components/ui/Etiquette';
 import { Icon } from '@/components/ui/Icon';
 import { SourceBadge } from '@/components/ui/SourceBadge';
-import { cheminDeLaBranche } from '@/lib/baremes';
+import { cheminDeLaBranche, datesDesPostesDeLaBranche } from '@/lib/baremes';
 import { alertesDeLaBranche, lignesDuBareme, resumeDesAlertes, resumeIdcc } from '@/lib/fiche';
 import type { LigneBareme } from '@/lib/fiche';
 import { de, premierePhrase, texteFr } from '@/lib/format';
@@ -50,7 +50,8 @@ export function lignesDeLaBranche(opco: OpcoData, variante: VarianteBranche): Li
 /**
  * Barème d'une branche, commun à sa carte (fiche OPCO) et à sa page : les postes que la branche fixe elle-même (tableau ou
  * cartes), son barème dégressif, son budget et ses plafonds par taille. `dates` : date de vérification de chaque poste
- * (page de la branche). Rendu en fragment : le conteneur parent espace les blocs.
+ * (`datesDesPostesDeLaBranche`, sur la page de la branche comme dans sa carte). Rendu en fragment : le conteneur parent
+ * espace les blocs.
  */
 export function BaremeDeLaBranche({
   opco,
@@ -169,7 +170,7 @@ export function CarteBranche({
             </div>
           )}
         </div>
-        <BaremeDeLaBranche opco={opco} variante={variante} sigles={sigles} />
+        <BaremeDeLaBranche opco={opco} variante={variante} sigles={sigles} dates={datesDesPostesDeLaBranche({ opco, variante })} />
       </div>
     </details>
   );

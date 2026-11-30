@@ -1,9 +1,11 @@
 // Dates de vérification par valeur et année des barèmes.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { CHANGEMENTS_OPCO, EMBEDDED_OPCOS } from '@opco/core';
-import { trierParNom } from '../src/lib/fiche';
-import { ANNEE_DES_BAREMES, anneeDuBareme, dateDeLaNote, dateDeLaValeur, enAttenteDuBaremeSuivant, lignesDuComparatif, COLONNES_COMPARATIF, branchesPubliees, echeancesPubliees, VARIANTES_SANS_PAGE, csvDesBaremes, champCsv, ANNEE_DU_REFERENTIEL, changementsAffiches, libelleDuChamp, avisSansPage, cheminDeLaBranche, exempleDeCalcul, alertesDeLaPageDeBranche } from '../src/lib/baremes';
+import { readFileSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
+import { applyVarianteBranche, CHANGEMENTS_OPCO, EMBEDDED_OPCOS } from '@opco/core';
+import { montantAvecUnite, trierParNom } from '../src/lib/fiche';
+import { ANNEE_DES_BAREMES, anneeDuBareme, dateDeLaNote, dateDeLaValeur, enAttenteDuBaremeSuivant, lignesDuComparatif, COLONNES_COMPARATIF, branchesPubliees, echeancesPubliees, VARIANTES_SANS_PAGE, csvDesBaremes, champCsv, ANNEE_DU_REFERENTIEL, changementsAffiches, libelleDuChamp, avisSansPage, cheminDeLaBranche, exempleDeCalcul, alertesDeLaPageDeBranche, casesDuComparatif, dateDeLaBranche, datesDesPostesDeLaBranche } from '../src/lib/baremes';
 import { INSECABLE } from '../src/lib/insecable';
 import { ID_EDITEUR, noeudJeuDeDonnees } from '../src/lib/donnees-structurees';
 
@@ -113,6 +115,54 @@ test('CSV : BOM, séparateur point-virgule, 1 + 11 + 36 lignes', () => {
   assert.equal(csv.charCodeAt(0), 0xfeff);
   assert.equal(csv.trimEnd().split('\r\n').length, 48);
   assert.match(csv.split('\r\n')[0], /^\uFEFFopco;branche;idcc;annee;/);
+});
+/** Lignes du CSV découpées en champs (RFC 4180 : champ entre guillemets doublés ou champ simple). */
+function lignesCsv(): string[][] {
+  const csv = csvDesBaremes(EMBEDDED_OPCOS, new Date('2026-12-01'));
+  return csv
+    .replace(/^﻿/, '')
+    .trimEnd()
+    .split('\r\n')
+    .map((l) => [...l.matchAll(/("(?:[^"]|"")*"|[^;]*)(?:;|$)/g)].map((m) => m[1].replace(/^"(.*)"$/s, '$1').replace(/""/g, '"')).slice(0, 13));
+}
+test('CSV, ligne de branche : OPCO EP coiffure à 25 €/h, jamais « Selon branche » sur une ligne de branche', () => {
+  const [entete, ...lignes] = lignesCsv();
+  const col = (nom: string) => entete.indexOf(nom);
+  const coiffure = lignes.find((l) => l[col('opco')] === 'OPCO EP' && /^Coiffure/.test(l[col('branche')]))!;
+  assert.ok(coiffure);
+  assert.equal(coiffure[col('Coût horaire inter-entreprises')], montantAvecUnite(25, '€/h'));
+  assert.equal(coiffure[col('Coût horaire inter-entreprises')].replace(/\s/g, ' '), '25 €/h');
+  // Le coût intra, que l'OPCO renvoie aux branches et que la branche ne fixe pas : « non publié ».
+  assert.equal(coiffure[col('Coût horaire intra-entreprise')], 'non publié');
+  const deBranche = lignes.filter((l) => l[col('branche')] !== '');
+  assert.equal(deBranche.length, 36);
+  for (const l of deBranche) assert.ok(!l.join(';').includes('Selon branche'), l.slice(0, 2).join(' '));
+  // Les lignes d'OPCO gardent « Selon branche ».
+  assert.ok(lignes.some((l) => l[col('branche')] === '' && l.includes('Selon branche')));
+});
+test('comparatif par branche : un poste que la branche fixe « selon branche » sans montant s’écrit « non publié », comme sur sa page', () => {
+  const eclat = BRANCHE('eclat');
+  assert.equal(eclat.variante.prise_en_charge_salaires?.confidence, 'depends_on_branche');
+  const cases = casesDuComparatif(applyVarianteBranche(eclat.opco, eclat.variante), 'branche');
+  assert.equal(cases.prise_en_charge_salaires.texte, 'non publié');
+  assert.equal(casesDuComparatif(eclat.opco).prise_en_charge_salaires.texte, 'Selon branche');
+});
+test('Constructys : le plafond des moins de 11 salariés suit le coût inter général quand il diffère', () => {
+  const constructys = EMBEDDED_OPCOS.find((o) => o.slug === 'constructys')!;
+  const petite = constructys.plafonds_par_taille!.find((p) => p.taille === 'less_11')!;
+  assert.notEqual(petite.cout_horaire_max, constructys.cout_horaire_inter.value);
+  const attendu = `${montantAvecUnite(constructys.cout_horaire_inter.value!, '€/h')}${INSECABLE}; moins de 11${INSECABLE}salariés${INSECABLE}: ${montantAvecUnite(petite.cout_horaire_max!, '€/h')}`;
+  const ligne = lignesDuComparatif(EMBEDDED_OPCOS, AUJOURDHUI).find((x) => x.slug === 'constructys')!;
+  assert.equal(ligne.cases.cout_horaire_inter.texte, attendu);
+  assert.equal(ligne.cases.cout_horaire_inter.texte.replace(/\s/g, ' '), '19 €/h ; moins de 11 salariés : 24 €/h');
+  assert.equal(ligne.cases.cout_horaire_inter.confiance, 'exact');
+  assert.ok(ligne.cases.cout_horaire_inter.source);
+  // La branche Bâtiment, qui reprend ce barème, aussi (CSV) ; les autres OPCO, sans plafond distinct, gardent un seul montant.
+  const [entete, ...lignes] = lignesCsv();
+  const batiment = lignes.find((l) => l[entete.indexOf('branche')] === 'Bâtiment')!;
+  assert.equal(batiment[entete.indexOf('Coût horaire inter-entreprises')], attendu);
+  for (const l of lignesDuComparatif(EMBEDDED_OPCOS, AUJOURDHUI))
+    if (l.slug !== 'constructys') assert.doesNotMatch(l.cases.cout_horaire_inter.texte, /moins de 11/, l.slug);
 });
 test('CSV : les champs à ; « » ou guillemets sont entre guillemets doublés', () => {
   assert.equal(champCsv('a;b'), '"a;b"');
@@ -229,7 +279,7 @@ test("exemple : 14 h au plafond horaire qui s'applique à une entreprise de moin
     coutHT: 350,
     finance: 350,
     reste: 0,
-    hypotheses: `formation transverse de 14${INSECABLE}h, 1${INSECABLE}salarié, entreprise de moins de 11${INSECABLE}salariés`,
+    hypotheses: `formation transverse de 14${INSECABLE}h, 1${INSECABLE}salarié, entreprise de moins de 11${INSECABLE}salariés, au coût horaire plafond`,
   });
   // Bâtiment : 24 € HT/h pour les moins de 11 salariés (19 € HT/h au-delà), le plafond que le moteur applique.
   assert.equal(exempleDeCalcul(BRANCHE('batiment'))?.coutHT, 336);
@@ -246,20 +296,80 @@ test('exemple : aucun quand la branche ne publie pas de plafond horaire (ou un p
   const avecExemple = branchesPubliees(EMBEDDED_OPCOS).filter((b) => exempleDeCalcul(b) !== null);
   assert.equal(avecExemple.length, 22);
 });
-test('alertes de la page de branche : celles qui la visent et les échéances de toutes les branches', () => {
+test("alertes de la page de branche : celles qui la visent et toutes celles de l'OPCO sans code IDCC, quel que soit leur type", () => {
   const types = (id: string) => alertesDeLaPageDeBranche(BRANCHE(id)).map((a) => a.type);
-  assert.deepEqual(types('organismes-de-formation'), ['fonds_epuises', 'echeance']);
-  assert.deepEqual(types('hcr'), ['echeance']);
-  assert.deepEqual(types('batiment'), ['changement_criteres']);
-  assert.deepEqual(types('sport'), []);
-  assert.deepEqual(types('optique-lunetterie'), ['echeance', 'echeance']);
+  assert.deepEqual(types('organismes-de-formation'), ['fonds_epuises', 'dispositif_termine', 'changement_paiement', 'echeance']);
+  assert.deepEqual(types('hcr'), ['dispositif_termine', 'changement_paiement', 'echeance']);
+  assert.deepEqual(types('batiment'), ['changement_criteres', 'changement_paiement', 'dispositif_non_confirme']);
+  assert.deepEqual(types('sport'), ['acces_restreint']);
+  assert.deepEqual(types('optique-lunetterie'), ['acces_restreint', 'echeance', 'echeance']);
+  // L'Opcommerce : « services en ligne indisponibles » sur chaque page de ses branches.
+  for (const b of branchesPubliees(EMBEDDED_OPCOS).filter((x) => x.opco.slug === 'opcommerce'))
+    assert.ok(alertesDeLaPageDeBranche(b).some((a) => /services en ligne indisponibles/.test(a.branche)), b.chemin);
+  // Règle générale : toute alerte sans code IDCC, plus celles qui visent un code de la branche ; aucune autre.
+  for (const b of branchesPubliees(EMBEDDED_OPCOS)) {
+    const attendues = (b.opco.alertes ?? []).filter((a) => a.idcc.length === 0 || a.idcc.some((c) => b.variante.idcc.includes(c)));
+    assert.deepEqual(alertesDeLaPageDeBranche(b), attendues, b.chemin);
+  }
+});
+test('date de la branche : mention finale de sa note, sinon celle de l’OPCO ; dates des postes à la suite', () => {
+  assert.equal(dateDeLaBranche(BRANCHE('coiffure')), '2026-11-27');
+  assert.equal(dateDeLaBranche(BRANCHE('sport')), '2026-10-05');
+  const sport = BRANCHE('sport');
+  assert.equal(dateDeLaBranche({ opco: { ...sport.opco, derniere_verification: '2026-01-02' }, variante: { ...sport.variante, note: 'Sans mention.' } }), '2026-01-02');
+  const hcr = datesDesPostesDeLaBranche(BRANCHE('hcr'));
+  // Salaires : la date de leur note (27/11) ; coût inter : la sienne (05/10).
+  assert.equal(hcr.prise_en_charge_salaires, '2026-11-27');
+  assert.equal(hcr.cout_horaire_inter, '2026-10-05');
+  for (const b of branchesPubliees(EMBEDDED_OPCOS))
+    for (const [cle, d] of Object.entries(datesDesPostesDeLaBranche(b))) assert.match(String(d), /^\d{4}-\d{2}-\d{2}$/, `${b.chemin} ${cle}`);
 });
 
+test('journal : la baisse du plafond horaire du Bâtiment (Constructys) après le changement AKTO HCR, du plus récent au plus ancien', () => {
+  const lignes = changementsAffiches(CHANGEMENTS_OPCO, EMBEDDED_OPCOS);
+  assert.deepEqual(
+    lignes.map((l) => [l.dateEffet, l.opco.slug, l.branche?.chemin]),
+    [
+      ['2026-10-21', 'akto', '/opco/akto/hcr/'],
+      ['2026-06-01', 'constructys', '/opco/constructys/batiment/'],
+    ],
+  );
+  const batiment = lignes[1];
+  assert.equal(batiment.champ, 'Coût horaire inter-entreprises');
+  // L'extrait est celui de l'alerte que Constructys publie pour le Bâtiment, mot pour mot.
+  const alerte = BRANCHE('batiment').opco.alertes!.find((a) => a.type === 'changement_criteres' && a.idcc.includes('0007'))!;
+  assert.equal(batiment.extrait, alerte.extrait);
+  assert.equal(batiment.source, alerte.source_url);
+});
 test('le journal réel se lit en entier', () => {
   const lignes = changementsAffiches(CHANGEMENTS_OPCO, EMBEDDED_OPCOS);
   assert.equal(lignes.length, CHANGEMENTS_OPCO.length);
   for (const l of lignes) {
     assert.ok(EMBEDDED_OPCOS.some((o) => o.slug === l.opco.slug));
     assert.doesNotMatch(l.champ, /_/);
+  }
+});
+
+// --- Rendu (lecture des sources : les composants serveur ne s'exécutent qu'au build) ------------------------------------
+
+const source = (chemin: string) => readFileSync(fileURLToPath(new URL(`../src/${chemin}`, import.meta.url)), 'utf8');
+
+test('carte de branche (fiche OPCO) : la date de vérification de chaque poste, comme sur la page de la branche', () => {
+  assert.match(source('components/opco/Branche.tsx'), /<BaremeDeLaBranche opco=\{opco\} variante=\{variante\} sigles=\{sigles\} dates=\{datesDesPostesDeLaBranche\(\{ opco, variante \}\)\} \/>/);
+  assert.match(source('app/opco/[slug]/[branche]/page.tsx'), /const dates = datesDesPostesDeLaBranche\(b\);/);
+});
+test("page de branche : l'exemple dit qu'au-dessus du plafond la différence reste à la charge de l'entreprise", () => {
+  assert.match(source('app/opco/[slug]/[branche]/page.tsx'), /Au-dessus de ce plafond, la différence reste à votre charge\./);
+});
+test("accueil, aperçu des barèmes : étiquette de fiabilité et date de vérification de chaque ligne, rien d'autre promis", () => {
+  const accueil = source('app/page.tsx');
+  assert.match(accueil, /<ConfidenceBadge confidence=\{valeur\.confiance\} \/>/);
+  assert.match(accueil, /vérifié le <time dateTime=\{l\.verifieLe\}>\{dateFr\(l\.verifieLe\)\}<\/time>/);
+  assert.doesNotMatch(accueil, /compétences, chacun avec sa source et sa date/);
+  // Les montants estimés de l'aperçu portent bien une fiabilité à afficher.
+  const apercu = lignesDuComparatif(EMBEDDED_OPCOS, AUJOURDHUI).filter((l) => /\d/.test(l.cases.cout_horaire_inter.texte)).slice(0, 4);
+  for (const l of apercu) {
+    assert.ok(l.verifieLe, l.slug);
+    if (/\d/.test(l.cases.cout_horaire_inter.texte)) assert.ok(l.cases.cout_horaire_inter.confiance, l.slug);
   }
 });

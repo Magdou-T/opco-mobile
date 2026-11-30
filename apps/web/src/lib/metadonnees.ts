@@ -10,9 +10,9 @@
 import type { Metadata } from 'next';
 import { EMBEDDED_OPCOS } from '@opco/core';
 import type { OpcoData } from '@opco/core';
-import { ANNEE_DU_REFERENTIEL, anneeDuBareme, dateDeLaNote } from './baremes';
+import { ANNEE_DU_REFERENTIEL, anneeDuBareme, dateDeLaBranche } from './baremes';
 import type { BranchePubliee } from './baremes';
-import { dateFr, de, verificationLaPlusRecente } from './format';
+import { dateFr, de, texteFr, verificationLaPlusRecente } from './format';
 
 /** Adresse du site en production, sans barre finale : base des adresses canoniques et du plan du site. */
 export const ADRESSE_DU_SITE = 'https://www.financementopco.fr';
@@ -169,7 +169,7 @@ export const PAGES = {
   contact: {
     titre: 'Nous contacter',
     description:
-      'Une question sur le financement de votre formation ou un montant à vérifier : écrivez à contact@financementopco.fr : réponse sous 48 h ouvrées.',
+      'Une question sur le financement de votre formation ou un montant à vérifier ? Écrivez à contact@financementopco.fr, réponse sous 48 h ouvrées.',
     chemin: '/contact/',
   },
   mentions: {
@@ -199,12 +199,12 @@ export function descriptionDeFiche(opco: Pick<OpcoData, 'slug' | 'name' | 'derni
  * cités ne tiennent que si la description reste sous 155 caractères (noms de branche longs).
  */
 export function descriptionDeBranche(b: Pick<BranchePubliee, 'opco' | 'variante' | 'chemin' | 'titre'>): DescriptionDePage {
-  const date = dateDeLaNote(b.variante.note) ?? b.opco.derniere_verification ?? null;
+  const date = dateDeLaBranche(b);
   const verification = date ? `, vérifié le ${dateFr(date)}` : '';
   const debut = `Barème ${b.opco.name} ${anneeDuBareme(b.opco.slug)} de la branche ${b.variante.branche_nom}${verification}`;
   const complete = `${debut} : coût horaire, budget, conventions collectives (IDCC) et sources.`;
   return {
-    titre: b.titre,
+    titre: texteFr(b.titre),
     description: complete.length <= 155 ? complete : `${debut}.`,
     chemin: b.chemin,
   };

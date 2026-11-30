@@ -10,5 +10,5 @@ export const FORMATION_OBLIGATOIRE = 'https://formationobligatoire.fr/';
 /** Outil « Mon entreprise » du référentiel : les formations obligatoires d'une entreprise donnée. */
 export const FORMATION_OBLIGATOIRE_ENTREPRISE = 'https://formationobligatoire.fr/mon-entreprise/';
 
-/** Site de SFG Développement, qui assure l'accompagnement et les formations. */
+/** Site de SFG Développement, qui assure les conseils et les formations. */
 export const SFG_DEVELOPPEMENT = 'https://sfgdeveloppement.fr/';

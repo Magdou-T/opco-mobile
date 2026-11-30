@@ -1,5 +1,5 @@
 // Page d'une branche (/opco/<slug>/<branche>/) : son barème poste par poste (source, date, fiabilité), la note entière de
-// l'OPCO, ses alertes et les échéances de toutes les branches, un exemple de calcul tiré du moteur du simulateur.
+// l'OPCO, ses alertes et celles qui valent pour toutes ses branches, un exemple de calcul tiré du moteur du simulateur.
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
@@ -20,12 +20,11 @@ import { Etiquette } from '@/components/ui/Etiquette';
 import { SourceBadge } from '@/components/ui/SourceBadge';
 import { adresseDuSimulateur } from '@/lib/adresse-simulateur';
 import { delai } from '@/lib/apparition';
-import { alertesDeLaPageDeBranche, anneeDuBareme, branchesPubliees, dateDeLaNote, dateDeLaValeur, exempleDeCalcul } from '@/lib/baremes';
+import { alertesDeLaPageDeBranche, anneeDuBareme, branchesPubliees, dateDeLaBranche, datesDesPostesDeLaBranche, exempleDeCalcul } from '@/lib/baremes';
 import type { BranchePubliee } from '@/lib/baremes';
 import { grapheDePage } from '@/lib/donnees-structurees';
 import type { Etape } from '@/lib/donnees-structurees';
 import { ABREVIATIONS_PAR_OPCO, resumeDesAlertes } from '@/lib/fiche';
-import type { PostesBareme } from '@/lib/fiche';
 import { dateFr, de, formatEuro, texteFr, typo } from '@/lib/format';
 import { descriptionDeBranche, metadonnees } from '@/lib/metadonnees';
 
@@ -60,13 +59,10 @@ export default async function PageDeBranche({ params }: Parametres) {
 
   const annee = anneeDuBareme(opco.slug);
   const sigles = ABREVIATIONS_PAR_OPCO[opco.slug];
-  const verifieLe = dateDeLaNote(variante.note) ?? opco.derniere_verification ?? null;
+  const verifieLe = dateDeLaBranche(b);
   const lignes = lignesDeLaBranche(opco, variante);
   // Date de chaque poste : celle de sa note, sinon celle de la branche, sinon celle de l'OPCO.
-  const postes: PostesBareme = variante;
-  const dates = Object.fromEntries(
-    lignes.map((l) => [l.cle, dateDeLaValeur(postes[l.cle], { derniere_verification: verifieLe ?? undefined })]),
-  );
+  const dates = datesDesPostesDeLaBranche(b);
   const alertes = alertesDeLaPageDeBranche(b);
   const exemple = exempleDeCalcul(b);
   const simulateur = adresseDuSimulateur({ opco: opco.slug, branche: variante.id });
@@ -198,7 +194,7 @@ export default async function PageDeBranche({ params }: Parametres) {
               id="titre-alertes"
               titre="Alertes et échéances"
               chapeau={typo(
-                "Ce que l'OPCO publie pour cette branche, et les échéances qui valent pour toutes ses branches, cités mot pour mot. Vérifiez la source avant de déposer une demande.",
+                "Ce que l'OPCO publie pour cette branche et ce qu'il publie pour toutes ses entreprises, cité mot pour mot avec son périmètre. Vérifiez la source avant de déposer une demande.",
               )}
             />
             <div className="mt-6 max-w-3xl rounded-carte border border-rouge/25 bg-rouge-soft p-5 break-words sm:p-6">
@@ -250,7 +246,7 @@ export default async function PageDeBranche({ params }: Parametres) {
                 <p>
                   Ces montants viennent du barème affiché plus haut, appliqué par le calcul du simulateur&nbsp;: le coût
                   horaire de l&apos;exemple est le plafond qui s&apos;applique, dans cette branche, à une entreprise de
-                  moins de 11&nbsp;salariés.
+                  moins de 11&nbsp;salariés. Au-dessus de ce plafond, la différence reste à votre charge.
                 </p>
                 <p>
                   Ils ne couvrent que les coûts pédagogiques. Quand la branche prend en charge les salaires ou les frais

@@ -334,7 +334,7 @@ l'impression (`.decor`). Mêmes montants fictifs que le plan : une vignette n'af
 
 - En-tête (`components/site/SiteHeader.tsx`, composant serveur) : fond papier, collant, filet fin. Seuls la page active
   et le menu mobile s'exécutent dans le navigateur (`NavigationClient.tsx`).
-  - Navigation : Simulateur, Employeurs, Salariés, Demandeurs d'emploi, CPF, Les 11 OPCO, Contact. Page active : texte
+  - Navigation : Simulateur, Employeurs, Salariés, Demandeurs d'emploi, CPF, Barèmes OPCO, Contact. Page active : texte
     encre 600 souligné de 2 px en bleu de Prusse, `aria-current="page"` ; aucune pilule ni point.
   - À partir de 1 280 px, une seule ligne (logo, navigation, bouton principal) ; de 1 024 à 1 279 px, la navigation
     suit sur une seconde ligne qui défile avec la page ; sous 1 024 px, logo compact et bouton « Menu » (Échap, clic sur

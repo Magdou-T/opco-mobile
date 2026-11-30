@@ -1,8 +1,8 @@
 // Dates de vérification par valeur et année des barèmes.
 import { applyVarianteBranche, calculateFunding, createInitialWizardState } from '@opco/core';
 import type { AlerteOpco, ChangementOpco, Confidence, OpcoData, VarianteBranche } from '@opco/core';
-import { alertesDeLaBranche, chiffresDeLaTaille, elementsDeTexte, libelleValeurAbsente, lignesDuBareme, sourceDuTexte, trierParNom } from './fiche';
-import type { LigneBareme } from './fiche';
+import { alertesDeLaBranche, chiffresDeLaTaille, elementsDeTexte, libelleValeurAbsente, lignesDuBareme, montantAvecUnite, sourceDuTexte, trierParNom } from './fiche';
+import type { LigneBareme, PostesBareme } from './fiche';
 import { MENTION_DE_VERIFICATION, premierePhrase } from './format';
 import { INSECABLE } from './insecable';
 
@@ -108,21 +108,47 @@ const vide = (): CaseComparatif => ({ texte: NON_PUBLIE, confiance: null, source
 
 type PosteComparable = Parameters<typeof dateDeLaValeur>[0];
 
-/** Case d'un poste du barème : montant, « Selon branche », ou la raison de l'absence de montant. */
-function caseDuPoste(ligne: LigneBareme | undefined, poste: PosteComparable, opco: OpcoData): CaseComparatif {
+/**
+ * Barème d'un OPCO (`'opco'`) ou d'une branche une fois ses écarts appliqués (`'branche'`). Sur une ligne de branche, un
+ * poste encore « selon la branche » est un poste que la branche ne publie pas : « non publié », comme sur sa page.
+ */
+export type PorteeDuBareme = 'opco' | 'branche';
+
+/** Case d'un poste du barème : montant, « Selon branche » (barème d'OPCO), ou la raison de l'absence de montant. */
+function caseDuPoste(ligne: LigneBareme | undefined, poste: PosteComparable, opco: OpcoData, portee: PorteeDuBareme): CaseComparatif {
   if (!ligne) return vide();
   const texte =
     ligne.confiance === 'depends_on_branche'
-      ? SELON_BRANCHE
+      ? portee === 'branche'
+        ? NON_PUBLIE
+        : SELON_BRANCHE
       : (ligne.montant ?? libelleValeurAbsente(ligne.absente === 'renvoi' || ligne.absente == null ? 'sans_montant_fixe' : ligne.absente, 'tableau'));
   return { texte, confiance: ligne.confiance, source: ligne.source, date: dateDeLaValeur(poste, opco) };
 }
 
-function budgetAnnuel(opco: OpcoData, lignes: LigneBareme[]): CaseComparatif {
+/**
+ * Coût horaire inter-entreprises : le montant général et, quand le barème publie pour les moins de 11 salariés un plafond
+ * horaire différent (`plafonds_par_taille`), ce plafond à la suite (« 19 €/h ; moins de 11 salariés : 24 €/h »). La
+ * fiabilité retenue est celle du plafond par taille quand elle n'est pas « exact ».
+ */
+function coutHoraireInter(opco: OpcoData, ligne: LigneBareme | undefined, portee: PorteeDuBareme): CaseComparatif {
+  const general = caseDuPoste(ligne, opco.cout_horaire_inter, opco, portee);
+  const petite = (opco.plafonds_par_taille ?? []).find((p) => p.taille === 'less_11');
+  const plafond = petite?.cout_horaire_max;
+  if (ligne?.montant == null || plafond == null || plafond === opco.cout_horaire_inter.value) return general;
+  const confiance = petite?.confidence && petite.confidence !== 'exact' ? petite.confidence : general.confiance;
+  return {
+    ...general,
+    texte: `${general.texte}${INSECABLE}; moins de 11${INSECABLE}salariés${INSECABLE}: ${montantAvecUnite(plafond, '€/h')}`,
+    confiance,
+  };
+}
+
+function budgetAnnuel(opco: OpcoData, lignes: LigneBareme[], portee: PorteeDuBareme): CaseComparatif {
   const ligne = lignes.find((l) => l.cle === 'budget_annuel_max');
-  if (ligne && (ligne.montant != null || ligne.confiance === 'depends_on_branche')) return caseDuPoste(ligne, opco.budget_annuel_max, opco);
+  if (ligne && (ligne.montant != null || ligne.confiance === 'depends_on_branche')) return caseDuPoste(ligne, opco.budget_annuel_max, opco, portee);
   const chiffre = (opco.plafonds_par_taille ?? []).some((p) => chiffresDeLaTaille(p).some((c) => c.libelle === 'Budget annuel'));
-  if (!chiffre) return caseDuPoste(ligne, opco.budget_annuel_max, opco);
+  if (!chiffre) return caseDuPoste(ligne, opco.budget_annuel_max, opco, portee);
   return {
     texte: 'Selon la taille',
     confiance: opco.budget_annuel_max?.confidence ?? null,
@@ -141,11 +167,12 @@ const POSTES_FRAIS: readonly [PosteDeFrais, string][] = [
 ];
 
 /**
- * Frais annexes en un texte court, construit sur les quatre postes. Un poste « selon branche » donne « Selon branche » ;
- * sans chiffre, « sans montant fixe » si les postes sont exacts, « non publié » sinon. Source, date et confiance sont
- * ceux du poste qui fonde le texte (le premier chiffré, le premier selon branche ou le premier non exact).
+ * Frais annexes en un texte court, construit sur les quatre postes. Dans le barème d'un OPCO, un poste « selon branche »
+ * donne « Selon branche » ; sans chiffre, « sans montant fixe » si les postes sont exacts, « non publié » sinon (sur une
+ * ligne de branche, un poste encore « selon branche » compte parmi les non exacts). Source, date et confiance sont ceux
+ * du poste qui fonde le texte (le premier chiffré, le premier selon branche ou le premier non exact).
  */
-function fraisAnnexes(opco: OpcoData, lignes: LigneBareme[]): CaseComparatif {
+function fraisAnnexes(opco: OpcoData, lignes: LigneBareme[], portee: PorteeDuBareme): CaseComparatif {
   const postes = POSTES_FRAIS.flatMap(([cle, nom]) => {
     const ligne = lignes.find((l) => l.cle === cle);
     return ligne ? [{ cle, nom, ligne }] : [];
@@ -157,7 +184,7 @@ function fraisAnnexes(opco: OpcoData, lignes: LigneBareme[]): CaseComparatif {
     source: p.ligne.source,
     date: dateDeLaValeur(opco[p.cle], opco),
   });
-  const selonBranche = postes.find((p) => p.ligne.confiance === 'depends_on_branche');
+  const selonBranche = portee === 'opco' ? postes.find((p) => p.ligne.confiance === 'depends_on_branche') : undefined;
   if (selonBranche) return depuis(selonBranche, SELON_BRANCHE);
   const chiffres = postes.filter((p) => p.ligne.montant != null);
   if (chiffres.length > 0) {
@@ -175,17 +202,20 @@ function delaiValidation(opco: OpcoData): CaseComparatif {
   return { texte: premierePhrase(element), confiance: null, source: sourceDuTexte(opco.delai_validation), date: opco.derniere_verification ?? null };
 }
 
-/** Les sept cases du comparatif pour un barème (celui d'un OPCO, ou celui d'une branche une fois ses écarts appliqués). */
-export function casesDuComparatif(opco: OpcoData): Record<ColonneComparatif, CaseComparatif> {
+/**
+ * Les sept cases du comparatif pour un barème : celui d'un OPCO (`portee` 'opco'), ou celui d'une branche une fois ses
+ * écarts appliqués (`applyVarianteBranche`, `portee` 'branche').
+ */
+export function casesDuComparatif(opco: OpcoData, portee: PorteeDuBareme = 'opco'): Record<ColonneComparatif, CaseComparatif> {
   const lignes = lignesDuBareme(opco, opco.prise_en_charge_salaires_mode, opco.frais_restauration_unite);
   const trouver = (cle: LigneBareme['cle']) => lignes.find((l) => l.cle === cle);
   return {
-    cout_horaire_inter: caseDuPoste(trouver('cout_horaire_inter'), opco.cout_horaire_inter, opco),
-    cout_horaire_intra: caseDuPoste(trouver('cout_horaire_intra'), opco.cout_horaire_intra, opco),
-    cout_horaire_metier: caseDuPoste(trouver('cout_horaire_metier'), opco.cout_horaire_metier, opco),
-    budget_annuel: budgetAnnuel(opco, lignes),
-    prise_en_charge_salaires: caseDuPoste(trouver('prise_en_charge_salaires'), opco.prise_en_charge_salaires, opco),
-    frais_annexes: fraisAnnexes(opco, lignes),
+    cout_horaire_inter: coutHoraireInter(opco, trouver('cout_horaire_inter'), portee),
+    cout_horaire_intra: caseDuPoste(trouver('cout_horaire_intra'), opco.cout_horaire_intra, opco, portee),
+    cout_horaire_metier: caseDuPoste(trouver('cout_horaire_metier'), opco.cout_horaire_metier, opco, portee),
+    budget_annuel: budgetAnnuel(opco, lignes, portee),
+    prise_en_charge_salaires: caseDuPoste(trouver('prise_en_charge_salaires'), opco.prise_en_charge_salaires, opco, portee),
+    frais_annexes: fraisAnnexes(opco, lignes, portee),
     delai_validation: delaiValidation(opco),
   };
 }
@@ -235,13 +265,37 @@ export function branchesPubliees(opcos: readonly OpcoData[]): BranchePubliee[] {
 }
 
 /**
+ * Date de vérification d'une branche : la plus récente de la mention finale de sa note, sinon celle de l'OPCO. La même
+ * pour sa page (`dateModified`), son image de partage, sa description, le plan du site et sa ligne du CSV.
+ */
+export function dateDeLaBranche({ opco, variante }: Pick<BranchePubliee, 'opco' | 'variante'>): string | null {
+  return dateDeLaNote(variante.note) ?? opco.derniere_verification ?? null;
+}
+
+/**
+ * Date de vérification de chaque poste que la branche fixe elle-même : celle de sa note, sinon celle de la branche
+ * (`dateDeLaBranche`). Commune à la page de la branche et à sa carte dans la fiche de l'OPCO.
+ */
+export function datesDesPostesDeLaBranche(b: Pick<BranchePubliee, 'opco' | 'variante'>): Partial<Record<LigneBareme['cle'], string | null>> {
+  const { opco, variante } = b;
+  const verifieLe = dateDeLaBranche(b);
+  const lignes = lignesDuBareme(
+    variante,
+    variante.prise_en_charge_salaires_mode ?? opco.prise_en_charge_salaires_mode,
+    variante.frais_restauration_unite ?? opco.frais_restauration_unite,
+  );
+  const postes: PostesBareme = variante;
+  return Object.fromEntries(lignes.map((l) => [l.cle, dateDeLaValeur(postes[l.cle], { derniere_verification: verifieLe ?? undefined })]));
+}
+
+/**
  * Alertes de l'OPCO affichées sur la page d'une branche, dans l'ordre des données : celles qui visent l'un de ses codes
- * IDCC (tous types) et les échéances qui valent pour toutes les branches (sans code IDCC).
+ * IDCC et celles qui ne visent aucun code (valables pour toutes les entreprises de l'OPCO), quel que soit leur type.
  */
 export function alertesDeLaPageDeBranche({ opco, variante }: Pick<BranchePubliee, 'opco' | 'variante'>): AlerteOpco[] {
   const alertes = opco.alertes ?? [];
   const deLaBranche = new Set(alertesDeLaBranche(alertes, variante.idcc));
-  return alertes.filter((a) => deLaBranche.has(a) || (a.type === 'echeance' && a.idcc.length === 0));
+  return alertes.filter((a) => deLaBranche.has(a) || a.idcc.length === 0);
 }
 
 export interface ExempleDeCalcul {
@@ -287,7 +341,7 @@ export function exempleDeCalcul({ opco, variante }: Pick<BranchePubliee, 'opco' 
     coutHT: ligne.requestedAmount,
     finance: ligne.fundedAmount,
     reste: ligne.remainder,
-    hypotheses: `formation transverse de ${HEURES_DE_L_EXEMPLE}${INSECABLE}h, 1${INSECABLE}salarié, entreprise de moins de 11${INSECABLE}salariés`,
+    hypotheses: `formation transverse de ${HEURES_DE_L_EXEMPLE}${INSECABLE}h, 1${INSECABLE}salarié, entreprise de moins de 11${INSECABLE}salariés, au coût horaire plafond`,
   };
 }
 
@@ -372,6 +426,8 @@ export function champCsv(texte: string): string {
 /**
  * Barèmes des OPCO en CSV (Licence Ouverte 2.0) : BOM pour Excel, séparateur « ; », fins de ligne CRLF. Une ligne par OPCO
  * (branche vide), puis une par branche publiée (IDCC séparés par des espaces), avec les mêmes sept cases que le comparatif.
+ * Sur une ligne de branche, un poste que la branche ne fixe pas et que l'OPCO renvoie aux branches s'écrit « non publié »,
+ * jamais « Selon branche ».
  */
 export function csvDesBaremes(opcos: readonly OpcoData[], aujourdhui: Date): string {
   const entete = ['opco', 'branche', 'idcc', 'annee', ...COLONNES_COMPARATIF.map((c) => c.libelle), 'source_url', 'verifie_le'];
@@ -379,8 +435,9 @@ export function csvDesBaremes(opcos: readonly OpcoData[], aujourdhui: Date): str
   const lignesOpco = lignesDuComparatif(opcos, aujourdhui).map((l) =>
     ligne([l.nom, '', '', l.annee, ...COLONNES_COMPARATIF.map((c) => l.cases[c.cle].texte), l.source, l.verifieLe]),
   );
-  const lignesBranche = branchesPubliees(opcos).map(({ opco, variante }) => {
-    const cases = casesDuComparatif(applyVarianteBranche(opco, variante));
+  const lignesBranche = branchesPubliees(opcos).map((b) => {
+    const { opco, variante } = b;
+    const cases = casesDuComparatif(applyVarianteBranche(opco, variante), 'branche');
     return ligne([
       opco.name,
       variante.branche_nom,
@@ -388,7 +445,7 @@ export function csvDesBaremes(opcos: readonly OpcoData[], aujourdhui: Date): str
       anneeDuBareme(opco.slug),
       ...COLONNES_COMPARATIF.map((c) => cases[c.cle].texte),
       variante.source_url,
-      dateDeLaNote(variante.note) ?? opco.derniere_verification ?? null,
+      dateDeLaBranche(b),
     ]);
   });
   return '\uFEFF' + [ligne(entete), ...lignesOpco, ...lignesBranche].join('\r\n') + '\r\n';

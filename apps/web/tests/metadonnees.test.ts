@@ -8,6 +8,7 @@ import { EMBEDDED_OPCOS } from '@opco/core';
 import robots from '../src/app/robots';
 import { LIEN_MENTIONS } from '../src/lib/mentions';
 import { branchesPubliees } from '../src/lib/baremes';
+import { texteFr } from '../src/lib/format';
 import {
   ADRESSE_DU_SITE,
   descriptionDeBranche,
@@ -129,6 +130,13 @@ describe('métadonnées des pages', () => {
     assert.doesNotMatch(descriptionDeFiche({ ...akto, derniere_verification: undefined }).description, /vérifiés le/);
   });
 
+  test('contact : une phrase courte, un seul deux-points au plus', () => {
+    const d = PAGES.contact.description;
+    assert.ok((d.match(/:/g) ?? []).length <= 1, d);
+    assert.match(d, /contact@financementopco\.fr/);
+    assert.ok(d.length <= 155, `${d.length} caractères`);
+  });
+
   test('descriptionDeBranche', () => {
     const b = branchesPubliees(EMBEDDED_OPCOS)[0];
     assert.equal(descriptionDeBranche(b).chemin, b.chemin);
@@ -137,7 +145,7 @@ describe('métadonnées des pages', () => {
   test('page de branche : son titre, son adresse, la date de vérification, 155 caractères au plus', () => {
     for (const b of branchesPubliees(EMBEDDED_OPCOS)) {
       const d = descriptionDeBranche(b);
-      assert.equal(d.titre, b.titre);
+      assert.equal(d.titre, texteFr(b.titre));
       assert.equal(d.chemin, b.chemin);
       assert.ok(d.description.length <= 155, `${b.chemin} : ${d.description.length} caractères`);
       assert.ok(d.description.includes(b.opco.name), b.chemin);

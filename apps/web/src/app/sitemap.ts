@@ -1,7 +1,7 @@
 import type { MetadataRoute } from 'next';
 import { EMBEDDED_OPCOS } from '@opco/core';
 // Chemins relatifs : le test du plan du site (tests/mentions.test.ts) importe ce module sans l'alias « @/ ».
-import { branchesPubliees } from '../lib/baremes';
+import { branchesPubliees, dateDeLaBranche } from '../lib/baremes';
 import { verificationLaPlusRecente } from '../lib/format';
 import { LIEN_MENTIONS } from '../lib/mentions';
 import { ADRESSE_DU_SITE, PAGES } from '../lib/metadonnees';
@@ -52,13 +52,17 @@ export default function sitemap(): MetadataRoute.Sitemap {
     priority: 0.8,
   }));
 
-  // Une page par barème de branche (/opco/<slug>/<id>/) : date de vérification de l'OPCO.
-  const branches = branchesPubliees(EMBEDDED_OPCOS).map(({ opco, chemin }) => ({
-    url: `${ADRESSE_DU_SITE}${chemin}`,
-    ...(opco.derniere_verification ? { lastModified: opco.derniere_verification } : {}),
-    changeFrequency: 'monthly' as const,
-    priority: 0.7,
-  }));
+  // Une page par barème de branche (/opco/<slug>/<id>/) : date de vérification de la branche, celle du `dateModified`
+  // de sa page (`dateDeLaBranche`).
+  const branches = branchesPubliees(EMBEDDED_OPCOS).map((b) => {
+    const date = dateDeLaBranche(b);
+    return {
+      url: `${ADRESSE_DU_SITE}${b.chemin}`,
+      ...(date ? { lastModified: date } : {}),
+      changeFrequency: 'monthly' as const,
+      priority: 0.7,
+    };
+  });
 
   return [...fixes, ...fiches, ...branches];
 }

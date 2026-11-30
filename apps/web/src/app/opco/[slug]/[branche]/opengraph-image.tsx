@@ -1,6 +1,6 @@
 import { EMBEDDED_OPCOS } from '@opco/core';
-import { branchesPubliees, dateDeLaNote } from '@/lib/baremes';
-import { dateFr } from '@/lib/format';
+import { branchesPubliees, dateDeLaBranche } from '@/lib/baremes';
+import { dateFr, texteFr } from '@/lib/format';
 import { imageDePartage, TAILLE_IMAGE, TYPE_IMAGE } from '@/lib/image-de-partage';
 
 // Image de partage d'une page de branche : son titre et la date de vérification de la branche.
@@ -20,10 +20,10 @@ export function generateStaticParams() {
 export default async function Image({ params }: { params: Promise<{ slug: string; branche: string }> }) {
   const { slug, branche } = await params;
   const b = BRANCHES.find((x) => x.opco.slug === slug && x.variante.id === branche);
-  const verifie = b ? (dateDeLaNote(b.variante.note) ?? b.opco.derniere_verification ?? null) : null;
+  const verifie = b ? dateDeLaBranche(b) : null;
   return imageDePartage({
     surtitre: verifie ? `Barème de branche · vérifié le ${dateFr(verifie)}` : 'Barème de branche',
-    titre: b?.titre ?? 'Barème de branche',
+    titre: b ? texteFr(b.titre) : 'Barème de branche',
     pastille: 'Plafonds, conventions collectives, sources',
   });
 }

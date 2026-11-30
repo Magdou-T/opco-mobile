@@ -5,13 +5,14 @@ import { EMBEDDED_AIDES, EMBEDDED_OPCOS } from '@opco/core';
 import type { Financeur } from '@opco/core';
 import { delai } from '@/lib/apparition';
 import { lignesDuComparatif } from '@/lib/baremes';
+import type { CaseComparatif } from '@/lib/baremes';
 import { CONTACT_EMAIL } from '@/lib/contact';
 import { DOMAINES_DE_FORMATION } from '@/lib/domaines';
 import { grapheDePage } from '@/lib/donnees-structurees';
 import type { QuestionReponse } from '@/lib/donnees-structurees';
 import { extrait } from '@/lib/extrait';
 import { trierParNom } from '@/lib/fiche';
-import { typo } from '@/lib/format';
+import { dateFr, typo } from '@/lib/format';
 import { PAGES, metadonnees } from '@/lib/metadonnees';
 import { SFG_DEVELOPPEMENT } from '@/lib/sites-lies';
 import { BandeAppel } from '@/components/site/BandeAppel';
@@ -210,11 +211,27 @@ const APERCU_DES_BAREMES = lignesDuComparatif(EMBEDDED_OPCOS, new Date())
 /** Première lettre en capitale : les cases du comparatif commencent parfois par une minuscule (« sans montant fixe »). */
 const capitale = (t: string): string => t.charAt(0).toLocaleUpperCase('fr') + t.slice(1);
 
+/**
+ * Une case de l'aperçu : son texte et, quand elle est connue, son étiquette de fiabilité (« Exact », « Estimé »), comme
+ * dans le comparatif ; « Selon branche » n'est pas répété en étiquette.
+ */
+function CaseDeLApercu({ libelle, valeur }: { libelle: string; valeur: CaseComparatif }) {
+  return (
+    <span className="flex flex-wrap items-center gap-x-2.5 gap-y-1">
+      <span>
+        <span className="text-texte-doux sm:hidden">{libelle}&nbsp;: </span>
+        {capitale(valeur.texte)}
+      </span>
+      {valeur.confiance && valeur.confiance !== 'depends_on_branche' && <ConfidenceBadge confidence={valeur.confiance} />}
+    </span>
+  );
+}
+
 /** Branches couvertes par un OPCO : extrait de 96 caractères au plus (`lib/extrait.ts`), typographie française. */
 const secteurs = (texte: string): string => typo(extrait(texte, 96));
 
 /* ============================================================
-   Mise en page commune : une colonne de repères (« 01 · Méthode », DM Mono) puis le contenu, séparés par un filet.
+   Mise en page commune : une colonne de repères (« 01 · Par profil », DM Mono) puis le contenu, séparés par un filet.
    ============================================================ */
 
 function Section({
@@ -385,7 +402,7 @@ export default function Home() {
         id="baremes"
         repere="02 · Barèmes"
         titre="Les plafonds des OPCO, côte à côte"
-        chapeau="Coût horaire et budget annuel publiés par les OPCO pour le plan de développement des compétences, chacun avec sa source et sa date de vérification."
+        chapeau="Coût horaire et budget annuel publiés par les OPCO pour le plan de développement des compétences, avec leur niveau de fiabilité et la date de vérification de chaque OPCO. Les sources officielles sont dans le comparatif complet."
       >
         <table className="w-full border-b border-filet text-sm max-sm:block">
           <caption className="sr-only">Aperçu des barèmes de {APERCU_DES_BAREMES.length} OPCO</caption>
@@ -409,14 +426,17 @@ export default function Home() {
                   <Link href={`/opco/${l.slug}/`} className="lien font-display text-lg font-medium text-texte">
                     {l.nom}
                   </Link>
+                  {l.verifieLe && (
+                    <span className="mt-0.5 block font-mono text-xs font-normal text-texte-discret">
+                      vérifié le <time dateTime={l.verifieLe}>{dateFr(l.verifieLe)}</time>
+                    </span>
+                  )}
                 </th>
                 <td className="py-3.5 pr-4 align-top text-texte max-sm:block max-sm:p-0 max-sm:pt-1">
-                  <span className="text-texte-doux sm:hidden">Coût horaire inter-entreprises&nbsp;: </span>
-                  {capitale(l.cases.cout_horaire_inter.texte)}
+                  <CaseDeLApercu libelle="Coût horaire inter-entreprises" valeur={l.cases.cout_horaire_inter} />
                 </td>
                 <td className="py-3.5 align-top text-texte max-sm:block max-sm:p-0 max-sm:pt-1">
-                  <span className="text-texte-doux sm:hidden">Budget annuel&nbsp;: </span>
-                  {capitale(l.cases.budget_annuel.texte)}
+                  <CaseDeLApercu libelle="Budget annuel" valeur={l.cases.budget_annuel} />
                 </td>
               </tr>
             ))}
@@ -425,7 +445,7 @@ export default function Home() {
         <p className="revele mt-6 text-sm text-texte-doux">
           Plafonds hors taxes ; l&apos;OPCO décide de chaque prise en charge.{' '}
           <Link href="/baremes-opco/" className="lien">
-            Voir les {EMBEDDED_OPCOS.length}&nbsp;OPCO
+            Voir les {EMBEDDED_OPCOS.length}&nbsp;OPCO et leurs sources
           </Link>
         </p>
       </Section>

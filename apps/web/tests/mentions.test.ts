@@ -4,7 +4,8 @@ import { describe, test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
-import { EMBEDDED_NAF } from '@opco/core';
+import { EMBEDDED_NAF, EMBEDDED_OPCOS } from '@opco/core';
+import { branchesPubliees, dateDeLaBranche } from '../src/lib/baremes';
 import sitemap from '../src/app/sitemap';
 import { CONTACT_EMAIL } from '../src/lib/contact';
 import { ADRESSE_DU_SITE } from '../src/lib/metadonnees';
@@ -202,5 +203,16 @@ describe('mentions légales : page, pied de page et plan du site', () => {
     const a = sitemap().map((e) => e.url);
     assert.ok(a.includes(`${ADRESSE_DU_SITE}/baremes-opco/`));
     assert.equal(a.filter((u) => /\/opco\/[^/]+\/[^/]+\/$/.test(u)).length, 36);
+  });
+
+  test('plan du site : une page de branche porte la date de vérification de la branche (celle de son dateModified)', () => {
+    const plan = sitemap();
+    for (const b of branchesPubliees(EMBEDDED_OPCOS)) {
+      const entree = plan.find((e) => e.url === `${ADRESSE_DU_SITE}${b.chemin}`);
+      assert.ok(entree, b.chemin);
+      assert.equal(entree.lastModified, dateDeLaBranche(b) ?? undefined, b.chemin);
+    }
+    // Bâtiment (Constructys) : sa note est vérifiée le 05/10/2026, l'OPCO le 27/11/2026 ; la page de la branche dit 05/10.
+    assert.equal(plan.find((e) => e.url.endsWith('/opco/constructys/batiment/'))?.lastModified, '2026-10-05');
   });
 });

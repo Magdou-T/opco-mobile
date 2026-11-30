@@ -56,7 +56,7 @@ export function GET() {
     '## Barèmes des OPCO (données ouvertes)',
     '',
     lien(PAGES.baremes),
-    `- [Barèmes des OPCO en CSV](${ADRESSE_DU_SITE}${PAGES.baremes.chemin}baremes-opco.csv): un OPCO par ligne, séparateur « ; », encodage UTF-8. Licence Ouverte 2.0 d'Etalab (${LICENCE_OUVERTE}) : réutilisation libre avec mention de la source.`,
+    `- [Barèmes des OPCO en CSV](${ADRESSE_DU_SITE}${PAGES.baremes.chemin}baremes-opco.csv): une ligne par OPCO, puis une ligne par branche professionnelle, séparateur « ; », encodage UTF-8. Licence Ouverte 2.0 d'Etalab (${LICENCE_OUVERTE}) : réutilisation libre avec mention de la source.`,
     '',
     '## Fiches des 11 OPCO',
     '',
