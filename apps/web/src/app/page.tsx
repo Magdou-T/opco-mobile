@@ -497,17 +497,17 @@ export default function Home() {
       </Section>
 
       {/* ================= ACCOMPAGNEMENT ================= */}
-      <Section id="accompagnement" repere="06 · Accompagnement" titre="Un conseiller pour monter votre dossier">
+      <Section id="accompagnement" repere="06 · Conseil" titre="Un conseil sur votre financement">
         <div className="grid gap-12 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,0.9fr)] lg:gap-16">
           <div className="revele">
             <p className="max-w-xl text-chapeau text-texte-doux">
-              Le simulateur vous dit ce qui est possible. Pour la suite, un conseiller formation constitue la demande de
-              prise en charge avec vous et organise la formation. Décrivez votre projet, vous avez une réponse sous
-              48&nbsp;h ouvrées.
+              Le simulateur et les fiches des OPCO couvrent la plupart des situations. Pour un cas particulier,
+              écrivez-nous&nbsp;: un conseiller formation vous répond par e-mail sous 48&nbsp;h ouvrées. La demande de
+              prise en charge, elle, se dépose par l&apos;entreprise sur le portail de son OPCO.
             </p>
             <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center">
               <Button href="/contact/" variant="secondary" size="lg" pleineLargeur="mobile">
-                Décrire mon projet
+                Poser une question
               </Button>
               {/* Adresse coupée n'importe où plutôt que de sortir de l'écran (espacement de texte à 320 px). */}
               <a
@@ -528,7 +528,7 @@ export default function Home() {
               ))}
             </ul>
             <p className="mt-4 text-xs text-texte-discret">
-              Accompagnement assuré par{' '}
+              Conseils assurés par{' '}
               <a href={SFG_DEVELOPPEMENT} className="lien">
                 SFG Développement
               </a>

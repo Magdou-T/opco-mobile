@@ -161,7 +161,7 @@ export const PAGES = {
   contact: {
     titre: 'Nous contacter',
     description:
-      'Une question sur le financement de votre formation ou un dossier OPCO à monter ? Écrivez à contact@financementopco.fr : réponse sous 48 h ouvrées.',
+      'Une question sur le financement de votre formation ou un montant à vérifier : écrivez à contact@financementopco.fr : réponse sous 48 h ouvrées.',
     chemin: '/contact/',
   },
   mentions: {

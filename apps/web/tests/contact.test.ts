@@ -28,7 +28,7 @@ describe('lienMailto', () => {
         sujet: SUJETS[0],
         message: 'Formation Excel pour 3 salariés & 100% financée ?',
       }),
-      'mailto:contact@financementopco.fr?subject=%5Bfinancementopco%5D%20Estimer%20ou%20monter%20un%20dossier%20de%20financement%20OPCO' +
+      'mailto:contact@financementopco.fr?subject=%5Bfinancementopco%5D%20V%C3%A9rifier%20un%20montant%20ou%20un%20financement%20OPCO' +
         '&body=Nom%20%3A%20Marie%20Dupont%0AEntreprise%20%3A%20Boulangerie%20Dupont%0AEmail%20%3A%20marie%40exemple.fr' +
         '%0AT%C3%A9l%C3%A9phone%20%3A%2006%2012%2034%2056%2078%0A%0AFormation%20Excel%20pour%203%20salari%C3%A9s%20%26%20100%25%20financ%C3%A9e%20%3F',
     );
@@ -36,7 +36,7 @@ describe('lienMailto', () => {
 
   test('les cinq sujets du formulaire, dans leur ordre', () => {
     assert.deepEqual(SUJETS, [
-      'Estimer ou monter un dossier de financement OPCO',
+      'Vérifier un montant ou un financement OPCO',
       'Organiser une formation pour mes salariés',
       'Question sur mes obligations (contributions, entretiens)',
       'Signaler une erreur sur le site',
@@ -45,9 +45,9 @@ describe('lienMailto', () => {
   });
 
   test("l'objet et le corps produits pour chaque sujet sont ceux du formulaire d'origine (7c791cf)", () => {
-    // Objets calculés avec lib/contact.ts de 7c791cf, mot pour mot.
+    // Objets calculés avec lib/contact.ts de 7c791cf, mot pour mot, sauf le premier sujet reformulé (offre de conseil).
     const AVANT = [
-      '%5Bfinancementopco%5D%20Estimer%20ou%20monter%20un%20dossier%20de%20financement%20OPCO',
+      '%5Bfinancementopco%5D%20V%C3%A9rifier%20un%20montant%20ou%20un%20financement%20OPCO',
       '%5Bfinancementopco%5D%20Organiser%20une%20formation%20pour%20mes%20salari%C3%A9s',
       '%5Bfinancementopco%5D%20Question%20sur%20mes%20obligations%20(contributions%2C%20entretiens)',
       '%5Bfinancementopco%5D%20Signaler%20une%20erreur%20sur%20le%20site',

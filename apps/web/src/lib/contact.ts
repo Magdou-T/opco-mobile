@@ -10,7 +10,7 @@ export const CONTACT_EMAIL = 'contact@financementopco.fr';
 
 /** Sujets du formulaire : chacun est repris tel quel dans l'objet du message (« [financementopco] sujet »). */
 export const SUJETS = [
-  'Estimer ou monter un dossier de financement OPCO',
+  'Vérifier un montant ou un financement OPCO',
   'Organiser une formation pour mes salariés',
   'Question sur mes obligations (contributions, entretiens)',
   'Signaler une erreur sur le site',
@@ -25,7 +25,7 @@ export type Sujet = (typeof SUJETS)[number];
  * en faisait 419). Il ne sert qu'à l'affichage : la valeur choisie, et donc l'objet du message, reste le sujet complet.
  */
 export const LIBELLES_DES_SUJETS: Readonly<Record<Sujet, string>> = {
-  'Estimer ou monter un dossier de financement OPCO': 'Financement OPCO',
+  'Vérifier un montant ou un financement OPCO': 'Financement OPCO',
   'Organiser une formation pour mes salariés': 'Former mes salariés',
   'Question sur mes obligations (contributions, entretiens)': 'Mes obligations',
   'Signaler une erreur sur le site': 'Signaler une erreur',
