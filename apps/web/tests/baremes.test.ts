@@ -3,7 +3,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { EMBEDDED_OPCOS } from '@opco/core';
 import { trierParNom } from '../src/lib/fiche';
-import { ANNEE_DES_BAREMES, anneeDuBareme, dateDeLaNote, dateDeLaValeur, enAttenteDuBaremeSuivant, lignesDuComparatif, COLONNES_COMPARATIF, branchesPubliees, echeancesPubliees, VARIANTES_SANS_PAGE } from '../src/lib/baremes';
+import { ANNEE_DES_BAREMES, anneeDuBareme, dateDeLaNote, dateDeLaValeur, enAttenteDuBaremeSuivant, lignesDuComparatif, COLONNES_COMPARATIF, branchesPubliees, echeancesPubliees, VARIANTES_SANS_PAGE, csvDesBaremes, champCsv } from '../src/lib/baremes';
 
 test('dateDeLaNote prend la plus récente', () => {
   assert.equal(dateDeLaNote('Extrait. (vérifié le 2026-10-05 ; relu le 2026-11-27).'), '2026-11-27');
@@ -104,4 +104,17 @@ test('échéances : 5 au 30/11/2026, chez 4 OPCO', () => {
   const e = echeancesPubliees(EMBEDDED_OPCOS);
   assert.equal(e.length, 4);
   assert.equal(e.reduce((n, g) => n + g.alertes.length, 0), 5);
+});
+
+test('CSV : BOM, séparateur point-virgule, 1 + 11 + 36 lignes', () => {
+  const csv = csvDesBaremes(EMBEDDED_OPCOS, new Date('2026-12-01'));
+  assert.equal(csv.charCodeAt(0), 0xfeff);
+  assert.equal(csv.trimEnd().split('\r\n').length, 48);
+  assert.match(csv.split('\r\n')[0], /^\uFEFFopco;branche;idcc;annee;/);
+});
+test('CSV : les champs à ; « » ou guillemets sont entre guillemets doublés', () => {
+  assert.equal(champCsv('a;b'), '"a;b"');
+  assert.equal(champCsv('dit "oui"'), '"dit ""oui"""');
+  assert.equal(champCsv('ligne\nsuite'), '"ligne\nsuite"');
+  assert.equal(champCsv('simple'), 'simple');
 });

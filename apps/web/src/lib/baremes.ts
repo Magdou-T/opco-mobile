@@ -1,4 +1,5 @@
 // Dates de vérification par valeur et année des barèmes.
+import { applyVarianteBranche } from '@opco/core';
 import type { AlerteOpco, Confidence, OpcoData, VarianteBranche } from '@opco/core';
 import { chiffresDeLaTaille, elementsDeTexte, libelleValeurAbsente, lignesDuBareme, sourceDuTexte, trierParNom } from './fiche';
 import type { LigneBareme } from './fiche';
@@ -170,29 +171,32 @@ function delaiValidation(opco: OpcoData): CaseComparatif {
   return { texte: premierePhrase(element), confiance: null, source: sourceDuTexte(opco.delai_validation), date: opco.derniere_verification ?? null };
 }
 
+/** Les sept cases du comparatif pour un barème (celui d'un OPCO, ou celui d'une branche une fois ses écarts appliqués). */
+export function casesDuComparatif(opco: OpcoData): Record<ColonneComparatif, CaseComparatif> {
+  const lignes = lignesDuBareme(opco, opco.prise_en_charge_salaires_mode, opco.frais_restauration_unite);
+  const trouver = (cle: LigneBareme['cle']) => lignes.find((l) => l.cle === cle);
+  return {
+    cout_horaire_inter: caseDuPoste(trouver('cout_horaire_inter'), opco.cout_horaire_inter, opco),
+    cout_horaire_intra: caseDuPoste(trouver('cout_horaire_intra'), opco.cout_horaire_intra, opco),
+    cout_horaire_metier: caseDuPoste(trouver('cout_horaire_metier'), opco.cout_horaire_metier, opco),
+    budget_annuel: budgetAnnuel(opco, lignes),
+    prise_en_charge_salaires: caseDuPoste(trouver('prise_en_charge_salaires'), opco.prise_en_charge_salaires, opco),
+    frais_annexes: fraisAnnexes(opco, lignes),
+    delai_validation: delaiValidation(opco),
+  };
+}
+
 /** Une ligne par OPCO, triée par nom : chaque case dit la même chose que la fiche de l'OPCO. */
 export function lignesDuComparatif(opcos: readonly OpcoData[], aujourdhui: Date): LigneComparatif[] {
-  return trierParNom(opcos).map((opco) => {
-    const lignes = lignesDuBareme(opco, opco.prise_en_charge_salaires_mode, opco.frais_restauration_unite);
-    const trouver = (cle: LigneBareme['cle']) => lignes.find((l) => l.cle === cle);
-    return {
-      slug: opco.slug,
-      nom: opco.name,
-      annee: anneeDuBareme(opco.slug),
-      enAttente: enAttenteDuBaremeSuivant(opco.slug, aujourdhui),
-      verifieLe: opco.derniere_verification ?? null,
-      source: opco.url_finance_page || null,
-      cases: {
-        cout_horaire_inter: caseDuPoste(trouver('cout_horaire_inter'), opco.cout_horaire_inter, opco),
-        cout_horaire_intra: caseDuPoste(trouver('cout_horaire_intra'), opco.cout_horaire_intra, opco),
-        cout_horaire_metier: caseDuPoste(trouver('cout_horaire_metier'), opco.cout_horaire_metier, opco),
-        budget_annuel: budgetAnnuel(opco, lignes),
-        prise_en_charge_salaires: caseDuPoste(trouver('prise_en_charge_salaires'), opco.prise_en_charge_salaires, opco),
-        frais_annexes: fraisAnnexes(opco, lignes),
-        delai_validation: delaiValidation(opco),
-      },
-    };
-  });
+  return trierParNom(opcos).map((opco) => ({
+    slug: opco.slug,
+    nom: opco.name,
+    annee: anneeDuBareme(opco.slug),
+    enAttente: enAttenteDuBaremeSuivant(opco.slug, aujourdhui),
+    verifieLe: opco.derniere_verification ?? null,
+    source: opco.url_finance_page || null,
+    cases: casesDuComparatif(opco),
+  }));
 }
 
 // --- Branches publiées et échéances ---------------------------------------------------------------------------------
@@ -235,4 +239,36 @@ export function echeancesPubliees(opcos: readonly OpcoData[]): { opco: OpcoData;
   return trierParNom(opcos)
     .map((opco) => ({ opco, alertes: (opco.alertes ?? []).filter((a) => a.type === 'echeance') }))
     .filter((g) => g.alertes.length > 0);
+}
+
+// --- Fichier CSV ouvert ---------------------------------------------------------------------------------------------
+
+/** Champ CSV (RFC 4180) : entre guillemets doublés dès qu'il contient « ; », un guillemet ou un saut de ligne. */
+export function champCsv(texte: string): string {
+  return /[;"\r\n]/.test(texte) ? `"${texte.replace(/"/g, '""')}"` : texte;
+}
+
+/**
+ * Barèmes des OPCO en CSV (Licence Ouverte 2.0) : BOM pour Excel, séparateur « ; », fins de ligne CRLF. Une ligne par OPCO
+ * (branche vide), puis une par branche publiée (IDCC séparés par des espaces), avec les mêmes sept cases que le comparatif.
+ */
+export function csvDesBaremes(opcos: readonly OpcoData[], aujourdhui: Date): string {
+  const entete = ['opco', 'branche', 'idcc', 'annee', ...COLONNES_COMPARATIF.map((c) => c.libelle), 'source_url', 'verifie_le'];
+  const ligne = (champs: (string | number | null)[]) => champs.map((c) => champCsv(c == null ? '' : String(c))).join(';');
+  const lignesOpco = lignesDuComparatif(opcos, aujourdhui).map((l) =>
+    ligne([l.nom, '', '', l.annee, ...COLONNES_COMPARATIF.map((c) => l.cases[c.cle].texte), l.source, l.verifieLe]),
+  );
+  const lignesBranche = branchesPubliees(opcos).map(({ opco, variante }) => {
+    const cases = casesDuComparatif(applyVarianteBranche(opco, variante));
+    return ligne([
+      opco.name,
+      variante.branche_nom,
+      variante.idcc.join(' '),
+      anneeDuBareme(opco.slug),
+      ...COLONNES_COMPARATIF.map((c) => cases[c.cle].texte),
+      variante.source_url,
+      dateDeLaNote(variante.note) ?? opco.derniere_verification ?? null,
+    ]);
+  });
+  return '\uFEFF' + [ligne(entete), ...lignesOpco, ...lignesBranche].join('\r\n') + '\r\n';
 }
