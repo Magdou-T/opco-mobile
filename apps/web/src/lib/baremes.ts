@@ -99,13 +99,13 @@ export interface LigneComparatif {
 
 const SELON_BRANCHE = 'Selon branche';
 const NON_PUBLIE = libelleValeurAbsente('non_publie', 'tableau');
-const VIDE: CaseComparatif = { texte: NON_PUBLIE, confiance: null, source: null, date: null };
+const vide = (): CaseComparatif => ({ texte: NON_PUBLIE, confiance: null, source: null, date: null });
 
 type PosteComparable = Parameters<typeof dateDeLaValeur>[0];
 
 /** Case d'un poste du barème : montant, « Selon branche », ou la raison de l'absence de montant. */
 function caseDuPoste(ligne: LigneBareme | undefined, poste: PosteComparable, opco: OpcoData): CaseComparatif {
-  if (!ligne) return VIDE;
+  if (!ligne) return vide();
   const texte =
     ligne.confiance === 'depends_on_branche'
       ? SELON_BRANCHE
@@ -126,34 +126,47 @@ function budgetAnnuel(opco: OpcoData, lignes: LigneBareme[]): CaseComparatif {
   };
 }
 
-const POSTES_FRAIS: readonly [LigneBareme['cle'], string][] = [
+type PosteDeFrais = 'frais_transport' | 'frais_hebergement' | 'frais_restauration' | 'frais_annexes_pourcentage';
+
+const POSTES_FRAIS: readonly [PosteDeFrais, string][] = [
   ['frais_transport', 'transport'],
   ['frais_hebergement', 'hébergement'],
   ['frais_restauration', 'restauration'],
   ['frais_annexes_pourcentage', 'forfait'],
 ];
 
-/** Frais annexes en un texte court ; source, date et confiance sont ceux du premier poste chiffré. */
+/**
+ * Frais annexes en un texte court, construit sur les quatre postes. Un poste « selon branche » donne « Selon branche » ;
+ * sans chiffre, « sans montant fixe » si les postes sont exacts, « non publié » sinon. Source, date et confiance sont
+ * ceux du poste qui fonde le texte (le premier chiffré, le premier selon branche ou le premier non exact).
+ */
 function fraisAnnexes(opco: OpcoData, lignes: LigneBareme[]): CaseComparatif {
-  const chiffres = POSTES_FRAIS.flatMap(([cle, nom]) => {
+  const postes = POSTES_FRAIS.flatMap(([cle, nom]) => {
     const ligne = lignes.find((l) => l.cle === cle);
-    return ligne?.montant != null ? [{ cle, nom, ligne }] : [];
+    return ligne ? [{ cle, nom, ligne }] : [];
   });
-  if (chiffres.length === 0) return VIDE;
-  const premier = chiffres[0];
-  const texte = chiffres.map(({ nom, ligne }) => `${nom} ${ligne.montant}`).join(', ');
-  return {
-    texte: texte.charAt(0).toUpperCase() + texte.slice(1),
-    confiance: premier.ligne.confiance,
-    source: premier.ligne.source,
-    date: dateDeLaValeur(opco[premier.cle as 'frais_transport'], opco),
-  };
+  if (postes.length === 0) return vide();
+  const depuis = (p: (typeof postes)[number], texte: string): CaseComparatif => ({
+    texte,
+    confiance: p.ligne.confiance,
+    source: p.ligne.source,
+    date: dateDeLaValeur(opco[p.cle], opco),
+  });
+  const selonBranche = postes.find((p) => p.ligne.confiance === 'depends_on_branche');
+  if (selonBranche) return depuis(selonBranche, SELON_BRANCHE);
+  const chiffres = postes.filter((p) => p.ligne.montant != null);
+  if (chiffres.length > 0) {
+    const texte = chiffres.map((p) => `${p.nom} ${p.ligne.montant}`).join(', ');
+    return depuis(chiffres[0], texte.charAt(0).toUpperCase() + texte.slice(1));
+  }
+  const nonExact = postes.find((p) => p.ligne.confiance !== 'exact');
+  return nonExact ? depuis(nonExact, NON_PUBLIE) : depuis(postes[0], libelleValeurAbsente('sans_montant_fixe', 'tableau'));
 }
 
 /** Délai de validation : texte libre ou objet { description, source_url } ; jamais « null ». */
 function delaiValidation(opco: OpcoData): CaseComparatif {
   const element = elementsDeTexte(opco.delai_validation).find((e) => e.trim() !== '');
-  if (!element) return { ...VIDE, date: opco.derniere_verification ?? null };
+  if (!element) return { ...vide(), date: opco.derniere_verification ?? null };
   return { texte: premierePhrase(element), confiance: null, source: sourceDuTexte(opco.delai_validation), date: opco.derniere_verification ?? null };
 }
 

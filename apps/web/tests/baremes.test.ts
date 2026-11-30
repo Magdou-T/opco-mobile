@@ -72,5 +72,17 @@ test('comparatif : « non publié » seulement pour une valeur non exacte', () =
   assert.equal(afdas.cases.prise_en_charge_salaires.texte, 'sans montant fixe');
   const o2i = l.find((x) => x.slug === 'opco2i')!;
   assert.equal(o2i.cases.prise_en_charge_salaires.texte, 'non publié');
-  for (const x of l) for (const c of Object.values(x.cases)) if (c.texte === 'non publié') assert.notEqual(c.confiance === 'exact', true, x.slug);
+  for (const x of l) for (const c of Object.values(x.cases)) if (c.texte === 'non publié') assert.ok(c.confiance != null && c.confiance !== 'exact', x.slug);
+});
+test('comparatif : frais annexes selon la branche ou sans montant fixe', () => {
+  const l = lignesDuComparatif(EMBEDDED_OPCOS, AUJOURDHUI);
+  const frais = (slug: string) => l.find((x) => x.slug === slug)!.cases.frais_annexes;
+  assert.equal(frais('afdas').texte, 'sans montant fixe');
+  assert.equal(frais('afdas').confiance, 'exact');
+  for (const slug of ['akto', 'opco-ep', 'opcommerce']) {
+    assert.equal(frais(slug).texte, 'Selon branche', slug);
+    assert.equal(frais(slug).confiance, 'depends_on_branche', slug);
+    assert.ok(frais(slug).source, slug);
+  }
+  assert.match(frais('opco-sante').texte, /^Hébergement/);
 });
