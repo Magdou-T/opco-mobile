@@ -161,6 +161,15 @@ describe('mentions légales : page, pied de page et plan du site', () => {
     assert.equal(TABLE_SIRET_OPCO.miseAJour, '24/09/2026');
   });
 
+  test('données : le montant express envoie le seul SIRET à l’API tabulaire de data.gouv.fr', () => {
+    const page = source('../src/app/mentions-legales/page.tsx');
+    assert.match(page, /<strong>Montant express\.<\/strong>/);
+    assert.match(page, /envoie son numéro SIRET à l(?:'|&apos;)API tabulaire de data\.gouv\.fr/);
+    assert.match(page, /Table SIRET-OPCO de France compétences/);
+    // La phrase d'ouverture ne dit plus que seule la recherche d'entreprise quitte le navigateur.
+    assert.doesNotMatch(page, /Seul le texte de la recherche\s+d(?:'|&apos;)entreprise quitte votre navigateur/);
+  });
+
   test('la Table SIRET-OPCO est bien la source de chacune des suggestions par code NAF de @opco/core', () => {
     assert.ok(EMBEDDED_NAF.length > 0, String(EMBEDDED_NAF.length));
     for (const s of EMBEDDED_NAF) assert.equal(s.source, TABLE_SIRET_OPCO.adresse, s.prefixe);

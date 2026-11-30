@@ -40,6 +40,7 @@ import {
   etatDepuisEntreprise,
   etatSansEntreprise,
   preselectionParNaf,
+  rechercheAuDemarrage,
   texteDuResolveur,
 } from '@/lib/entreprise';
 import { texteFr } from '@/lib/format';
@@ -433,6 +434,15 @@ export function StepIdentification({ state, updateState }: Props) {
   const [codePostal, setCodePostal] = useState('');
   const [listeOpcoOuverte, setListeOpcoOuverte] = useState(false);
   const { results, loading, error, isOffline, hasSearched, search, clear } = useSirenLookup();
+
+  // Texte transmis par l'adresse (montant express de l'accueil) : la recherche part à l'ouverture de l'étape. Pas de
+  // garde par une ref : en développement, React rejoue l'effet après avoir annulé la recherche du premier passage.
+  useEffect(() => {
+    const texte = rechercheAuDemarrage(state);
+    if (texte) search(texte);
+    // Une seule lecture, à l'ouverture : l'état de départ, pas ses changements.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   // Focus : quand le contrôle qui l'a disparaît (résultat choisi, liste refermée), le titre de la carte qui le remplace
   // le reçoit, après le rendu qui l'affiche.

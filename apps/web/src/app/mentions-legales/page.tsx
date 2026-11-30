@@ -122,14 +122,21 @@ export default function MentionsLegalesPage() {
         <p>
           Le site ne dépose aucun cookie, n&apos;utilise aucun outil de mesure d&apos;audience et ne charge aucun script
           d&apos;un autre site. Le simulateur calcule dans votre navigateur&nbsp;: aucune réponse n&apos;est conservée,
-          et toutes disparaissent quand vous fermez ou rechargez la page. Seul le texte de la recherche
-          d&apos;entreprise quitte votre navigateur.
+          et toutes disparaissent quand vous fermez ou rechargez la page. Seuls le texte de la recherche
+          d&apos;entreprise et, pour le montant express, le numéro SIRET de l&apos;entreprise choisie quittent votre
+          navigateur.
         </p>
         <p>
           <strong>Recherche d&apos;entreprise.</strong>{' '}À l&apos;étape Entreprise du simulateur, votre navigateur
           interroge directement l&apos;API Recherche d&apos;entreprises de l&apos;État, opérée par la direction
           interministérielle du numérique (DINUM)&nbsp;: elle reçoit le texte recherché et l&apos;adresse IP de votre
           connexion. Le site n&apos;en garde rien.
+        </p>
+        <p>
+          <strong>Montant express.</strong>{' '}Quand vous choisissez une entreprise dans l&apos;encart de l&apos;accueil,
+          votre navigateur envoie son numéro SIRET à l&apos;API tabulaire de data.gouv.fr (DINUM), qui renvoie la ligne
+          de la Table SIRET-OPCO de France compétences pour cet établissement. Rien d&apos;autre n&apos;est envoyé&nbsp;; le
+          calcul se fait dans votre navigateur et le site n&apos;en garde rien.
         </p>
         <p>
           <strong>Formulaire de contact.</strong>{' '}Le site n&apos;envoie rien&nbsp;: le formulaire ouvre votre messagerie

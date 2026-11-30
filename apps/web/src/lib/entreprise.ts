@@ -14,6 +14,7 @@
 
 import { createInitialWizardState, resoudreOpco } from '@opco/core';
 import { texteFr, typo } from './format';
+import { requeteRecherche } from './recherche';
 import type {
   CompanySize,
   EntreeResolution,
@@ -158,4 +159,15 @@ export function opcoRequis(projet: ProjetType | null): boolean {
  */
 export function ouvreBudgetOpco(projet: ProjetType | null): boolean {
   return projet == null || projet === 'formation_salarie' || projet === 'reconversion_salarie';
+}
+
+/**
+ * Texte de la recherche à lancer à l'ouverture de l'étape Entreprise : celui que l'adresse a posé (`?siren=` ou
+ * `?entreprise=`, montant express de l'accueil), tant qu'aucune entreprise n'est choisie et que l'OPCO n'est pas saisi à
+ * la main. Même seuil que la recherche (`useSirenLookup`) : deux caractères au moins. null : rien à lancer.
+ */
+export function rechercheAuDemarrage(state: Pick<WizardState, 'companyName' | 'sirenNumber' | 'opcoKnown'>): string | null {
+  const texte = state.companyName;
+  if (!texte || state.sirenNumber || state.opcoKnown === true) return null;
+  return requeteRecherche(texte).length >= 2 ? texte : null;
 }

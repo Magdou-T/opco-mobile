@@ -5,7 +5,7 @@ import { INSECABLE } from '@/lib/insecable';
 
 /**
  * Vignettes des trois étapes de la méthode (accueil) : de petites feuilles qui montrent le simulateur à l'œuvre, sur
- * l'exemple du plan de financement du haut de page (mêmes montants fictifs, étiquette « Exemple »). Décor muet pour les
+ * un exemple (montants fictifs, étiquette « Exemple »). Décor muet pour les
  * lecteurs d'écran (`aria-hidden`) et retiré à l'impression (`.decor`) : le titre et le texte de l'étape disent tout.
  *
  * Le mouvement vient de la feuille de style (globals.css, section « Mouvement ») : chaque vignette vit dans une

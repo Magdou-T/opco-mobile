@@ -15,24 +15,24 @@ import { trierParNom } from '@/lib/fiche';
 import { dateFr, typo } from '@/lib/format';
 import { PAGES, metadonnees } from '@/lib/metadonnees';
 import { SFG_DEVELOPPEMENT } from '@/lib/sites-lies';
+import { MontantExpress } from '@/components/accueil/MontantExpress';
 import { BandeAppel } from '@/components/site/BandeAppel';
 import { DonneesStructurees } from '@/components/site/DonneesStructurees';
 import { QuestionsFrequentes } from '@/components/site/QuestionsFrequentes';
 import { VignetteEtape } from '@/components/site/VignettesEtapes';
 import { Button } from '@/components/ui/Button';
 import { ConfidenceBadge } from '@/components/ui/ConfidenceBadge';
-import { Etiquette } from '@/components/ui/Etiquette';
 import { Icon } from '@/components/ui/Icon';
 
 export const metadata: Metadata = metadonnees(PAGES.accueil);
 
 /* ============================================================
-   Accueil (charte financementopco, maquette reference/accueil.html du kit d'identité) : hero avec un plan de
-   financement d'exemple sur une feuille, puis des sections numérotées en DM Mono dans une colonne de repères, des
+   Accueil (charte financementopco, maquette reference/accueil.html du kit d'identité) : hero avec le montant
+   express sur une feuille (composant client, calcul chargé à la demande), puis des sections numérotées en DM Mono dans une colonne de repères, des
    filets et des tableaux plutôt que des cartes. Données lues dans le catalogue au build (composant serveur).
 
-   Mouvement (globals.css, section « Mouvement » ; DESIGN.md, section 7) : le plan d'exemple se remplit ligne à ligne,
-   les titres et les listes paraissent quand ils entrent à l'écran (`.revele`, `.cascade`), les trois étapes de la
+   Mouvement (globals.css, section « Mouvement » ; DESIGN.md, section 7) : la feuille du montant express paraît au
+   chargement, les titres et les listes paraissent quand ils entrent à l'écran (`.revele`, `.cascade`), les trois étapes de la
    méthode jouent chacune une courte scène. Sans JavaScript ou en mouvement réduit, tout s'affiche d'emblée.
    ============================================================ */
 
@@ -270,68 +270,6 @@ function Section({
   );
 }
 
-/**
- * Ligne libellé · pointillés · montant d'un plan de financement. `apres` : délai, en millisecondes, après lequel la
- * ligne paraît dans la scène du plan ; les pointillés se tracent et le montant se compte de zéro (`data-compte`).
- */
-function LigneMontant({ libelle, montant, apres }: { libelle: string; montant: string; apres: number }) {
-  return (
-    <div className="ligne-montant scene-ligne" style={delai(apres)}>
-      <dt className="text-texte-doux">{libelle}</dt>
-      <span aria-hidden="true" className="pointilles" />
-      <dd className="amount text-texte" data-compte="">
-        {montant}
-      </dd>
-    </div>
-  );
-}
-
-/* Plan de financement d'exemple (montants fictifs) : feuille du kit. Seule l'étiquette « Exemple » y figure : ni
-   étiquette de fiabilité ni lien de source sur des montants inventés.
-   Scène (`.scene`) : l'étiquette se pose comme un tampon, les lignes paraissent l'une après l'autre, les montants se
-   comptent, le surligneur passe sous la prise en charge, puis la barre s'emplit. Elle rejoue quand le plan revient à
-   l'écran ; la feuille se soulève au survol. */
-function PlanDeFinancement() {
-  return (
-    <figure className="apparition scene scene-rejouable mx-auto w-full max-w-[30rem] lg:mr-0" style={delai(120)}>
-      <div className="feuille feuille-vivante p-6 sm:p-8">
-        <div className="flex items-center justify-between gap-3">
-          <p className="font-mono text-xs tracking-[0.06em] text-ardoise uppercase">Plan de financement</p>
-          <Etiquette className="tampon">Exemple</Etiquette>
-        </div>
-        <p className="scene-ligne mt-3 border-b border-encre pb-3 font-display text-2xl leading-snug text-texte" style={delai(100)}>
-          Formation bureautique, 35&nbsp;heures
-        </p>
-        <dl className="mt-5 space-y-3 text-[0.9375rem]">
-          <LigneMontant apres={350} libelle="Coûts pédagogiques" montant={'1 750,00 €'} />
-          <LigneMontant apres={550} libelle="Plafond horaire de l'OPCO" montant={'25,00 €/h'} />
-          <LigneMontant apres={750} libelle="Durée retenue" montant={'35 h'} />
-        </dl>
-        <dl className="mt-5 space-y-3 border-t border-encre pt-4 text-[0.9375rem]">
-          <div className="scene-ligne flex items-baseline justify-between gap-4" style={delai(1100)}>
-            <dt className="font-semibold text-texte">Prise en charge OPCO</dt>
-            <dd className="montant-cle text-2xl text-texte" data-compte="">875,00&nbsp;€</dd>
-          </div>
-          <LigneMontant apres={1400} libelle="Reste à charge" montant={'875,00 €'} />
-        </dl>
-        <div className="scene-ligne mt-6" aria-hidden="true" style={delai(1700)}>
-          <div className="flex h-3.5 border border-encre">
-            <span className="scene-barre w-1/2 bg-prusse" style={delai(1850)} />
-            <span className="w-1/2 bg-papier-fonce" />
-          </div>
-          <div className="mt-2 flex justify-between font-mono text-xs text-texte-discret">
-            <span>Financé · 50&nbsp;%</span>
-            <span>Reste à charge · 50&nbsp;%</span>
-          </div>
-        </div>
-      </div>
-      <figcaption className="mt-5 text-center text-xs text-texte-discret lg:text-right">
-        Exemple illustratif, montants fictifs.
-      </figcaption>
-    </figure>
-  );
-}
-
 export default function Home() {
   return (
     <main>
@@ -366,7 +304,7 @@ export default function Home() {
               tel.
             </p>
           </div>
-          <PlanDeFinancement />
+          <MontantExpress />
         </div>
       </section>
 
@@ -396,8 +334,8 @@ export default function Home() {
       </Section>
 
       {/* ================= BARÈMES ================= */}
-      {/* Aperçu du référentiel /baremes-opco/ : un tableau à filets, sans carte ni montant surligné (le plan de
-          financement du hero porte déjà le sien). Lisible sans JavaScript : seul `.revele` / `.cascade` anime. */}
+      {/* Aperçu du référentiel /baremes-opco/ : un tableau à filets, sans carte ni montant surligné (le montant
+          express du hero porte le sien). Lisible sans JavaScript : seul `.revele` / `.cascade` anime. */}
       <Section
         id="baremes"
         repere="02 · Barèmes"

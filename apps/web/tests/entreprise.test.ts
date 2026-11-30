@@ -23,6 +23,7 @@ import {
   opcoRequis,
   ouvreBudgetOpco,
   preselectionParNaf,
+  rechercheAuDemarrage,
   texteDuResolveur,
   trancheDepuisEffectif,
 } from '../src/lib/entreprise';
@@ -529,5 +530,18 @@ describe("présélection d'après le code NAF (preselectionParNaf) : la carte de
       lire('../src/components/wizard/StepIdentification.tsx'),
       /<CarteOpco\s+state=\{state\}\s+resolution=\{resolution\}\s+suggestionNaf=\{suggestionNaf\}/,
     );
+  });
+});
+
+describe('recherche lancée à l’ouverture (texte transmis par l’adresse)', () => {
+  test('un texte transmis lance la recherche', () => {
+    assert.equal(rechercheAuDemarrage({ companyName: '000000000', sirenNumber: null, opcoKnown: null }), '000000000');
+    assert.equal(rechercheAuDemarrage({ companyName: ' Brasserie ', sirenNumber: null, opcoKnown: false }), ' Brasserie ');
+  });
+  test('rien à chercher : texte trop court, entreprise déjà choisie, OPCO saisi à la main', () => {
+    assert.equal(rechercheAuDemarrage({ companyName: null, sirenNumber: null, opcoKnown: null }), null);
+    assert.equal(rechercheAuDemarrage({ companyName: 'x', sirenNumber: null, opcoKnown: null }), null);
+    assert.equal(rechercheAuDemarrage({ companyName: 'Brasserie', sirenNumber: '000000000', opcoKnown: null }), null);
+    assert.equal(rechercheAuDemarrage({ companyName: 'Brasserie', sirenNumber: null, opcoKnown: true }), null);
   });
 });

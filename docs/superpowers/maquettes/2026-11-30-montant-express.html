@@ -1,0 +1,278 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Maquette : montant express (lot B)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Instrument+Sans:wght@400;500;600&family=Newsreader:ital,opsz,wght@0,6..72,500;1,6..72,500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --papier: #F4F1E9; --papier-fonce: #EAE5D8; --feuille: #FBF9F4; --filet: #CFC8B8; --pointilles: #A9A293;
+    --encre: #161C27; --ardoise: #4A5262; --discret: #59616F; --filet-fort: #7A7364; --prusse: #1F3B63;
+    --surligneur: #F1D84B; --surligneur-doux: #F8EFBF; --rouge: #BC1723;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--papier); color: var(--encre); font: 400 16px/1.55 'Instrument Sans', Helvetica, Arial, sans-serif; }
+  h1, h2, h3 { font-family: Newsreader, Georgia, serif; font-weight: 500; margin: 0; text-wrap: balance; }
+  .mono { font-family: 'DM Mono', Menlo, monospace; }
+  .surtitre { font: 400 13px/1.4 'DM Mono', monospace; color: var(--ardoise); }
+  .cartouche { max-width: 72rem; margin: 0 auto; padding: 28px 24px 8px; }
+  .cartouche p { max-width: 46rem; color: var(--ardoise); margin: 8px 0 0; }
+  .etat { max-width: 72rem; margin: 0 auto; padding: 40px 24px 56px; border-top: 1px solid var(--filet); }
+  .etat > .surtitre { margin-bottom: 18px; }
+  .note { font-size: 14px; color: var(--discret); max-width: 46rem; margin-top: 18px; }
+  .note b { color: var(--encre); font-weight: 600; }
+
+  /* Hero */
+  .hero { display: grid; grid-template-columns: minmax(0,1.15fr) minmax(0,.85fr); gap: 56px; align-items: start; }
+  .hero h1 { font-size: clamp(2.4rem, 1.6rem + 2.6vw, 3.9rem); line-height: 1.04; letter-spacing: -0.02em; margin-top: 22px; }
+  .mark { font-style: italic; box-shadow: inset 0 -0.32em 0 var(--surligneur); }
+  .chapeau { font-size: 18px; color: var(--ardoise); margin-top: 24px; max-width: 34rem; }
+  .boutons { display: flex; gap: 14px; flex-wrap: wrap; margin-top: 28px; align-items: center; }
+  .btn { display: inline-flex; align-items: center; gap: 8px; min-height: 52px; padding: 0 22px; border-radius: 3px; font-weight: 600; font-size: 16px; text-decoration: none; border: 0; cursor: pointer; font-family: inherit; }
+  .btn-primary { background: var(--prusse); color: #fff; }
+  .btn-secondary { background: var(--encre); color: #fff; }
+  .btn-ghost { color: var(--prusse); text-decoration: underline; text-underline-offset: 3px; padding: 0 4px; background: none; }
+  .btn-sm { min-height: 44px; font-size: 15px; padding: 0 18px; }
+
+  /* Encart */
+  .feuille { background: var(--feuille); border: 1px solid var(--filet); box-shadow: 10px 10px 0 #E4DED0; padding: 28px; }
+  .tete { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+  .tete p { margin: 0; font: 400 12px/1 'DM Mono', monospace; letter-spacing: .06em; text-transform: uppercase; color: var(--ardoise); }
+  .titre-encart { font-size: 26px; line-height: 1.15; margin-top: 12px; padding-bottom: 14px; border-bottom: 1px solid var(--encre); }
+  .stamp { display: inline-block; font: 500 11px/1 'DM Mono', monospace; text-transform: uppercase; letter-spacing: .05em; padding: 5px 7px; border: 1.5px solid currentColor; border-radius: 2px; }
+  .stamp-plein { background: var(--prusse); color: #fff; border-color: var(--prusse); }
+  .stamp-neutre { color: var(--ardoise); border-color: var(--filet-fort); }
+  .stamp-tirets { color: var(--ardoise); border-style: dashed; }
+  label, .libelle { display: block; font: 400 12px/1.3 'DM Mono', monospace; letter-spacing: .05em; text-transform: uppercase; color: var(--discret); margin: 18px 0 6px; }
+  .champ { display: block; width: 100%; min-height: 48px; border: 1.5px solid var(--encre); border-radius: 2px; background: var(--feuille); padding: 10px 12px; font: 400 16px 'Instrument Sans', sans-serif; color: var(--encre); }
+  .champ::placeholder { color: var(--discret); }
+  .unite { position: relative; }
+  .unite span { position: absolute; right: 12px; top: 13px; font-family: 'DM Mono', monospace; color: var(--discret); }
+  .deux { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  .lien { color: var(--prusse); text-decoration: underline; text-underline-offset: 3px; font-size: 14px; }
+  .aide { font-size: 13px; color: var(--discret); margin-top: 6px; }
+  .suggestions { border: 1.5px solid var(--encre); border-top: 0; background: var(--feuille); margin: 0; padding: 0; list-style: none; }
+  .suggestions li { padding: 10px 12px; border-top: 1px solid var(--filet); font-size: 15px; }
+  .suggestions li.actif { background: var(--papier-fonce); }
+  .suggestions small { display: block; font-family: 'DM Mono', monospace; color: var(--discret); font-size: 12px; }
+  .choix { display: flex; gap: 0; border: 1.5px solid var(--encre); border-radius: 2px; }
+  .choix span { flex: 1; text-align: center; padding: 11px 8px; font-weight: 500; font-size: 15px; }
+  .choix span + span { border-left: 1.5px solid var(--encre); }
+  .choix .oui { background: var(--encre); color: #fff; }
+  .entreprise-retenue { display: flex; justify-content: space-between; gap: 12px; align-items: baseline; border: 1.5px solid var(--encre); padding: 10px 12px; border-radius: 2px; }
+  .entreprise-retenue small { display: block; font-family: 'DM Mono', monospace; font-size: 12px; color: var(--discret); }
+
+  /* Résultat */
+  .resultat { margin-top: 24px; border-top: 1px solid var(--encre); padding-top: 18px; }
+  .opco-ligne { display: flex; flex-wrap: wrap; gap: 8px 10px; align-items: center; }
+  .opco-ligne strong { font-family: Newsreader, Georgia, serif; font-weight: 500; font-size: 21px; }
+  .certitude { font-size: 13px; color: var(--discret); margin-top: 6px; }
+  dl { margin: 16px 0 0; }
+  .ligne { display: flex; align-items: baseline; gap: 10px; margin-top: 10px; font-size: 15px; }
+  .ligne dt { color: var(--ardoise); }
+  .ligne .pts { flex: 1; border-bottom: 1.5px dotted var(--pointilles); transform: translateY(-4px); }
+  .ligne dd { margin: 0; font: 500 15px 'DM Mono', monospace; font-variant-numeric: tabular-nums; }
+  .cle { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; margin-top: 16px; padding-top: 14px; border-top: 1px solid var(--encre); }
+  .cle dt { font-weight: 600; }
+  .montant-cle { font: 500 28px 'DM Mono', monospace; box-shadow: inset 0 -0.3em 0 var(--surligneur); margin: 0; }
+  .reste dd { font-size: 15px; }
+  .en-plus { margin-top: 18px; padding-top: 12px; border-top: 1px dashed var(--filet-fort); }
+  .en-plus .surtitre { font-size: 12px; text-transform: uppercase; letter-spacing: .05em; }
+  .source { margin-top: 18px; font: 400 12.5px/1.6 'DM Mono', monospace; color: var(--discret); }
+  .source a { color: var(--prusse); }
+  .hypotheses { margin-top: 10px; font-size: 13px; color: var(--discret); }
+  .callout { border-left: 3px solid var(--encre); background: var(--surligneur-doux); padding: 12px 14px; font-size: 14.5px; margin-top: 16px; }
+  .callout.info { border-left-color: var(--prusse); background: var(--feuille); border-top: 1px solid var(--filet); border-right: 1px solid var(--filet); border-bottom: 1px solid var(--filet); }
+  .callout strong { display: block; margin-bottom: 4px; }
+  .actions { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; margin-top: 20px; }
+
+  /* Grilles de démonstration */
+  .grille { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 48px; align-items: start; }
+  .mobile { width: 375px; border: 1px solid var(--filet-fort); background: var(--papier); padding: 20px 16px 28px; }
+  .mobile .feuille { padding: 20px 16px; box-shadow: 6px 6px 0 #E4DED0; }
+  .mobile .deux { grid-template-columns: 1fr 1fr; }
+  .mobile h1 { font-size: 2.3rem; }
+  @media (max-width: 900px) { .hero, .grille { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+
+<div class="cartouche">
+  <p class="surtitre">Maquette · lot B du référentiel des barèmes · 30/11/2026</p>
+  <h1 style="font-size:2.2rem;margin-top:10px">Le montant express dans le hero de l'accueil</h1>
+  <p>Proposition : l'encart prend la place de la feuille d'exemple, dans la colonne de droite du hero. Raison : la charte n'admet qu'un montant surligné par écran, et la feuille d'exemple en porte déjà un. Les trois vignettes de la méthode (section « Comment ça marche ») gardent l'exemple animé.</p>
+  <p>Les montants des états 2 et 3 sont réels : calculés par <span class="mono">calculateFunding</span> sur le barème AKTO de la branche HCR (IDCC 1979). Le nom d'entreprise est fictif.</p>
+</div>
+
+<!-- ============ ÉTAT 1 ============ -->
+<section class="etat">
+  <p class="surtitre">État 1 · à l'arrivée sur l'accueil (grand écran)</p>
+  <div class="hero">
+    <div>
+      <p class="surtitre">Critères officiels 2026 · 11 OPCO · gratuit, sans inscription</p>
+      <h1>Votre entreprise cotise. Votre formation peut être <span class="mark">prise en charge</span>.</h1>
+      <p class="chapeau">Chaque année, votre entreprise verse une contribution à la formation professionnelle. Son OPCO peut en retour financer une formation, et d'autres financeurs s'y ajoutent. Le simulateur passe ces aides en revue.</p>
+      <div class="boutons">
+        <a class="btn btn-primary" href="#">Trouver mes financements &rarr;</a>
+        <a class="btn btn-ghost" href="#">D'abord comprendre</a>
+      </div>
+    </div>
+
+    <form class="feuille" onsubmit="return false">
+      <div class="tete"><p>Montant express</p><span class="stamp stamp-neutre">Barèmes 2026</span></div>
+      <h2 class="titre-encart">Ce que votre OPCO prend en charge, en trois réponses</h2>
+
+      <label for="e1">Votre entreprise</label>
+      <input id="e1" class="champ" placeholder="Nom, SIREN ou SIRET">
+      <p class="aide"><a class="lien" href="#">Je connais ma convention collective</a></p>
+
+      <div class="deux">
+        <div><label for="h1">Durée</label><div class="unite"><input id="h1" class="champ" inputmode="numeric" placeholder="35"><span>h</span></div></div>
+        <div><label for="c1">Coût HT</label><div class="unite"><input id="c1" class="champ" inputmode="decimal" placeholder="2 100"><span>€</span></div></div>
+      </div>
+
+      <div class="actions"><button class="btn btn-secondary btn-sm" type="submit">Calculer la prise en charge</button></div>
+      <p class="aide">Calcul dans votre navigateur, sans cookie. Rien n'est conservé.</p>
+    </form>
+  </div>
+  <p class="note"><b>Choix de mise en page.</b> Le bouton de l'encart est encre plein (variante <span class="mono">secondary</span>) : le bouton bleu « Trouver mes financements » reste la seule action principale du hero. Sans JavaScript, le formulaire envoie ses valeurs au simulateur (<span class="mono">/simulateur/?siren=…&amp;heures=…&amp;cout=…</span>), qui les reprend : rien n'est perdu.</p>
+</section>
+
+<!-- ============ ÉTAT 2 ============ -->
+<section class="etat">
+  <p class="surtitre">État 2 · saisie de l'entreprise : suggestions, puis choix du type de formation</p>
+  <div class="grille">
+    <div class="feuille">
+      <div class="tete"><p>Montant express</p><span class="stamp stamp-neutre">Barèmes 2026</span></div>
+      <h2 class="titre-encart">Ce que votre OPCO prend en charge, en trois réponses</h2>
+      <label>Votre entreprise</label>
+      <input class="champ" value="brasserie du qu">
+      <ul class="suggestions">
+        <li class="actif">Brasserie du Quai <small>SIREN 000 000 000 · 56.10A · Nantes</small></li>
+        <li>Brasserie du Quai Ouest <small>SIREN 000 000 001 · 56.30Z · Brest</small></li>
+      </ul>
+      <p class="aide">Suggestions de l'API Recherche d'entreprises, comme dans le simulateur. Flèches et Entrée au clavier.</p>
+    </div>
+    <div class="feuille">
+      <div class="tete"><p>Montant express</p><span class="stamp stamp-neutre">Barèmes 2026</span></div>
+      <h2 class="titre-encart">Ce que votre OPCO prend en charge, en trois réponses</h2>
+      <label>Votre entreprise</label>
+      <div class="entreprise-retenue"><span>Brasserie du Quai<small>SIRET du siège 000 000 000 00011 · 3 à 5 salariés</small></span><a class="lien" href="#">Changer</a></div>
+      <div class="deux">
+        <div><label>Durée</label><div class="unite"><input class="champ" value="35"><span>h</span></div></div>
+        <div><label>Coût HT</label><div class="unite"><input class="champ" value="2 100"><span>€</span></div></div>
+      </div>
+      <p class="libelle">Type de formation</p>
+      <div class="choix" role="radiogroup"><span class="oui">Transverse</span><span>Métier (CQP, certification)</span></div>
+      <p class="aide">Ce choix ne paraît que si l'OPCO publie deux plafonds différents : AKTO, branche HCR, 25 €/h et 24 €/h.</p>
+      <div class="actions"><button class="btn btn-secondary btn-sm">Calculer la prise en charge</button></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ ÉTAT 3 ============ -->
+<section class="etat">
+  <p class="surtitre">État 3 · le résultat (sous les champs, dans la même feuille)</p>
+  <div class="grille">
+    <div class="feuille">
+      <div class="tete"><p>Montant express</p><span class="stamp stamp-neutre">Barème 2026</span></div>
+      <div class="entreprise-retenue" style="margin-top:14px"><span>Brasserie du Quai<small>35 h · 2 100,00 € HT · transverse</small></span><a class="lien" href="#">Modifier</a></div>
+
+      <div class="resultat" aria-live="polite">
+        <div class="opco-ligne"><strong>AKTO</strong><span class="stamp stamp-neutre">Branche HCR</span></div>
+        <p class="certitude">OPCO confirmé par la Table SIRET-OPCO de France compétences (IDCC 1979).</p>
+
+        <dl>
+          <div class="ligne"><dt>Plafond horaire de la branche</dt><span class="pts"></span><dd>25,00 €/h</dd></div>
+          <div class="ligne"><dt>Durée retenue</dt><span class="pts"></span><dd>35 h</dd></div>
+          <div class="cle"><dt>Frais pédagogiques pris en charge <span class="stamp stamp-plein" style="margin-left:6px">Exact</span></dt><dd class="montant-cle">875,00&nbsp;€</dd></div>
+          <div class="ligne reste"><dt>Reste à charge sur 2 100,00 € HT</dt><span class="pts"></span><dd>1 225,00 €</dd></div>
+        </dl>
+
+        <div class="en-plus">
+          <p class="surtitre">En plus, selon le barème</p>
+          <dl style="margin-top:4px">
+            <div class="ligne"><dt>Salaires (14 €/h × 35 h)</dt><span class="pts"></span><dd>490,00 €</dd></div>
+            <div class="ligne"><dt>Frais annexes</dt><span class="pts"></span><dd style="font-family:inherit;font-weight:400;color:var(--ardoise)">à chiffrer dans le simulateur</dd></div>
+          </dl>
+        </div>
+
+        <p class="source">Source : <a href="#">akto.fr, règles de prise en charge HCR</a> · vérifié le 05/10/2026</p>
+        <p class="hypotheses">Hypothèses : entreprise de moins de 11 salariés (tranche INSEE), 1 salarié formé, formation transverse en présentiel, sans frais de déplacement. L'OPCO décide après étude de la demande.</p>
+
+        <div class="actions">
+          <a class="btn btn-primary btn-sm" href="#">Affiner dans le simulateur &rarr;</a>
+          <a class="lien" href="#">Le barème HCR en détail</a>
+        </div>
+      </div>
+    </div>
+
+    <div class="mobile">
+      <p class="surtitre" style="margin:0 0 10px">Même résultat à 375 px</p>
+      <div class="feuille">
+        <div class="tete"><p>Montant express</p><span class="stamp stamp-neutre">Barème 2026</span></div>
+        <div class="entreprise-retenue" style="margin-top:12px"><span>Brasserie du Quai<small>35 h · 2 100,00 € HT</small></span><a class="lien" href="#">Modifier</a></div>
+        <div class="resultat">
+          <div class="opco-ligne"><strong>AKTO</strong><span class="stamp stamp-neutre">Branche HCR</span></div>
+          <p class="certitude">Confirmé par la Table SIRET-OPCO.</p>
+          <dl>
+            <div class="cle" style="flex-wrap:wrap"><dt>Frais pédagogiques pris en charge</dt><dd class="montant-cle">875,00&nbsp;€</dd></div>
+            <div class="ligne reste"><dt>Reste à charge</dt><span class="pts"></span><dd>1 225,00 €</dd></div>
+          </dl>
+          <div class="en-plus"><p class="surtitre">En plus, selon le barème</p>
+            <dl style="margin-top:4px"><div class="ligne"><dt>Salaires</dt><span class="pts"></span><dd>490,00 €</dd></div></dl>
+          </div>
+          <p class="source">Source : <a href="#">akto.fr</a> · vérifié le 05/10/2026</p>
+          <div class="actions"><a class="btn btn-primary btn-sm" style="width:100%;justify-content:center" href="#">Affiner dans le simulateur &rarr;</a></div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <p class="note"><b>Une seule action bleue dans la feuille</b> une fois le résultat affiché : « Affiner dans le simulateur », qui transmet entreprise, IDCC, durée, coût et branche. Le reste à charge ne descend jamais sous zéro. Les frais annexes n'ont pas de montant ici, faute de frais saisis ; ils ne paraissent que si le barème en prévoit.</p>
+</section>
+
+<!-- ============ ÉTAT 4 ============ -->
+<section class="etat">
+  <p class="surtitre">État 4 · « Je connais ma convention collective » · et les cas sans montant</p>
+  <div class="grille">
+    <div class="feuille">
+      <div class="tete"><p>Montant express</p><span class="stamp stamp-neutre">Barèmes 2026</span></div>
+      <h2 class="titre-encart">Ce que votre OPCO prend en charge, en trois réponses</h2>
+      <label>Votre convention collective (IDCC)</label>
+      <input class="champ" value="1979">
+      <p class="aide">Hôtels, cafés, restaurants (HCR) · AKTO. Le code figure sur le bulletin de paie. <a class="lien" href="#">Chercher par entreprise</a></p>
+      <div class="deux">
+        <div><label>Durée</label><div class="unite"><input class="champ" value="35"><span>h</span></div></div>
+        <div><label>Coût HT</label><div class="unite"><input class="champ" value="2 100"><span>€</span></div></div>
+      </div>
+      <p class="aide" style="margin-top:12px">Sans entreprise, l'effectif est inconnu : le calcul retient moins de 11 salariés et le dit dans les hypothèses.</p>
+    </div>
+
+    <div>
+      <div class="feuille">
+        <div class="tete"><p>Montant express</p></div>
+        <div class="resultat" style="margin-top:14px">
+          <p class="surtitre" style="margin:0 0 8px">Les deux colonnes OPCO diffèrent</p>
+          <div class="callout"><strong>Deux OPCO pour cet établissement</strong>La Table SIRET-OPCO rattache cet établissement à <b>Atlas</b>, et confie la gestion de ses demandes à <b>AKTO</b> (cas des établissements d'outre-mer). Nous ne donnons pas de montant express dans ce cas.</div>
+          <div class="actions"><a class="btn btn-primary btn-sm" href="#">Chiffrer dans le simulateur &rarr;</a><a class="lien" href="#">Poser une question</a></div>
+        </div>
+      </div>
+
+      <div class="feuille" style="margin-top:32px">
+        <div class="tete"><p>Montant express</p></div>
+        <div class="resultat" style="margin-top:14px">
+          <div class="opco-ligne"><strong>Atlas</strong><span class="stamp stamp-neutre">Branche BETIC</span><span class="stamp stamp-tirets">Selon branche</span></div>
+          <p class="certitude">D'après la convention collective (IDCC 1486). Table SIRET-OPCO injoignable : rattachement à confirmer.</p>
+          <div class="callout info"><strong>Pas de plafond horaire publié</strong>Atlas ne publie pas de coût horaire pour cette branche : nous ne chiffrons pas plutôt que d'inventer un montant. Le simulateur et la fiche Atlas donnent les règles connues.</div>
+          <div class="actions"><a class="btn btn-primary btn-sm" href="#">Affiner dans le simulateur &rarr;</a><a class="lien" href="#">Fiche Atlas</a></div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <p class="note"><b>Règle sans montant.</b> Aucun montant quand la prise en charge pédagogique n'a pas de plafond publié (fiabilité « Selon branche » ou « non publié »), quand les deux colonnes OPCO diffèrent, ou quand l'OPCO reste inconnu. Si la Table SIRET-OPCO ne répond pas, on retombe sur la table des conventions collectives et on le signale.</p>
+</section>
+
+</body>
+</html>

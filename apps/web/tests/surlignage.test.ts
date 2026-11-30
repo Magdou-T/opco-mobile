@@ -38,8 +38,10 @@ describe('surlignage', () => {
     }
   });
 
-  test("l'accueil n'a qu'un montant surligné (la prise en charge du plan d'exemple)", () => {
+  test("l'accueil n'a qu'un montant surligné (la prise en charge du montant express)", () => {
     const accueil = readFileSync(join(SRC, 'app/page.tsx'), 'utf8');
-    assert.equal(accueil.match(/montant-cle/g)?.length, 1);
+    const encart = readFileSync(join(SRC, 'components/accueil/MontantExpress.tsx'), 'utf8');
+    assert.equal(accueil.match(/montant-cle/g)?.length ?? 0, 0);
+    assert.equal(encart.match(/montant-cle/g)?.length, 1);
   });
 });
