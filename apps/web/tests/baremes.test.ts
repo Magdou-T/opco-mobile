@@ -65,3 +65,12 @@ test('Constructys : forfait de 8 % repris dans les frais annexes, avec sa source
 test('comparatif : en attente dès 2027', () => {
   assert.ok(lignesDuComparatif(EMBEDDED_OPCOS, new Date('2027-01-02')).every((l) => l.enAttente));
 });
+test('comparatif : « non publié » seulement pour une valeur non exacte', () => {
+  const l = lignesDuComparatif(EMBEDDED_OPCOS, AUJOURDHUI);
+  const afdas = l.find((x) => x.slug === 'afdas')!;
+  assert.doesNotMatch(afdas.cases.prise_en_charge_salaires.texte, /non publié/);
+  assert.equal(afdas.cases.prise_en_charge_salaires.texte, 'sans montant fixe');
+  const o2i = l.find((x) => x.slug === 'opco2i')!;
+  assert.equal(o2i.cases.prise_en_charge_salaires.texte, 'non publié');
+  for (const x of l) for (const c of Object.values(x.cases)) if (c.texte === 'non publié') assert.notEqual(c.confiance === 'exact', true, x.slug);
+});

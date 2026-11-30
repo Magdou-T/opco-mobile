@@ -109,7 +109,7 @@ function caseDuPoste(ligne: LigneBareme | undefined, poste: PosteComparable, opc
   const texte =
     ligne.confiance === 'depends_on_branche'
       ? SELON_BRANCHE
-      : (ligne.montant ?? libelleValeurAbsente(ligne.absente === 'renvoi' ? 'non_publie' : (ligne.absente ?? 'non_publie'), 'tableau'));
+      : (ligne.montant ?? libelleValeurAbsente(ligne.absente === 'renvoi' || ligne.absente == null ? 'sans_montant_fixe' : ligne.absente, 'tableau'));
   return { texte, confiance: ligne.confiance, source: ligne.source, date: dateDeLaValeur(poste, opco) };
 }
 
@@ -117,7 +117,7 @@ function budgetAnnuel(opco: OpcoData, lignes: LigneBareme[]): CaseComparatif {
   const ligne = lignes.find((l) => l.cle === 'budget_annuel_max');
   if (ligne && (ligne.montant != null || ligne.confiance === 'depends_on_branche')) return caseDuPoste(ligne, opco.budget_annuel_max, opco);
   const chiffre = (opco.plafonds_par_taille ?? []).some((p) => chiffresDeLaTaille(p).some((c) => c.libelle === 'Budget annuel'));
-  if (!chiffre) return { ...caseDuPoste(ligne, opco.budget_annuel_max, opco), texte: NON_PUBLIE };
+  if (!chiffre) return caseDuPoste(ligne, opco.budget_annuel_max, opco);
   return {
     texte: 'Selon la taille',
     confiance: opco.budget_annuel_max?.confidence ?? null,
