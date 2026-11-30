@@ -72,6 +72,30 @@ describe('montantExpress : montant', () => {
   });
 });
 
+describe('montantExpress : montant avec un avertissement du moteur', () => {
+  test('AKTO, organismes de formation (IDCC 1516) : montant affiché, enveloppe épuisée signalée', () => {
+    const r = montantExpress({ ...HCR, idcc: '1516', type: 'transverse' }, DECEMBRE);
+    assert.ok(r.type === 'montant');
+    assert.equal(r.pedagogie.finance, 2100);
+    assert.equal(r.avertissements.length, 1);
+    assert.match(r.avertissements[0], /AKTO signale que l'enveloppe de la branche «\sOrganismes de formation\s» est épuisée/);
+  });
+
+  test('50 salariés et plus avec une enveloppe de branche (Afdas, IDCC 3090) : la règle du moteur est dite', () => {
+    const entreprise = { ...entrepriseHcr('50_299'), idccs: ['3090'], idccSiege: ['3090'] };
+    const r = montantExpress({ ...HCR, idcc: null, entreprise, type: 'transverse' }, DECEMBRE);
+    assert.ok(r.type === 'montant');
+    assert.equal(r.pedagogie.finance, 1200);
+    assert.ok(r.avertissements.some((a) => /^Entreprise de\s50\ssalariés et plus/.test(a)), r.avertissements.join(' | '));
+  });
+
+  test('cas ordinaire (AKTO HCR, moins de 11 salariés) : aucun avertissement', () => {
+    const r = montantExpress({ ...HCR, type: 'transverse' }, DECEMBRE);
+    assert.ok(r.type === 'montant');
+    assert.deepEqual(r.avertissements, []);
+  });
+});
+
 describe('montantExpress : sans montant', () => {
   test('colonnes OPCO différentes : aucun montant', () => {
     const r = montantExpress(

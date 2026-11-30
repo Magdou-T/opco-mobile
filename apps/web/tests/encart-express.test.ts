@@ -47,3 +47,32 @@ test('le module n’importe aucune valeur de @opco/core', () => {
   const texte = readFileSync(new URL('../src/lib/encart-express.ts', import.meta.url), 'utf8');
   assert.doesNotMatch(texte, /^import\s+(?!type\b)[^;]*from\s+'@opco\/core'/m);
 });
+
+describe('encart : lecture du composant (comportements qui ne se voient qu’au navigateur)', () => {
+  const encart = readFileSync(new URL('../src/components/accueil/MontantExpress.tsx', import.meta.url), 'utf8');
+
+  test('pendant le calcul, les champs sont verrouillés (pas de changement d’entreprise en cours de route)', () => {
+    assert.match(encart, /<fieldset disabled=\{enCours\}/);
+  });
+
+  test('un résultat devenu périmé (entreprise ou mode changés pendant le calcul) est écarté', () => {
+    assert.match(encart, /if \(generation\.current !== maGeneration\) return;/);
+  });
+
+  test('cibles tactiles : chaque lien ou bouton-lien de l’encart fait au moins 44 px sous 1 024 px', () => {
+    // Tous passent par la constante LIEN ; aucun « lien » écrit en dur sans hauteur minimale.
+    assert.match(encart, /const LIEN = 'lien inline-flex min-h-11 items-center lg:min-h-9';/);
+    assert.ok((encart.match(/\$\{LIEN\}|\{LIEN\}/g) ?? []).length >= 8);
+    const enDur = [...encart.matchAll(/className=["'`]([^"'`]*\blien\b[^"'`]*)["'`]/g)].map((m) => m[1]);
+    assert.deepEqual(enDur.filter((c) => !/\bmin-h-11\b/.test(c)), []);
+  });
+
+  test('après le choix d’une entreprise, le focus va à sa carte, jamais dans le vide', () => {
+    assert.match(encart, /focusApres\.current = 'entreprise'/);
+    assert.match(encart, /ref=\{carteEntreprise\}/);
+  });
+
+  test('les avertissements du moteur s’affichent sous le montant surligné', () => {
+    assert.match(encart, /issue\.avertissements\.length > 0 && \(\s*<Callout tone="avertissement"/);
+  });
+});

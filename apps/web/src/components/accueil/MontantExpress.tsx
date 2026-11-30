@@ -36,6 +36,8 @@ type ModuleDuCalcul = typeof import('@/lib/montant-express');
 
 const LIBELLE = 'marginalia mb-1.5 block';
 const AIDE = 'mt-1.5 text-sm leading-snug text-texte-discret';
+/** Lien ou bouton-lien : cible de 44 px sous 1 024 px (DESIGN.md, section 7), comme dans le simulateur. */
+const LIEN = 'lien inline-flex min-h-11 items-center lg:min-h-9';
 
 interface Erreurs {
   entreprise?: string;
@@ -82,13 +84,16 @@ export function MontantExpress() {
   const lecture = useRef<{ controleur: AbortController; promesse: Promise<LectureSiro | null> } | null>(null);
   const titreResultat = useRef<HTMLHeadingElement>(null);
   const premierChamp = useRef<HTMLInputElement>(null);
-  const focusApres = useRef<'resultat' | 'champ' | null>(null);
+  const carteEntreprise = useRef<HTMLDivElement>(null);
+  const focusApres = useRef<'resultat' | 'champ' | 'entreprise' | null>(null);
+  // Génération de la saisie : tout changement d'entreprise ou de mode l'incrémente ; un calcul lancé avant est écarté.
+  const generation = useRef(0);
 
   useEffect(() => {
     const cible = focusApres.current;
     if (!cible) return;
     focusApres.current = null;
-    (cible === 'resultat' ? titreResultat : premierChamp).current?.focus();
+    (cible === 'resultat' ? titreResultat : cible === 'entreprise' ? carteEntreprise : premierChamp).current?.focus();
   });
   useEffect(() => () => lecture.current?.controleur.abort(), []);
 
@@ -116,6 +121,7 @@ export function MontantExpress() {
   );
 
   const oublierLaTable = () => {
+    generation.current += 1;
     lecture.current?.controleur.abort();
     lecture.current = null;
     setSiro(null);
@@ -147,6 +153,7 @@ export function MontantExpress() {
       );
       lecture.current = { controleur, promesse };
     }
+    focusApres.current = 'entreprise';
     precharger();
   };
 
@@ -191,10 +198,14 @@ export function MontantExpress() {
     setErreurs(nouvelles);
     if (nouvelles.entreprise || nouvelles.heures || nouvelles.cout || lusHeures.valeur == null || lusCout.valeur == null) return;
 
+    // Lu avant toute attente : la saisie de ce calcul, pas celle qui suivrait.
+    const maGeneration = generation.current;
+    const lectureDuCalcul = lecture.current;
     setEnCours(true);
     try {
       const m = await charger();
-      const lue = mode === 'entreprise' && lecture.current ? await lecture.current.promesse : null;
+      const lue = mode === 'entreprise' && lectureDuCalcul ? await lectureDuCalcul.promesse : null;
+      if (generation.current !== maGeneration) return;
       setIssue(
         m.montantExpress(
           {
@@ -219,7 +230,7 @@ export function MontantExpress() {
 
   const modifier = () => {
     setIssue(null);
-    focusApres.current = 'champ';
+    focusApres.current = mode === 'entreprise' && entreprise ? 'entreprise' : 'champ';
   };
 
   const idChamp = (nom: string) => `${id}-${nom}`;
@@ -241,6 +252,7 @@ export function MontantExpress() {
               Ce que votre OPCO prend en charge, en trois réponses
             </h2>
 
+            <fieldset disabled={enCours} className="m-0 min-w-0 border-0 p-0">
             {mode === 'entreprise' ? (
               <div className="mt-5">
                 <label htmlFor={idChamp('entreprise')} className={LIBELLE}>
@@ -248,14 +260,18 @@ export function MontantExpress() {
                 </label>
                 <ZoneErreur id={`${idChamp('entreprise')}-erreur`} erreur={erreurs.entreprise} />
                 {entreprise ? (
-                  <div className="flex items-baseline justify-between gap-3 rounded-champ border border-filet-fort bg-white px-4 py-2.5">
+                  <div
+                    ref={carteEntreprise}
+                    tabIndex={-1}
+                    className="flex items-baseline justify-between gap-3 rounded-champ border border-filet-fort bg-white px-4 py-2.5"
+                  >
                     <span className="min-w-0">
                       <span className="block font-semibold break-words text-texte">{entreprise.nom}</span>
                       <span className="block font-mono text-xs text-texte-discret">
                         {siret ? `SIRET ${numeroLisible(siret)}` : `SIREN ${numeroLisible(entreprise.siren)}`}
                       </span>
                     </span>
-                    <button type="button" onClick={changerEntreprise} className="lien shrink-0 text-sm">
+                    <button type="button" onClick={changerEntreprise} className={`${LIEN} shrink-0 text-sm`}>
                       Changer
                     </button>
                     <input type="hidden" name="siren" value={siret ?? entreprise.siren} />
@@ -305,7 +321,7 @@ export function MontantExpress() {
                   </ul>
                 )}
                 <p className={AIDE}>
-                  <button type="button" onClick={() => basculer('idcc')} className="lien">
+                  <button type="button" onClick={() => basculer('idcc')} className={LIEN}>
                     Je connais ma convention collective
                   </button>
                 </p>
@@ -334,7 +350,7 @@ export function MontantExpress() {
                 <p id={`${idChamp('idcc')}-aide`} className={AIDE} aria-live="polite">
                   {libelleConvention ? `${libelleConvention}. ` : ''}
                   Le code figure sur le bulletin de paie.{' '}
-                  <button type="button" onClick={() => basculer('entreprise')} className="lien">
+                  <button type="button" onClick={() => basculer('entreprise')} className={LIEN}>
                     Chercher par entreprise
                   </button>
                 </p>
@@ -416,6 +432,8 @@ export function MontantExpress() {
               </fieldset>
             )}
 
+            </fieldset>
+
             <ZoneErreur id={`${idChamp('calcul')}-erreur`} erreur={erreurs.calcul} />
             <div className="mt-6">
               <Button type="submit" variant="secondary" pleineLargeur="mobile" disabled={enCours}>
@@ -424,7 +442,7 @@ export function MontantExpress() {
             </div>
             <p className={AIDE}>
               Calcul dans votre navigateur, sans cookie. Seul le SIRET part vers data.gouv.fr, pour trouver l&apos;OPCO.{' '}
-              <Link href={`${LIEN_MENTIONS.href}#donnees`} className="lien">
+              <Link href={`${LIEN_MENTIONS.href}#donnees`} className={LIEN}>
                 {LIEN_MENTIONS.libelle}
               </Link>
             </p>
@@ -479,6 +497,15 @@ function Resultat({
             </div>
             <LigneMontant libelle={`Reste à charge sur ${formatEuro(issue.cout)} HT`} valeur={formatEuro(issue.pedagogie.reste)} />
           </dl>
+          {issue.avertissements.length > 0 && (
+            <Callout tone="avertissement" className="mt-4">
+              {issue.avertissements.map((a) => (
+                <p key={a} className="[&+&]:mt-2">
+                  {a}
+                </p>
+              ))}
+            </Callout>
+          )}
 
           {(issue.salaires != null || issue.fraisAnnexesPrevus) && (
             <div className="mt-5 border-t border-dashed border-filet-fort pt-3">
@@ -498,7 +525,7 @@ function Resultat({
 
           <p className="mt-5 font-mono text-xs leading-relaxed text-texte-discret">
             Source&nbsp;:{' '}
-            <a href={issue.source.url} target="_blank" rel="noopener noreferrer" className="lien">
+            <a href={issue.source.url} target="_blank" rel="noopener noreferrer" className={LIEN}>
               {hote(issue.source.url)}
               <span className="sr-only"> (nouvel onglet)</span>
             </a>
@@ -510,7 +537,7 @@ function Resultat({
             <Button href={issue.adresseSimulateur} fleche pleineLargeur="mobile">
               Affiner dans le simulateur
             </Button>
-            <Link href={issue.cheminBareme} className="lien text-sm">
+            <Link href={issue.cheminBareme} className={`${LIEN} text-sm`}>
               {issue.branche ? 'Le barème de la branche en détail' : `La fiche ${issue.opco.nom}`}
             </Link>
           </div>
@@ -525,11 +552,11 @@ function Resultat({
               Chiffrer dans le simulateur
             </Button>
             {issue.ficheOpco && issue.opco ? (
-              <Link href={issue.ficheOpco} className="lien text-sm">
+              <Link href={issue.ficheOpco} className={`${LIEN} text-sm`}>
                 {`La fiche ${issue.opco.nom}`}
               </Link>
             ) : (
-              <Link href="/contact/" className="lien text-sm">
+              <Link href="/contact/" className={`${LIEN} text-sm`}>
                 Poser une question
               </Link>
             )}
@@ -538,7 +565,7 @@ function Resultat({
       )}
 
       <p className="mt-5">
-        <button type="button" onClick={onModifier} className="lien text-sm">
+        <button type="button" onClick={onModifier} className={`${LIEN} text-sm`}>
           Modifier mes réponses
         </button>
       </p>

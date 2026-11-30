@@ -130,11 +130,26 @@ describe('interrogerTableSiretOpco', () => {
     assert.deepEqual(await interrogerTableSiretOpco('10495579400011'), { statut: 'erreur' });
   });
 
-  test('une requête annulée est relancée, pas lue comme une erreur', async () => {
-    globalThis.fetch = (async () => {
-      throw new DOMException('annulée', 'AbortError');
-    }) as typeof fetch;
-    await assert.rejects(interrogerTableSiretOpco('10495579400011'), { name: 'AbortError' });
+  test('une table qui ne répond pas : erreur au bout du délai, pas d’attente sans fin', async () => {
+    // fetch qui ne répond jamais, sauf s'il est annulé (comme le vrai fetch).
+    globalThis.fetch = ((_url: string, init?: RequestInit) =>
+      new Promise((_resolve, reject) => {
+        init?.signal?.addEventListener('abort', () => reject(init.signal?.reason ?? new DOMException('annulée', 'AbortError')));
+      })) as typeof fetch;
+    const debut = Date.now();
+    assert.deepEqual(await interrogerTableSiretOpco('10495579400011', undefined, 30), { statut: 'erreur' });
+    assert.ok(Date.now() - debut < 2000);
+  });
+
+  test('une requête annulée par l’appelant est relancée, pas lue comme une erreur', async () => {
+    globalThis.fetch = ((_url: string, init?: RequestInit) =>
+      new Promise((_resolve, reject) => {
+        init?.signal?.addEventListener('abort', () => reject(new DOMException('annulée', 'AbortError')));
+      })) as typeof fetch;
+    const appelant = new AbortController();
+    const promesse = interrogerTableSiretOpco('10495579400011', appelant.signal);
+    appelant.abort();
+    await assert.rejects(promesse, { name: 'AbortError' });
   });
 
   test('le module ne pose ni cookie ni stockage et n’appelle pas France compétences', () => {

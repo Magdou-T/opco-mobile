@@ -18,6 +18,7 @@ import {
   applyVarianteBranche,
   calculateFunding,
   createInitialWizardState,
+  estEntreprise50Plus,
   normaliserIdcc,
   parseResultatRechercheEntreprises,
   resolveVarianteBranche,
@@ -99,6 +100,8 @@ export type IssueMontantExpress =
       annee: number;
       enAttente: boolean;
       hypotheses: string;
+      /** Avertissements du moteur qui pèsent sur ce montant (enveloppe des 50 salariés et plus, enveloppe épuisée). */
+      avertissements: string[];
       adresseSimulateur: string;
     }
   | {
@@ -299,18 +302,26 @@ export function montantExpress(s: SaisieMontantExpress, aujourdhui: Date): Issue
       typo(`${opco.name} ne publie pas de coût horaire pour cette situation : nous ne chiffrons pas plutôt que d'inventer un montant.`),
     );
   }
+  const epuisees = resultat.alertes.filter((a) => a.type === 'fonds_epuises');
+  const phraseEpuisee = (branche: string, verifieLe: string): string =>
+    typo(`${opco.name} signale que l'enveloppe de la branche « ${branche} » est épuisée (vérifié le ${dateFr(verifieLe)}).`);
   if (pedagogie.fundedAmount <= 0) {
-    const epuisee = resultat.alertes.find((a) => a.type === 'fonds_epuises');
     return sansMontant(
       'aucune-prise-en-charge',
       'Aucune prise en charge sur ce barème',
-      typo(
-        epuisee
-          ? `${opco.name} signale que l'enveloppe de la branche « ${epuisee.branche} » est épuisée (vérifié le ${dateFr(epuisee.verifie_le)}).`
-          : `${opco.name} ne prend rien en charge sur ce barème pour cette situation.`,
-      ),
+      epuisees.length > 0
+        ? phraseEpuisee(epuisees[0].branche, epuisees[0].verifie_le)
+        : typo(`${opco.name} ne prend rien en charge sur ce barème pour cette situation.`),
     );
   }
+  // Le montant s'affiche, mais le moteur le nuance : enveloppe propre aux 50 salariés et plus (fonds conventionnels ou
+  // volontaires, soumis aux fonds disponibles), enveloppe de branche épuisée. Textes du moteur ou des données, rien d'inventé.
+  const avertissements = [
+    ...(estEntreprise50Plus(tailleDuCalcul(taille))
+      ? resultat.warnings.filter((w) => w.startsWith('Entreprise de 50 salariés et plus')).map(texteMoteur)
+      : []),
+    ...epuisees.map((a) => phraseEpuisee(a.branche, a.verifie_le) + ' La prise en charge peut être refusée.'),
+  ];
 
   const { variante, bareme } = baremeRetenu(opco, id.idcc);
   const plafondDeTaille = (bareme.plafonds_par_taille ?? []).find((p) => p.taille === tailleDuCalcul(taille))?.cout_horaire_max ?? null;
@@ -344,6 +355,7 @@ export function montantExpress(s: SaisieMontantExpress, aujourdhui: Date): Issue
     annee: anneeDuBareme(opco.slug),
     enAttente: enAttenteDuBaremeSuivant(opco.slug, aujourdhui),
     hypotheses: hypotheses(taille, s.type),
+    avertissements,
     adresseSimulateur,
   };
 }

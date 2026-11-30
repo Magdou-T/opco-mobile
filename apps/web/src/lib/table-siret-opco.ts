@@ -70,19 +70,39 @@ export function lireReponseSiro(json: unknown): LectureSiro {
   };
 }
 
+/** Délai au-delà duquel la table est tenue pour injoignable (le montant express se replie sur la convention). */
+export const DELAI_TABLE_SIRET_OPCO_MS = 8000;
+
 /**
- * Ligne de la table pour un SIRET de 14 chiffres (sinon `absent`, sans appel). Réseau en échec, statut HTTP d'erreur ou
- * réponse illisible : `erreur`. Une requête annulée par `signal` est relancée telle quelle (l'appelant l'ignore).
+ * Ligne de la table pour un SIRET de 14 chiffres (sinon `absent`, sans appel). Réseau en échec, statut HTTP d'erreur,
+ * réponse illisible ou pas de réponse dans le délai : `erreur`. Une requête annulée par `signal` est relancée telle
+ * quelle (l'appelant l'ignore).
  */
-export async function interrogerTableSiretOpco(siret: string, signal?: AbortSignal): Promise<LectureSiro> {
+export async function interrogerTableSiretOpco(
+  siret: string,
+  signal?: AbortSignal,
+  delaiMs: number = DELAI_TABLE_SIRET_OPCO_MS,
+): Promise<LectureSiro> {
   if (!/^\d{14}$/.test(siret)) return { statut: 'absent' };
+  // Un contrôleur propre : annulé par l'appelant (relancé) ou au bout du délai (erreur).
+  const controleur = new AbortController();
+  let delaiEcoule = false;
+  const minuterie = setTimeout(() => {
+    delaiEcoule = true;
+    controleur.abort();
+  }, delaiMs);
+  const relayer = () => controleur.abort(signal?.reason);
+  if (signal?.aborted) relayer();
+  else signal?.addEventListener('abort', relayer, { once: true });
   try {
-    const reponse = await fetch(adresseTableSiretOpco(siret), { method: 'GET', credentials: 'omit', signal });
+    const reponse = await fetch(adresseTableSiretOpco(siret), { method: 'GET', credentials: 'omit', signal: controleur.signal });
     if (!reponse.ok) return { statut: 'erreur' };
     return lireReponseSiro(await reponse.json());
   } catch (e) {
-    if (e instanceof Error && e.name === 'AbortError') throw e;
-    if (typeof DOMException !== 'undefined' && e instanceof DOMException && e.name === 'AbortError') throw e;
+    if (!delaiEcoule && signal?.aborted) throw e;
     return { statut: 'erreur' };
+  } finally {
+    clearTimeout(minuterie);
+    signal?.removeEventListener('abort', relayer);
   }
 }
