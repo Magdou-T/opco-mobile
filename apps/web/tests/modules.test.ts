@@ -150,25 +150,31 @@ describe("lot initial du simulateur : ni le calcul ni le catalogue de l'écran d
 
 // --- Lot initial de l'accueil -------------------------------------------------------------------------------------
 
-/** Valeurs de @opco/core qui portent le calcul ou les données des OPCO (barèmes, conventions, suggestions, aides). */
-const VALEURS_LOURDES = /\b(?:calculateFunding|EMBEDDED_OPCOS|EMBEDDED_IDCC|EMBEDDED_NAF|EMBEDDED_AIDES|resoudreOpco|resolveIdccToOpco)\b/;
-const importeUneValeurLourde = (chemin: string): boolean =>
-  importationsStatiques(TEXTES.get(chemin) ?? '').some(({ source, clause }) => source === '@opco/core' && VALEURS_LOURDES.test(clause));
+/**
+ * Le fichier importe une VALEUR de @opco/core. Le paquet est un « baril » (src/index.ts) que le bundler n'élague pas :
+ * une seule valeur importée embarque tout le cœur, calcul et données des OPCO compris (constaté le 30/11/2026 au build :
+ * 978 Ko chargés par l'accueil pour `parseResultatRechercheEntreprises`). Les importations de types seuls sont effacées.
+ */
+const importeUneValeurDuCoeur = (chemin: string): boolean =>
+  importationsStatiques(TEXTES.get(chemin) ?? '').some(({ source }) => source === '@opco/core');
 
-describe("lot initial de l'accueil : l'encart du montant express charge le calcul à la demande", () => {
-  test("MontantExpress n'atteint par ses importations statiques ni le calcul ni les données des OPCO", () => {
+describe("lot initial de l'accueil : l'encart du montant express charge le cœur à la demande", () => {
+  test("MontantExpress n'atteint par ses importations statiques aucune valeur de @opco/core", () => {
     const { atteints, nonResolues } = lotStatique('components/accueil/MontantExpress.tsx');
     assert.deepEqual(nonResolues, []);
     for (const chemin of ['lib/montant-express.ts', 'lib/baremes.ts', 'lib/adresse-simulateur.ts', 'lib/resultats.ts']) {
       assert.equal(atteints.has(chemin), false, chemin);
     }
-    assert.deepEqual([...atteints].filter(importeUneValeurLourde), []);
-    // Témoin : l'encart atteint bien la recherche d'entreprise et la Table SIRET-OPCO, et charge le calcul par import().
-    for (const chemin of ['hooks/useSirenLookup.ts', 'lib/table-siret-opco.ts', 'lib/encart-express.ts']) assert.ok(atteints.has(chemin), chemin);
+    assert.deepEqual([...atteints].filter(importeUneValeurDuCoeur), []);
+    // Témoin : l'encart atteint la recherche d'entreprise et la Table SIRET-OPCO, et charge le cœur par import().
+    for (const chemin of ['hooks/useRechercheEntreprises.ts', 'lib/table-siret-opco.ts', 'lib/encart-express.ts']) {
+      assert.ok(atteints.has(chemin), chemin);
+    }
     assert.match(TEXTES.get('components/accueil/MontantExpress.tsx') ?? '', /import\(\s*['"]@\/lib\/montant-express['"]\s*\)/);
   });
 
-  test('témoin : lib/montant-express.ts importe le calcul et les données', () => {
-    assert.ok(importeUneValeurLourde('lib/montant-express.ts'));
+  test('témoin : le simulateur, lui, lit les entreprises avec le cœur (useSirenLookup)', () => {
+    assert.ok(importeUneValeurDuCoeur('hooks/useSirenLookup.ts'));
+    assert.ok(importeUneValeurDuCoeur('lib/montant-express.ts'));
   });
 });

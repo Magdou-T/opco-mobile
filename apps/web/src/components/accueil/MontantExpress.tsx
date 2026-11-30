@@ -21,13 +21,13 @@ import { Callout } from '@/components/ui/Callout';
 import { CHAMP, ZoneErreur } from '@/components/ui/Champ';
 import { ConfidenceBadge } from '@/components/ui/ConfidenceBadge';
 import { Etiquette } from '@/components/ui/Etiquette';
-import { useSirenLookup } from '@/hooks/useSirenLookup';
+import { useRechercheEntreprises } from '@/hooks/useRechercheEntreprises';
 import { delai } from '@/lib/apparition';
 import { idccSaisi, siretAInterroger } from '@/lib/encart-express';
 import { dateFr, formatEuro } from '@/lib/format';
 import { INSECABLE } from '@/lib/insecable';
 import { LIEN_MENTIONS } from '@/lib/mentions';
-import { numeroLisible } from '@/lib/recherche';
+import { numeroLisible } from '@/lib/numeros';
 import { lireNombre } from '@/lib/saisie';
 import { interrogerTableSiretOpco } from '@/lib/table-siret-opco';
 import type { LectureSiro } from '@/lib/table-siret-opco';
@@ -78,8 +78,6 @@ export function MontantExpress() {
   const [calcul, setCalcul] = useState<ModuleDuCalcul | null>(null);
   const [issue, setIssue] = useState<IssueMontantExpress | null>(null);
   const [enCours, setEnCours] = useState(false);
-  const { results, loading, error, hasSearched, search, clear } = useSirenLookup();
-
   const chargement = useRef<Promise<ModuleDuCalcul> | null>(null);
   const lecture = useRef<{ controleur: AbortController; promesse: Promise<LectureSiro | null> } | null>(null);
   const titreResultat = useRef<HTMLHeadingElement>(null);
@@ -111,6 +109,11 @@ export function MontantExpress() {
   const precharger = () => {
     charger().catch(() => undefined);
   };
+  // Suggestions : l'API Recherche d'entreprises, résultats lus par le cœur chargé à la demande (déjà là le plus souvent :
+  // le premier focus l'a demandé).
+  const { results, loading, error, hasSearched, search, clear } = useRechercheEntreprises(async (bruts) =>
+    (await charger()).lireEntreprises(bruts),
+  );
 
   const oublierLaTable = () => {
     lecture.current?.controleur.abort();

@@ -19,6 +19,7 @@ import {
   calculateFunding,
   createInitialWizardState,
   normaliserIdcc,
+  parseResultatRechercheEntreprises,
   resolveVarianteBranche,
   resoudreOpco,
 } from '@opco/core';
@@ -31,6 +32,14 @@ import { coutsDeFormation } from './parcours';
 import type { LectureSiro } from './table-siret-opco';
 
 export type TypeDeFormation = 'transverse' | 'metier';
+
+/**
+ * Résultats bruts de l'API Recherche d'entreprises lus par le cœur. L'encart de l'accueil passe par ici, chargé à la
+ * demande, plutôt que par `useSirenLookup` : son lot initial n'importe aucune valeur de @opco/core.
+ */
+export function lireEntreprises(bruts: Record<string, unknown>[]): EntrepriseInfo[] {
+  return bruts.map(parseResultatRechercheEntreprises);
+}
 
 export interface SaisieMontantExpress {
   /** Entreprise choisie dans les suggestions (null en mode convention collective). */
