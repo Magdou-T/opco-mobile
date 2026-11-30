@@ -1,6 +1,7 @@
 import type { MetadataRoute } from 'next';
 import { EMBEDDED_OPCOS } from '@opco/core';
 // Chemins relatifs : le test du plan du site (tests/mentions.test.ts) importe ce module sans l'alias « @/ ».
+import { branchesPubliees } from '../lib/baremes';
 import { verificationLaPlusRecente } from '../lib/format';
 import { LIEN_MENTIONS } from '../lib/mentions';
 import { ADRESSE_DU_SITE, PAGES } from '../lib/metadonnees';
@@ -29,6 +30,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     { chemin: PAGES.comprendre.chemin, modifieLe: PAGES.comprendre.modifieLe, priorite: 0.8 },
     { chemin: PAGES.obligations.chemin, modifieLe: PAGES.obligations.modifieLe, priorite: 0.8 },
     { chemin: PAGES.formerSansBudget.chemin, modifieLe: PAGES.formerSansBudget.modifieLe, priorite: 0.8 },
+    { chemin: PAGES.baremes.chemin, modifieLe: BAREMES, priorite: 0.9 },
     { chemin: PAGES.opco.chemin, modifieLe: BAREMES, priorite: 0.8 },
     { chemin: PAGES.lexique.chemin, modifieLe: PAGES.lexique.modifieLe, priorite: 0.6 },
     { chemin: PAGES.aPropos.chemin, modifieLe: PAGES.aPropos.modifieLe, priorite: 0.5 },
@@ -50,5 +52,13 @@ export default function sitemap(): MetadataRoute.Sitemap {
     priority: 0.8,
   }));
 
-  return [...fixes, ...fiches];
+  // Une page par barème de branche (/opco/<slug>/<id>/) : date de vérification de l'OPCO.
+  const branches = branchesPubliees(EMBEDDED_OPCOS).map(({ opco, chemin }) => ({
+    url: `${ADRESSE_DU_SITE}${chemin}`,
+    ...(opco.derniere_verification ? { lastModified: opco.derniere_verification } : {}),
+    changeFrequency: 'monthly' as const,
+    priority: 0.7,
+  }));
+
+  return [...fixes, ...fiches, ...branches];
 }

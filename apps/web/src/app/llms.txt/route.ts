@@ -1,4 +1,5 @@
 import { EMBEDDED_OPCOS } from '@opco/core';
+import { LICENCE_OUVERTE } from '@/lib/donnees-structurees';
 import { dateFr, verificationLaPlusRecente } from '@/lib/format';
 import { ADRESSE_DU_SITE, NOM_DU_SITE, PAGES } from '@/lib/metadonnees';
 import type { DescriptionDePage } from '@/lib/metadonnees';
@@ -51,6 +52,11 @@ export function GET() {
     '## Outil',
     '',
     lien(PAGES.simulateur),
+    '',
+    '## Barèmes des OPCO (données ouvertes)',
+    '',
+    lien(PAGES.baremes),
+    `- [Barèmes des OPCO en CSV](${ADRESSE_DU_SITE}${PAGES.baremes.chemin}baremes-opco.csv): un OPCO par ligne, séparateur « ; », encodage UTF-8. Licence Ouverte 2.0 d'Etalab (${LICENCE_OUVERTE}) : réutilisation libre avec mention de la source.`,
     '',
     '## Fiches des 11 OPCO',
     '',

@@ -197,4 +197,10 @@ describe('mentions légales : page, pied de page et plan du site', () => {
     assert.equal(new Set(adresses).size, adresses.length);
     assert.ok(adresses.includes(`${ADRESSE_DU_SITE}/opco/akto/`));
   });
+
+  test('le plan du site contient le référentiel et les 36 branches', () => {
+    const a = sitemap().map((e) => e.url);
+    assert.ok(a.includes(`${ADRESSE_DU_SITE}/baremes-opco/`));
+    assert.equal(a.filter((u) => /\/opco\/[^/]+\/[^/]+\/$/.test(u)).length, 36);
+  });
 });
