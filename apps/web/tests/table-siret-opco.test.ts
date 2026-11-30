@@ -114,9 +114,11 @@ describe('interrogerTableSiretOpco', () => {
       proprietaire: 'opco-ep',
       gestion: null,
     });
-    assert.ok(appel);
-    assert.equal(appel!.url, adresseTableSiretOpco('10495579400011'));
-    assert.equal(appel!.init?.credentials, 'omit');
+    // Affecté dans la fonction remplaçante : TypeScript ne le voit pas, d'où la lecture typée.
+    const vu = appel as { url: string; init?: RequestInit } | null;
+    assert.ok(vu);
+    assert.equal(vu.url, adresseTableSiretOpco('10495579400011'));
+    assert.equal(vu.init?.credentials, 'omit');
   });
 
   test('réseau en échec ou statut HTTP d’erreur : erreur', async () => {

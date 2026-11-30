@@ -50,8 +50,9 @@ export interface ActionsDuGroupe {
 }
 
 /**
- * État de départ du simulateur : vide, ou ouvert sur un OPCO et une branche par l'adresse (`?opco=...&branche=...`),
- * lue une seule fois à la création de l'état ; `reset` ne la relit pas, celui qui recommence repart d'un état vide.
+ * État de départ du simulateur : vide, ou ouvert par l'adresse sur un OPCO et une branche (`?opco=...&branche=...`) ou
+ * sur ce que le montant express de l'accueil a saisi (`idcc`, `siren` ou `entreprise`, `heures`, `cout`, `type` :
+ * `etatDepuisAdresse`), lue une seule fois à la création de l'état ; `reset` ne la relit pas, celui qui recommence repart d'un état vide.
  * Au rendu serveur (export statique), pas d'adresse : état vide. La première étape (Projet) n'affiche aucun des champs
  * posés par l'adresse, le rendu serveur et le premier rendu du navigateur restent donc identiques. `window.location`
  * plutôt que `useSearchParams`, qui demande un `Suspense` en export statique.
