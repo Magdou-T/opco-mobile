@@ -55,7 +55,8 @@ Règles qui en découlent :
 - le bleu de Prusse est la seule couleur d'action : un lien, un bouton plein, un focus ; il ne décore pas ;
 - le surligneur ne colore jamais un texte (`text-surligneur` est interdit, garde : `tests/surlignage.test.ts`) ; il
   passe sous un texte encre ;
-- un seul montant surligné par écran (`.montant-cle`) : sur l'accueil, la prise en charge du plan d'exemple ;
+- un seul montant surligné par écran (`.montant-cle`) : sur l'accueil, la prise en charge calculée par le montant
+  express ;
 - le filet est un décor : un champ, une case ou un bouton à contour prend l'encre ou `filet-fort`.
 
 ### Noms historiques
@@ -224,20 +225,31 @@ guide. Quand elle entre à l'écran, le titre paraît, puis le bouton, que deux 
 <BandeAppel id="titre-appel" titre="Cinq minutes pour chiffrer votre projet." libelle="Trouver mes financements" />
 ```
 
-### Plan de financement (accueil, `PlanDeFinancement` dans `app/page.tsx`)
+### Montant express (accueil, `components/accueil/MontantExpress.tsx`)
 
-Une feuille (`.feuille`) : lignes `.ligne-montant` (libellé, `.pointilles`, montant en DM Mono), total sous un filet
-encre, la prise en charge en `.montant-cle`. Exemple étiqueté comme tel, montants fictifs. C'est une scène (section 7) :
-l'étiquette « Exemple » se pose comme un tampon, les lignes paraissent l'une après l'autre, les pointillés se tracent,
-les montants se comptent de zéro, le surligneur passe sous la prise en charge, la barre s'emplit ; la feuille se soulève
-au survol (`.feuille-vivante`).
+Une feuille (`.feuille`) dans la colonne de droite du hero (depuis le 30/11/2026, à la place du plan d'exemple ; maquette
+`docs/superpowers/maquettes/2026-11-30-montant-express.html`). Trois réponses : l'entreprise (nom, SIREN ou SIRET, avec
+les suggestions de l'API Recherche d'entreprises) ou, par le lien « Je connais ma convention collective », l'IDCC ; la
+durée ; le coût HT. Le choix « Transverse / Métier » ne paraît que si le barème publie deux plafonds horaires différents.
+Le bouton de calcul est encre plein (`secondary`) : « Trouver mes financements » reste la seule action bleue du hero.
+
+Le résultat remplace les champs dans la même feuille : nom de l'OPCO en titre (il reçoit le focus), branche en
+étiquette, phrase de certitude (Table SIRET-OPCO ou convention collective, repli signalé), lignes `.ligne-montant`, la
+prise en charge des frais pédagogiques en `.montant-cle` avec son étiquette de fiabilité, le reste à charge (jamais
+négatif), puis à part les salaires et les frais annexes que le barème prévoit, la source et sa date, les hypothèses, et
+« Affiner dans le simulateur » (`primary`). Sans montant (deux OPCO dans la table, OPCO inconnu, plafond « selon
+branche », 50 salariés et plus, prise en charge nulle) : un `Callout` d'avertissement et le renvoi au simulateur.
+
+Lot initial léger : le composant n'importe ni le calcul ni les données ; `lib/montant-express.ts` arrive par `import()`
+au premier focus (garde : `tests/modules.test.ts`). Seule la feuille paraît au chargement (`.apparition`) ; rien d'autre
+ne s'anime. Sans JavaScript, le formulaire envoie ses valeurs au simulateur (`GET /simulateur/`).
 
 ### Vignettes des étapes (accueil, `components/site/VignettesEtapes.tsx`)
 
-Une petite feuille au-dessus de chaque étape de la méthode, qui montre le simulateur à l'œuvre sur l'exemple du plan du
-haut de page : le nom de l'entreprise se tape dans le champ, les réponses se remplissent, la barre du plan s'emplit.
-Chacune porte l'étiquette « Exemple », reste muette pour les lecteurs d'écran (`aria-hidden`) et disparaît à
-l'impression (`.decor`). Mêmes montants fictifs que le plan : une vignette n'affirme rien de plus que lui.
+Une petite feuille au-dessus de chaque étape de la méthode, qui montre le simulateur à l'œuvre sur un exemple : le nom
+de l'entreprise se tape dans le champ, les réponses se remplissent, la barre du plan s'emplit. Chacune porte l'étiquette
+« Exemple », reste muette pour les lecteurs d'écran (`aria-hidden`) et disparaît à l'impression (`.decor`). Ses montants
+sont fictifs et le disent ; ils ne portent ni étiquette de fiabilité ni source.
 
 ### Classes signatures (`globals.css`)
 
@@ -269,7 +281,7 @@ l'impression (`.decor`). Mêmes montants fictifs que le plan : une vignette n'af
 | `[data-compte]` | dans une scène : montant compté de zéro à sa valeur |
 | `.tampon` | étiquette posée comme un tampon (elle arrive grande et de travers, puis se cale) |
 | `.anneau` | deux ondes en surligneur autour du bouton de la bande d'appel |
-| `.souleve`, `.feuille-vivante` | pièce qui se soulève au survol : bouton plein, carte cliquable ; feuille du plan d'exemple |
+| `.souleve`, `.feuille-vivante` | pièce qui se soulève au survol : bouton plein, carte cliquable ; `.feuille-vivante` n'a plus d'emploi (section 13) |
 | `.nav-trait` | trait bleu de Prusse qui se tire sous un lien de l'en-tête survolé |
 | `.reflet` | ancien balayage lumineux, retiré (classe sans effet, gardée pour les composants anciens) |
 
@@ -297,11 +309,11 @@ l'impression (`.decor`). Mêmes montants fictifs que le plan : une vignette n'af
   - Au défilement : titres et blocs paraissent (`.revele`), les listes en cascade (`.cascade`), les filets de section se
     tracent (`.trace`), les étiquettes de fiabilité se posent comme des tampons (`.tampon`). Une révélation ne joue
     qu'une fois ; le texte courant d'un guide n'est jamais masqué, seuls son titre et son filet s'animent.
-  - Scènes (`.scene`) : le plan de financement de l'accueil et les trois vignettes des étapes. Une scène dure moins de
+  - Scènes (`.scene`) : les trois vignettes des étapes de l'accueil. Une scène dure moins de
     cinq secondes, rejoue quand elle revient à l'écran et ne tourne jamais en boucle (WCAG 2.2.2 : rien à mettre en
     pause).
   - Au survol et à l'appui : bouton plein et carte cliquable qui se soulèvent (`.souleve`), flèche qui glisse, trait
-    sous les liens de l'en-tête (`.nav-trait`), feuille du plan qui se soulève.
+    sous les liens de l'en-tête (`.nav-trait`).
   - Sous l'en-tête, un trait bleu de Prusse de 2 px suit l'avancée de la lecture (CSS seul, `animation-timeline` ; absent
     du simulateur, qui a sa progression, et des navigateurs qui ne connaissent pas cette propriété).
   - Rien n'est masqué sans garantie de révélation : la feuille de style ne masque un élément que sous l'attribut
@@ -446,6 +458,7 @@ dégradé SVG (`<linearGradient>`), une image ou une icône aux anciennes couleu
 | Noms de tons historiques (`Card tone="orange"`, `Etiquette tone="turquoise"`, `.surface-orange`) | primitives, `globals.css` | Mêmes raisons : le nom ne dit plus la couleur. | Renommer (`prusse`, `encre`…) en même temps que les classes |
 | Classes sans effet (`.reflet`, `shadow-douce`, `shadow-etiquette`) et prop `icone` du `Callout` | `globals.css`, composants | Gardées pour ne pas toucher tous les appels en une fois. | Retirer les emplois, puis les définitions |
 | Sections 14 à 16 de ce guide | ce fichier | Écrites pour l'ancienne charte ; leurs noms de couleur sont les noms historiques (section 2). | Réécriture au prochain passage sur le simulateur, les résultats et les fiches |
+| Classe `.feuille-vivante` sans emploi | `globals.css` | La feuille du plan d'exemple, seule à l'employer, a cédé la place au montant express (30/11/2026). | Retirer la règle, ou la rendre à une feuille qui en a besoin |
 | Espaces ordinaires à l'intérieur des guillemets d'un extrait cité | textes des données et du moteur | `typo()` ne touche jamais une citation (mot pour mot). | À trancher : insécables autour des guillemets dans les données (`@opco/core`) |
 
 ## 14. Parcours du simulateur
