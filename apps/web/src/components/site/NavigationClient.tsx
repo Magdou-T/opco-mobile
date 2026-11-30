@@ -21,7 +21,7 @@ const NAVIGATION = [
   { href: '/salaries', label: 'Salariés' },
   { href: '/demandeurs-emploi', label: "Demandeurs d'emploi" },
   { href: '/cpf', label: 'CPF' },
-  { href: '/opco', label: 'Les 11 OPCO' },
+  { href: '/baremes-opco', label: 'Barèmes OPCO' },
   { href: '/contact', label: 'Contact' },
 ];
 

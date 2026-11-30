@@ -426,6 +426,8 @@ function ResultatsDeRecherche({
 
 export function StepIdentification({ state, updateState }: Props) {
   // Le mode survit au changement d'étape grâce à `opcoKnown` (vrai : OPCO et région saisis à la main).
+  // L'ouverture par l'adresse (`?opco=...`) pose `opcoKnown` dès la création de l'état (useWizard) : l'étape, deuxième
+  // du parcours, s'ouvre donc déjà en saisie manuelle.
   const [mode, setMode] = useState<Mode>(state.opcoKnown === true ? 'manuel' : 'recherche');
   const [recherche, setRecherche] = useState(state.companyName ?? '');
   const [codePostal, setCodePostal] = useState('');

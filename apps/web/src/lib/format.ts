@@ -207,7 +207,7 @@ export function verificationLaPlusRecente(opcos: readonly { derniere_verificatio
 const CITATIONS_DE_TETE = /^(?:«[^»]*»\s*;?\s*)+/;
 
 /** Mention de fin « (vérifié le … ) » ou « (relu en ligne le … ) » : la parenthèse finale qui date la vérification. */
-const MENTION_DE_VERIFICATION = /\s*\((?:vérifié|relu)[^()]*\)\.?\s*$/;
+export const MENTION_DE_VERIFICATION = /\s*\((?:vérifié|relu)[^()]*\)\.?\s*$/;
 
 /**
  * Fin de la première phrase : un point (ou « ! », « ? ») suivi d'une majuscule, d'une parenthèse, d'un guillemet ou de la

@@ -32,7 +32,7 @@ export default function ContactPage() {
             projet de <span className="mark">formation</span>
           </h1>
           <p className="apparition mt-6 max-w-2xl text-chapeau text-texte-doux [--delai:140ms]">
-            Un doute sur votre OPCO, un dossier de prise en charge à monter, un besoin de formation pour vos
+            Un doute sur votre OPCO, un montant à vérifier, un besoin de formation pour vos
             équipes&nbsp;: décrivez votre situation, un conseiller formation vous répond sous 48&nbsp;h ouvrées.
           </p>
         </div>
@@ -54,7 +54,7 @@ export default function ContactPage() {
               ))}
             </ul>
             <p className="mt-3 text-xs text-texte-discret">
-              Accompagnement assuré par SFG Développement, organisme de formation certifié Qualiopi.
+              Conseils assurés par SFG Développement, organisme de formation certifié Qualiopi.
             </p>
             <div className="mt-6 border-t border-filet pt-4">
               <p className="font-mono text-xs tracking-[0.06em] text-ardoise uppercase">Par e-mail</p>

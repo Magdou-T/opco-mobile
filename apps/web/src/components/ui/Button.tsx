@@ -9,7 +9,7 @@ import type { IconName } from './Icon';
  * ou « #… ») ou un <a> (adresse externe, ouverte dans un nouvel onglet et annoncée comme telle ; mailto: et tel:).
  *
  * - primary : bleu de Prusse plein, texte feuille (10,71:1), bleu foncé au survol ; l'action principale d'un écran.
- * - secondary : encre plein, texte feuille (16,23:1) ; l'action d'accompagnement (« Décrire mon projet »).
+ * - secondary : encre plein, texte feuille (16,23:1) ; l'action d'accompagnement (« Poser une question »).
  * - ghost : lien d'action souligné, bleu de Prusse ; pour une suite de lecture (« Toutes les fiches »).
  * - inverse : surligneur, texte encre (11,93:1) ; sur la bande bleu de Prusse.
  *

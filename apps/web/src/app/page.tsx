@@ -4,13 +4,15 @@ import type { ReactNode } from 'react';
 import { EMBEDDED_AIDES, EMBEDDED_OPCOS } from '@opco/core';
 import type { Financeur } from '@opco/core';
 import { delai } from '@/lib/apparition';
+import { lignesDuComparatif } from '@/lib/baremes';
+import type { CaseComparatif } from '@/lib/baremes';
 import { CONTACT_EMAIL } from '@/lib/contact';
 import { DOMAINES_DE_FORMATION } from '@/lib/domaines';
 import { grapheDePage } from '@/lib/donnees-structurees';
 import type { QuestionReponse } from '@/lib/donnees-structurees';
 import { extrait } from '@/lib/extrait';
 import { trierParNom } from '@/lib/fiche';
-import { typo } from '@/lib/format';
+import { dateFr, typo } from '@/lib/format';
 import { PAGES, metadonnees } from '@/lib/metadonnees';
 import { SFG_DEVELOPPEMENT } from '@/lib/sites-lies';
 import { BandeAppel } from '@/components/site/BandeAppel';
@@ -197,11 +199,39 @@ const GRAPHE = grapheDePage({
 /** Les OPCO dans l'ordre alphabétique (article élidé ignoré : L'Opcommerce se range à O). */
 const OPCOS = trierParNom(EMBEDDED_OPCOS);
 
+/**
+ * Aperçu des barèmes : les quatre premiers OPCO, par ordre alphabétique, dont le coût horaire inter-entreprises est un
+ * chiffre (ni « Selon branche » ni « sans montant fixe »). Mêmes cases que le tableau de /baremes-opco/ : l'accueil ne
+ * dit rien que le référentiel ne dise.
+ */
+const APERCU_DES_BAREMES = lignesDuComparatif(EMBEDDED_OPCOS, new Date())
+  .filter((l) => /\d/.test(l.cases.cout_horaire_inter.texte))
+  .slice(0, 4);
+
+/** Première lettre en capitale : les cases du comparatif commencent parfois par une minuscule (« sans montant fixe »). */
+const capitale = (t: string): string => t.charAt(0).toLocaleUpperCase('fr') + t.slice(1);
+
+/**
+ * Une case de l'aperçu : son texte et, quand elle est connue, son étiquette de fiabilité (« Exact », « Estimé »), comme
+ * dans le comparatif ; « Selon branche » n'est pas répété en étiquette.
+ */
+function CaseDeLApercu({ libelle, valeur }: { libelle: string; valeur: CaseComparatif }) {
+  return (
+    <span className="flex flex-wrap items-center gap-x-2.5 gap-y-1">
+      <span>
+        <span className="text-texte-doux sm:hidden">{libelle}&nbsp;: </span>
+        {capitale(valeur.texte)}
+      </span>
+      {valeur.confiance && valeur.confiance !== 'depends_on_branche' && <ConfidenceBadge confidence={valeur.confiance} />}
+    </span>
+  );
+}
+
 /** Branches couvertes par un OPCO : extrait de 96 caractères au plus (`lib/extrait.ts`), typographie française. */
 const secteurs = (texte: string): string => typo(extrait(texte, 96));
 
 /* ============================================================
-   Mise en page commune : une colonne de repères (« 01 · Méthode », DM Mono) puis le contenu, séparés par un filet.
+   Mise en page commune : une colonne de repères (« 01 · Par profil », DM Mono) puis le contenu, séparés par un filet.
    ============================================================ */
 
 function Section({
@@ -365,8 +395,63 @@ export default function Home() {
         </ul>
       </Section>
 
+      {/* ================= BARÈMES ================= */}
+      {/* Aperçu du référentiel /baremes-opco/ : un tableau à filets, sans carte ni montant surligné (le plan de
+          financement du hero porte déjà le sien). Lisible sans JavaScript : seul `.revele` / `.cascade` anime. */}
+      <Section
+        id="baremes"
+        repere="02 · Barèmes"
+        titre="Les plafonds des OPCO, côte à côte"
+        chapeau="Coût horaire et budget annuel publiés par les OPCO pour le plan de développement des compétences, avec leur niveau de fiabilité et la date de vérification de chaque OPCO. Les sources officielles sont dans le comparatif complet."
+      >
+        <table className="w-full border-b border-filet text-sm max-sm:block">
+          <caption className="sr-only">Aperçu des barèmes de {APERCU_DES_BAREMES.length} OPCO</caption>
+          <thead className="max-sm:sr-only">
+            <tr className="border-b border-encre">
+              <th scope="col" className="w-48 py-3 pr-4 text-left font-mono text-xs font-normal tracking-[0.06em] text-ardoise uppercase">
+                Opérateur
+              </th>
+              <th scope="col" className="py-3 pr-4 text-left font-mono text-xs font-normal tracking-[0.06em] text-ardoise uppercase">
+                Coût horaire inter-entreprises
+              </th>
+              <th scope="col" className="py-3 text-left font-mono text-xs font-normal tracking-[0.06em] text-ardoise uppercase">
+                Budget annuel
+              </th>
+            </tr>
+          </thead>
+          <tbody className="cascade divide-y divide-filet max-sm:block">
+            {APERCU_DES_BAREMES.map((l) => (
+              <tr key={l.slug} className="max-sm:block max-sm:py-3">
+                <th scope="row" className="py-3.5 pr-4 text-left align-top max-sm:block max-sm:p-0">
+                  <Link href={`/opco/${l.slug}/`} className="lien font-display text-lg font-medium text-texte">
+                    {l.nom}
+                  </Link>
+                  {l.verifieLe && (
+                    <span className="mt-0.5 block font-mono text-xs font-normal text-texte-discret">
+                      vérifié le <time dateTime={l.verifieLe}>{dateFr(l.verifieLe)}</time>
+                    </span>
+                  )}
+                </th>
+                <td className="py-3.5 pr-4 align-top text-texte max-sm:block max-sm:p-0 max-sm:pt-1">
+                  <CaseDeLApercu libelle="Coût horaire inter-entreprises" valeur={l.cases.cout_horaire_inter} />
+                </td>
+                <td className="py-3.5 align-top text-texte max-sm:block max-sm:p-0 max-sm:pt-1">
+                  <CaseDeLApercu libelle="Budget annuel" valeur={l.cases.budget_annuel} />
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+        <p className="revele mt-6 text-sm text-texte-doux">
+          Plafonds hors taxes ; l&apos;OPCO décide de chaque prise en charge.{' '}
+          <Link href="/baremes-opco/" className="lien">
+            Voir les {EMBEDDED_OPCOS.length}&nbsp;OPCO et leurs sources
+          </Link>
+        </p>
+      </Section>
+
       {/* ================= MÉTHODE ================= */}
-      <Section id="methode" repere="02 · Méthode" titre="De votre SIREN à votre plan de financement">
+      <Section id="methode" repere="03 · Méthode" titre="De votre SIREN à votre plan de financement">
         {/* Chaque étape est une scène : sa vignette joue quand elle entre à l'écran, puis son filet se trace. À partir
             de 768 px, les trois étapes sont côte à côte et partent l'une après l'autre (`--depart`). */}
         <ol className="grid gap-10 md:grid-cols-3 md:gap-8">
@@ -408,7 +493,7 @@ export default function Home() {
           d'aides évalué pour tout projet, aides groupées par financeur (DESIGN.md, sections 11 et 15). */}
       <Section
         id="financeurs"
-        repere="03 · Financeurs"
+        repere="04 · Financeurs"
         titre="Votre OPCO d'abord, puis les autres financeurs"
         chapeau="Pour former ou reconvertir un salarié, le simulateur part des barèmes de votre OPCO. Pour tout projet, il passe en revue un catalogue d'aides et vérifie, pour chacune, si votre situation remplit les critères publiés."
       >
@@ -431,7 +516,7 @@ export default function Home() {
       {/* ================= LES 11 OPCO ================= */}
       <Section
         id="repertoire"
-        repere="04 · Répertoire"
+        repere="05 · Répertoire"
         titre={`Les ${EMBEDDED_OPCOS.length} opérateurs de compétences`}
         chapeau="En règle générale, une entreprise relève d'un seul OPCO, celui de la convention collective qu'elle applique. Chaque fiche rassemble les barèmes publiés, leur source et les dispositifs complémentaires."
         fonce
@@ -492,22 +577,22 @@ export default function Home() {
       />
 
       {/* ================= QUESTIONS FRÉQUENTES ================= */}
-      <Section id="faq" repere="05 · Questions" titre="Questions fréquentes">
+      <Section id="faq" repere="06 · Questions" titre="Questions fréquentes">
         <QuestionsFrequentes questions={QUESTIONS} sansTitre />
       </Section>
 
       {/* ================= ACCOMPAGNEMENT ================= */}
-      <Section id="accompagnement" repere="06 · Accompagnement" titre="Un conseiller pour monter votre dossier">
+      <Section id="accompagnement" repere="07 · Conseil" titre="Un conseil sur votre financement">
         <div className="grid gap-12 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,0.9fr)] lg:gap-16">
           <div className="revele">
             <p className="max-w-xl text-chapeau text-texte-doux">
-              Le simulateur vous dit ce qui est possible. Pour la suite, un conseiller formation constitue la demande de
-              prise en charge avec vous et organise la formation. Décrivez votre projet, vous avez une réponse sous
-              48&nbsp;h ouvrées.
+              Le simulateur et les fiches des OPCO couvrent la plupart des situations. Pour un cas particulier,
+              écrivez-nous&nbsp;: un conseiller formation vous répond par e-mail sous 48&nbsp;h ouvrées. La demande de
+              prise en charge, elle, se dépose par l&apos;entreprise sur le portail de son OPCO.
             </p>
             <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center">
               <Button href="/contact/" variant="secondary" size="lg" pleineLargeur="mobile">
-                Décrire mon projet
+                Poser une question
               </Button>
               {/* Adresse coupée n'importe où plutôt que de sortir de l'écran (espacement de texte à 320 px). */}
               <a
@@ -528,7 +613,7 @@ export default function Home() {
               ))}
             </ul>
             <p className="mt-4 text-xs text-texte-discret">
-              Accompagnement assuré par{' '}
+              Conseils assurés par{' '}
               <a href={SFG_DEVELOPPEMENT} className="lien">
                 SFG Développement
               </a>

@@ -1,0 +1,22 @@
+[
+  {
+    "date_effet": "2026-10-21",
+    "opco": "akto",
+    "branche": "hcr",
+    "champ": "prise_en_charge_salaires",
+    "avant": "Non prise en charge (formations hors catalogue)",
+    "apres": "14 €/h (formations hors catalogue, sauf hygiène obligatoire)",
+    "source_url": "https://www.akto.fr/regles-de-prise-en-charge-hotels-cafes-restaurants/",
+    "extrait": "« Rémunération ( A compter du 21 octobre 2026) : » ; « La rémunération est prise en charge dans la limite d’un forfait de 14 € par heure par salarié formé. » ; « A noter : Pour la formation Hygiène obligatoire, la rémunération n’est pas prise en charge. »"
+  },
+  {
+    "date_effet": "2026-06-01",
+    "opco": "constructys",
+    "branche": "batiment",
+    "champ": "cout_horaire_inter",
+    "avant": "24 € HT/h (entreprises de 11 à moins de 300 salariés)",
+    "apres": "19 € HT/h (entreprises de 11 à moins de 300 salariés, demandes reçues à partir du 1er juin 2026)",
+    "source_url": "https://www.constructys.fr/conditions-de-prise-en-charge-2/",
+    "extrait": "le Conseil d’administration a décidé de réduire le plafond horaire de financement de 24 € à 19 € pour toutes les demandes de financement reçues à partir du 1er juin 2026. (…) Cette décision s’applique aux entreprises du Bâtiment de 11 à moins de 300 salariés."
+  }
+]

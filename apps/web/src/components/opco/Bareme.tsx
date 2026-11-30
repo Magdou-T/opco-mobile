@@ -6,6 +6,7 @@ import { SourceBadge } from '@/components/ui/SourceBadge';
 import { cx } from '@/lib/cx';
 import { legendeDuBareme, libelleValeurAbsente, tranchesDegressives } from '@/lib/fiche';
 import type { Affichage, LigneBareme, PrecisionDuPoste } from '@/lib/fiche';
+import { dateFr } from '@/lib/format';
 import { TexteDonnees } from './TexteDonnees';
 
 /** En-tête de colonne : Inter 600 en petites majuscules, texte discret (4,95:1 sur lin-soft). */
@@ -62,14 +63,36 @@ function Precision({ precision, poste, sigles }: { precision: PrecisionDuPoste; 
   );
 }
 
+/** Date de vérification (AAAA-MM-JJ) de chaque poste d'un barème, par clé de ligne. */
+export type DatesDesPostes = Readonly<Partial<Record<LigneBareme['cle'], string | null>>>;
+
 /**
  * Barème poste par poste, en deux présentations rendues par le serveur :
  * - à partir de 768 px, un tableau (en-tête collant sous l'en-tête du site, poste en titre de ligne, montant en gros et
  *   sa fiabilité, précision, source) ;
  * - en dessous, une carte par poste (aucun défilement horizontal) : poste et fiabilité, montant, règle en une phrase,
  *   précision complète à la demande, source.
+ * `dates` (pages de branche) : date de vérification de chaque poste, sous sa source.
  */
-export function Bareme({ lignes, legende, sigles }: { lignes: LigneBareme[]; legende: string; sigles: Sigles }) {
+export function Bareme({
+  lignes,
+  legende,
+  sigles,
+  dates,
+}: {
+  lignes: LigneBareme[];
+  legende: string;
+  sigles: Sigles;
+  dates?: DatesDesPostes;
+}) {
+  const verifie = (l: LigneBareme) => {
+    const date = dates?.[l.cle];
+    return date ? (
+      <p className="mt-1.5 font-mono text-xs text-texte-discret">
+        vérifié le <time dateTime={date}>{dateFr(date)}</time>
+      </p>
+    ) : null;
+  };
   return (
     <>
       <div className="hidden md:block">
@@ -112,7 +135,10 @@ export function Bareme({ lignes, legende, sigles }: { lignes: LigneBareme[]; leg
                   <td className="px-4 py-4">
                     {l.precision && <Precision precision={l.precision} poste={l.libelle} sigles={sigles} />}
                   </td>
-                  <td className="px-4 py-4">{l.source && <SourceBadge url={l.source} />}</td>
+                  <td className="px-4 py-4">
+                    {l.source && <SourceBadge url={l.source} />}
+                    {verifie(l)}
+                  </td>
                 </tr>
               ))}
             </tbody>
@@ -135,9 +161,10 @@ export function Bareme({ lignes, legende, sigles }: { lignes: LigneBareme[]; leg
                 <Precision precision={l.precision} poste={l.libelle} sigles={sigles} />
               </div>
             )}
-            {l.source && (
+            {(l.source || dates?.[l.cle]) && (
               <div className="mt-3">
-                <SourceBadge url={l.source} />
+                {l.source && <SourceBadge url={l.source} />}
+                {verifie(l)}
               </div>
             )}
           </li>

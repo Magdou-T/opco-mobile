@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import type { ReactNode } from 'react';
 import { EMBEDDED_OPCOS } from '@opco/core';
+import { ANNEE_DU_REFERENTIEL } from '@/lib/baremes';
 import { moisAnneeFr, verificationLaPlusRecente } from '@/lib/format';
 import { CONTACT_EMAIL } from '@/lib/contact';
 import { LIEN_MENTIONS } from '@/lib/mentions';
@@ -32,6 +33,7 @@ const GUIDES = [
   { href: '/obligations', label: 'Obligations des entreprises' },
   { href: '/former-sans-budget', label: 'Se former sans budget' },
   { href: '/alternance', label: 'Alternance' },
+  { href: '/baremes-opco', label: `Barèmes des OPCO ${ANNEE_DU_REFERENTIEL}` },
   { href: '/opco', label: 'Fiches des 11 OPCO' },
   { href: '/lexique', label: 'Lexique' },
 ];

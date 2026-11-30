@@ -1,8 +1,9 @@
 'use client';
 
 import { useState, useCallback, useMemo } from 'react';
-import { ID_PROFIL_PRINCIPAL, champsDuProfilPrincipal, createInitialWizardState } from '@opco/core';
+import { EMBEDDED_OPCOS, ID_PROFIL_PRINCIPAL, champsDuProfilPrincipal, createInitialWizardState } from '@opco/core';
 import type { ChampsProfil, ProjetType, WizardState } from '@opco/core';
+import { etatDepuisAdresse } from '@/lib/adresse-simulateur';
 import { ETAPES, champsManquants, indexPrecedent, indexSuivant } from '@/lib/etapes';
 import type { EtapeSite } from '@/lib/etapes';
 import {
@@ -48,9 +49,22 @@ export interface ActionsDuGroupe {
   basculerModePrix: (versGroupe: boolean) => void;
 }
 
+/**
+ * État de départ du simulateur : vide, ou ouvert sur un OPCO et une branche par l'adresse (`?opco=...&branche=...`),
+ * lue une seule fois à la création de l'état ; `reset` ne la relit pas, celui qui recommence repart d'un état vide.
+ * Au rendu serveur (export statique), pas d'adresse : état vide. La première étape (Projet) n'affiche aucun des champs
+ * posés par l'adresse, le rendu serveur et le premier rendu du navigateur restent donc identiques. `window.location`
+ * plutôt que `useSearchParams`, qui demande un `Suspense` en export statique.
+ */
+function etatDeDepart(): WizardState {
+  const initial = createInitialWizardState();
+  if (typeof window === 'undefined') return initial;
+  return normaliserGroupe({ ...initial, ...etatDepuisAdresse(window.location.search, EMBEDDED_OPCOS) });
+}
+
 export function useWizard() {
   const [currentStepIndex, setCurrentStepIndex] = useState(0);
-  const [state, setState] = useState<WizardState>(createInitialWizardState);
+  const [state, setState] = useState<WizardState>(etatDeDepart);
   const [showResults, setShowResults] = useState(false);
   // État propre au site : les questions auxquelles l'utilisateur a répondu « Je ne sais pas » (la valeur reste null pour
   // le moteur). Toute écriture d'une de ces questions par `updateState` efface sa réponse (`reponsesInconnuesApres`).

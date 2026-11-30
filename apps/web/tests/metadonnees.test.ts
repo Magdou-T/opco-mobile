@@ -7,8 +7,11 @@ import { fileURLToPath } from 'node:url';
 import { EMBEDDED_OPCOS } from '@opco/core';
 import robots from '../src/app/robots';
 import { LIEN_MENTIONS } from '../src/lib/mentions';
+import { branchesPubliees } from '../src/lib/baremes';
+import { texteFr } from '../src/lib/format';
 import {
   ADRESSE_DU_SITE,
+  descriptionDeBranche,
   descriptionDeFiche,
   GABARIT_DU_TITRE,
   metadonnees,
@@ -108,6 +111,15 @@ describe('métadonnées des pages', () => {
     }
   });
 
+  test('PAGES.baremes', () => {
+    assert.equal(PAGES.baremes.chemin, '/baremes-opco/');
+    assert.equal(PAGES.baremes.titre, 'Barèmes des OPCO 2026 : coûts horaires et plafonds');
+    // La description donne la vérification la plus récente des barèmes.
+    const plusRecente = EMBEDDED_OPCOS.map((o) => o.derniere_verification ?? '').sort().at(-1)!;
+    const [a, m, j] = plusRecente.split('-');
+    assert.ok(PAGES.baremes.description.includes(`${j}/${m}/${a}`), PAGES.baremes.description);
+  });
+
   test('fiche d’un OPCO : son nom, l’élision, la date de vérification et son adresse', () => {
     const akto = EMBEDDED_OPCOS.find((o) => o.slug === 'akto');
     assert.ok(akto);
@@ -116,5 +128,34 @@ describe('métadonnées des pages', () => {
     assert.match(d.description, /^Plafonds de prise en charge d'AKTO en 2026, vérifiés le 05\/10\/2026 : /);
     assert.equal(d.chemin, '/opco/akto/');
     assert.doesNotMatch(descriptionDeFiche({ ...akto, derniere_verification: undefined }).description, /vérifiés le/);
+  });
+
+  test('contact : une phrase courte, un seul deux-points au plus', () => {
+    const d = PAGES.contact.description;
+    assert.ok((d.match(/:/g) ?? []).length <= 1, d);
+    assert.match(d, /contact@financementopco\.fr/);
+    assert.ok(d.length <= 155, `${d.length} caractères`);
+  });
+
+  test('descriptionDeBranche', () => {
+    const b = branchesPubliees(EMBEDDED_OPCOS)[0];
+    assert.equal(descriptionDeBranche(b).chemin, b.chemin);
+  });
+
+  test('page de branche : son titre, son adresse, la date de vérification, 155 caractères au plus', () => {
+    for (const b of branchesPubliees(EMBEDDED_OPCOS)) {
+      const d = descriptionDeBranche(b);
+      assert.equal(d.titre, texteFr(b.titre));
+      assert.equal(d.chemin, b.chemin);
+      assert.ok(d.description.length <= 155, `${b.chemin} : ${d.description.length} caractères`);
+      assert.ok(d.description.includes(b.opco.name), b.chemin);
+      assert.match(d.description, /vérifié le \d{2}\/\d{2}\/\d{4}/, b.chemin);
+    }
+    // La date est celle de la mention finale de la note de la branche (comme le CSV), sinon celle de l'OPCO.
+    const coiffure = branchesPubliees(EMBEDDED_OPCOS).find((b) => b.variante.id === 'coiffure')!;
+    assert.match(descriptionDeBranche(coiffure).description, /vérifié le 27\/11\/2026/);
+    const sport = branchesPubliees(EMBEDDED_OPCOS).find((b) => b.variante.id === 'sport')!;
+    assert.match(descriptionDeBranche(sport).description, /vérifié le 05\/10\/2026/);
+    assert.ok(existsSync(fileURLToPath(new URL('../src/app/opco/[slug]/[branche]/opengraph-image.tsx', import.meta.url))));
   });
 });

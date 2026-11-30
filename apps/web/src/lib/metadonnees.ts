@@ -8,8 +8,11 @@
 // ============================================================
 
 import type { Metadata } from 'next';
+import { EMBEDDED_OPCOS } from '@opco/core';
 import type { OpcoData } from '@opco/core';
-import { dateFr, de } from './format';
+import { ANNEE_DU_REFERENTIEL, anneeDuBareme, dateDeLaBranche } from './baremes';
+import type { BranchePubliee } from './baremes';
+import { dateFr, de, texteFr, verificationLaPlusRecente } from './format';
 
 /** Adresse du site en production, sans barre finale : base des adresses canoniques et du plan du site. */
 export const ADRESSE_DU_SITE = 'https://www.financementopco.fr';
@@ -102,6 +105,11 @@ export const PAGES = {
       'Fiches des 11 OPCO : secteurs couverts, plafonds de prise en charge 2026, frais annexes, actions collectives, conditions et sources officielles.',
     chemin: '/opco/',
   },
+  baremes: {
+    titre: `Barèmes des OPCO ${ANNEE_DU_REFERENTIEL} : coûts horaires et plafonds`,
+    description: `Coûts horaires, budget annuel, salaires, frais annexes et délais des 11 OPCO côte à côte, avec leurs sources. Dernière vérification le ${dateFr(verificationLaPlusRecente(EMBEDDED_OPCOS))}.`,
+    chemin: '/baremes-opco/',
+  },
   quelOpco: {
     titre: "Quel est mon OPCO ? Le trouver avec l'IDCC",
     description:
@@ -161,7 +169,7 @@ export const PAGES = {
   contact: {
     titre: 'Nous contacter',
     description:
-      'Une question sur le financement de votre formation ou un dossier OPCO à monter ? Écrivez à contact@financementopco.fr : réponse sous 48 h ouvrées.',
+      'Une question sur le financement de votre formation ou un montant à vérifier ? Écrivez à contact@financementopco.fr, réponse sous 48 h ouvrées.',
     chemin: '/contact/',
   },
   mentions: {
@@ -182,5 +190,22 @@ export function descriptionDeFiche(opco: Pick<OpcoData, 'slug' | 'name' | 'derni
     titre: `${opco.name} : barèmes et prise en charge 2026`,
     description: `Plafonds de prise en charge ${de(opco.name)} en 2026${verification} : coût horaire, budget annuel par taille, frais annexes, branches et sources.`,
     chemin: `/opco/${opco.slug}/`,
+  };
+}
+
+/**
+ * Page d'une branche (/opco/<slug>/<branche>/) : son titre (`BranchePubliee.titre`), son adresse et une description qui
+ * donne la date de vérification de la branche (mention finale de sa note, sinon celle de l'OPCO, comme le CSV). Les postes
+ * cités ne tiennent que si la description reste sous 155 caractères (noms de branche longs).
+ */
+export function descriptionDeBranche(b: Pick<BranchePubliee, 'opco' | 'variante' | 'chemin' | 'titre'>): DescriptionDePage {
+  const date = dateDeLaBranche(b);
+  const verification = date ? `, vérifié le ${dateFr(date)}` : '';
+  const debut = `Barème ${b.opco.name} ${anneeDuBareme(b.opco.slug)} de la branche ${b.variante.branche_nom}${verification}`;
+  const complete = `${debut} : coût horaire, budget, conventions collectives (IDCC) et sources.`;
+  return {
+    titre: texteFr(b.titre),
+    description: complete.length <= 155 ? complete : `${debut}.`,
+    chemin: b.chemin,
   };
 }
