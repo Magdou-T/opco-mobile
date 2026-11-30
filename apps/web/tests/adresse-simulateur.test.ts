@@ -1,6 +1,7 @@
 // Adresse du simulateur : ouverture sur un OPCO et une branche, ou sur ce que le montant express de l'accueil a saisi.
 import { describe, test } from 'node:test';
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import { EMBEDDED_OPCOS } from '@opco/core';
 import { adresseDuSimulateur, etatDepuisAdresse } from '../src/lib/adresse-simulateur';
 
@@ -103,5 +104,16 @@ describe('ce que le montant express transmet', () => {
 
   test('sans paramètre : la page du simulateur', () => {
     assert.equal(adresseDuSimulateur({}), '/simulateur/');
+  });
+});
+
+describe('ouverture par un lien interne (navigation Next.js)', () => {
+  // Un lien interne (`Button` ou `Link` vers /simulateur/?…) crée l'état du simulateur avant que la barre d'adresse ne
+  // change : l'initialiseur de `useState` lit encore l'adresse de la page quittée. Constaté le 30/11/2026 depuis les
+  // pages de branche (lot A) et le montant express (lot B). Lecture du code source : le défaut ne se voit qu'au navigateur.
+  const source = readFileSync(new URL('../src/hooks/useWizard.ts', import.meta.url), 'utf8');
+
+  test("useWizard relit l'adresse une fois monté et l'applique à l'état", () => {
+    assert.match(source, /useEffect\(\(\) => \{[^}]*etatDepuisAdresse\(window\.location\.search, EMBEDDED_OPCOS\)/);
   });
 });

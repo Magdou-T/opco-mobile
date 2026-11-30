@@ -435,11 +435,9 @@ export function StepIdentification({ state, updateState }: Props) {
   const [listeOpcoOuverte, setListeOpcoOuverte] = useState(false);
   const { results, loading, error, isOffline, hasSearched, search, clear } = useSirenLookup();
 
-  // Texte transmis par l'adresse (montant express de l'accueil) : la recherche part à l'ouverture de l'étape, une fois.
-  const rechercheLancee = useRef(false);
+  // Texte transmis par l'adresse (montant express de l'accueil) : la recherche part à l'ouverture de l'étape. Pas de
+  // garde par une ref : en développement, React rejoue l'effet après avoir annulé la recherche du premier passage.
   useEffect(() => {
-    if (rechercheLancee.current) return;
-    rechercheLancee.current = true;
     const texte = rechercheAuDemarrage(state);
     if (texte) search(texte);
     // Une seule lecture, à l'ouverture : l'état de départ, pas ses changements.
