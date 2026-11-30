@@ -2,7 +2,8 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { EMBEDDED_OPCOS } from '@opco/core';
-import { ANNEE_DES_BAREMES, anneeDuBareme, dateDeLaNote, dateDeLaValeur, enAttenteDuBaremeSuivant } from '../src/lib/baremes';
+import { trierParNom } from '../src/lib/fiche';
+import { ANNEE_DES_BAREMES, anneeDuBareme, dateDeLaNote, dateDeLaValeur, enAttenteDuBaremeSuivant, lignesDuComparatif, COLONNES_COMPARATIF } from '../src/lib/baremes';
 
 test('dateDeLaNote prend la plus récente', () => {
   assert.equal(dateDeLaNote('Extrait. (vérifié le 2026-10-05 ; relu le 2026-11-27).'), '2026-11-27');
@@ -25,4 +26,42 @@ test('chaque OPCO a une année de barème', () => {
   assert.equal(Object.keys(ANNEE_DES_BAREMES).length, EMBEDDED_OPCOS.length);
   assert.equal(enAttenteDuBaremeSuivant('akto', new Date('2026-12-31')), false);
   assert.equal(enAttenteDuBaremeSuivant('akto', new Date('2027-01-02')), true);
+});
+
+const AUJOURDHUI = new Date('2026-12-01');
+test('11 lignes, une par OPCO, triées par nom', () => {
+  const l = lignesDuComparatif(EMBEDDED_OPCOS, AUJOURDHUI);
+  assert.equal(l.length, 11);
+  assert.deepEqual(l.map((x) => x.nom), trierParNom(EMBEDDED_OPCOS).map((o) => o.name));
+});
+test('OPCO EP : coût inter « Selon branche », jamais 0 € ni null', () => {
+  const ep = lignesDuComparatif(EMBEDDED_OPCOS, AUJOURDHUI).find((x) => x.slug === 'opco-ep')!;
+  assert.equal(ep.cases.cout_horaire_inter.texte, 'Selon branche');
+  for (const c of Object.values(ep.cases)) assert.doesNotMatch(c.texte, /^(0 €|null|undefined|)$/);
+});
+test('chaque case chiffrée a une source', () => {
+  for (const l of lignesDuComparatif(EMBEDDED_OPCOS, AUJOURDHUI))
+    for (const [cle, c] of Object.entries(l.cases)) if (cle !== 'delai_validation' && /\d/.test(c.texte)) assert.ok(c.source, `${l.slug} ${c.texte}`);
+});
+test('sept colonnes, chaque ligne a une case par colonne, jamais de texte vide ni « null »', () => {
+  assert.equal(COLONNES_COMPARATIF.length, 7);
+  for (const l of lignesDuComparatif(EMBEDDED_OPCOS, AUJOURDHUI)) {
+    assert.equal(l.annee, 2026);
+    assert.equal(l.enAttente, false);
+    for (const { cle } of COLONNES_COMPARATIF) {
+      const c = l.cases[cle];
+      assert.ok(c, `${l.slug} ${cle}`);
+      assert.doesNotMatch(c.texte, /null|undefined|\[object/, `${l.slug} ${cle}`);
+      assert.notEqual(c.texte.trim(), '', `${l.slug} ${cle}`);
+    }
+  }
+});
+test('Constructys : forfait de 8 % repris dans les frais annexes, avec sa source et sa date', () => {
+  const c = lignesDuComparatif(EMBEDDED_OPCOS, AUJOURDHUI).find((x) => x.slug === 'constructys')!;
+  assert.match(c.cases.frais_annexes.texte, /8 %/);
+  assert.ok(c.cases.frais_annexes.source);
+  assert.match(c.cases.frais_annexes.date ?? '', /^\d{4}-\d{2}-\d{2}$/);
+});
+test('comparatif : en attente dès 2027', () => {
+  assert.ok(lignesDuComparatif(EMBEDDED_OPCOS, new Date('2027-01-02')).every((l) => l.enAttente));
 });

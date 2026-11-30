@@ -1,6 +1,8 @@
 // Dates de vérification par valeur et année des barèmes.
-import type { OpcoData } from '@opco/core';
-import { MENTION_DE_VERIFICATION } from './format';
+import type { Confidence, OpcoData } from '@opco/core';
+import { chiffresDeLaTaille, elementsDeTexte, libelleValeurAbsente, lignesDuBareme, sourceDuTexte, trierParNom } from './fiche';
+import type { LigneBareme } from './fiche';
+import { MENTION_DE_VERIFICATION, premierePhrase } from './format';
 
 const DATE_ISO = /\b(\d{4})-(\d{2})-(\d{2})\b/g;
 const DATE_FR = /\b(\d{2})\/(\d{2})\/(\d{4})\b/g;
@@ -54,4 +56,128 @@ export function anneeDuBareme(slug: string): number {
 /** Vrai si l'année de la date dépasse celle du barème : le barème suivant n'est pas encore publié (évalué au build). */
 export function enAttenteDuBaremeSuivant(slug: string, aujourdhui: Date): boolean {
   return aujourdhui.getUTCFullYear() > anneeDuBareme(slug);
+}
+
+// --- Lignes du tableau comparatif -----------------------------------------------------------------------------------
+
+export type ColonneComparatif =
+  | 'cout_horaire_inter'
+  | 'cout_horaire_intra'
+  | 'cout_horaire_metier'
+  | 'budget_annuel'
+  | 'prise_en_charge_salaires'
+  | 'frais_annexes'
+  | 'delai_validation';
+
+/** Colonnes du tableau comparatif, dans l'ordre d'affichage. */
+export const COLONNES_COMPARATIF: readonly { cle: ColonneComparatif; libelle: string }[] = [
+  { cle: 'cout_horaire_inter', libelle: 'Coût horaire inter-entreprises' },
+  { cle: 'cout_horaire_intra', libelle: 'Coût horaire intra-entreprise' },
+  { cle: 'cout_horaire_metier', libelle: 'Coût horaire certifications' },
+  { cle: 'budget_annuel', libelle: 'Budget annuel' },
+  { cle: 'prise_en_charge_salaires', libelle: 'Prise en charge des salaires' },
+  { cle: 'frais_annexes', libelle: 'Frais annexes' },
+  { cle: 'delai_validation', libelle: 'Délai de validation' },
+];
+
+export interface CaseComparatif {
+  texte: string;
+  confiance: Confidence | null;
+  source: string | null;
+  date: string | null;
+}
+
+export interface LigneComparatif {
+  slug: string;
+  nom: string;
+  annee: number;
+  enAttente: boolean;
+  verifieLe: string | null;
+  source: string | null;
+  cases: Record<ColonneComparatif, CaseComparatif>;
+}
+
+const SELON_BRANCHE = 'Selon branche';
+const NON_PUBLIE = libelleValeurAbsente('non_publie', 'tableau');
+const VIDE: CaseComparatif = { texte: NON_PUBLIE, confiance: null, source: null, date: null };
+
+type PosteComparable = Parameters<typeof dateDeLaValeur>[0];
+
+/** Case d'un poste du barème : montant, « Selon branche », ou la raison de l'absence de montant. */
+function caseDuPoste(ligne: LigneBareme | undefined, poste: PosteComparable, opco: OpcoData): CaseComparatif {
+  if (!ligne) return VIDE;
+  const texte =
+    ligne.confiance === 'depends_on_branche'
+      ? SELON_BRANCHE
+      : (ligne.montant ?? libelleValeurAbsente(ligne.absente === 'renvoi' ? 'non_publie' : (ligne.absente ?? 'non_publie'), 'tableau'));
+  return { texte, confiance: ligne.confiance, source: ligne.source, date: dateDeLaValeur(poste, opco) };
+}
+
+function budgetAnnuel(opco: OpcoData, lignes: LigneBareme[]): CaseComparatif {
+  const ligne = lignes.find((l) => l.cle === 'budget_annuel_max');
+  if (ligne && (ligne.montant != null || ligne.confiance === 'depends_on_branche')) return caseDuPoste(ligne, opco.budget_annuel_max, opco);
+  const chiffre = (opco.plafonds_par_taille ?? []).some((p) => chiffresDeLaTaille(p).some((c) => c.libelle === 'Budget annuel'));
+  if (!chiffre) return { ...caseDuPoste(ligne, opco.budget_annuel_max, opco), texte: NON_PUBLIE };
+  return {
+    texte: 'Selon la taille',
+    confiance: opco.budget_annuel_max?.confidence ?? null,
+    source: ligne?.source ?? opco.url_finance_page ?? null,
+    date: dateDeLaValeur(opco.budget_annuel_max, opco),
+  };
+}
+
+const POSTES_FRAIS: readonly [LigneBareme['cle'], string][] = [
+  ['frais_transport', 'transport'],
+  ['frais_hebergement', 'hébergement'],
+  ['frais_restauration', 'restauration'],
+  ['frais_annexes_pourcentage', 'forfait'],
+];
+
+/** Frais annexes en un texte court ; source, date et confiance sont ceux du premier poste chiffré. */
+function fraisAnnexes(opco: OpcoData, lignes: LigneBareme[]): CaseComparatif {
+  const chiffres = POSTES_FRAIS.flatMap(([cle, nom]) => {
+    const ligne = lignes.find((l) => l.cle === cle);
+    return ligne?.montant != null ? [{ cle, nom, ligne }] : [];
+  });
+  if (chiffres.length === 0) return VIDE;
+  const premier = chiffres[0];
+  const texte = chiffres.map(({ nom, ligne }) => `${nom} ${ligne.montant}`).join(', ');
+  return {
+    texte: texte.charAt(0).toUpperCase() + texte.slice(1),
+    confiance: premier.ligne.confiance,
+    source: premier.ligne.source,
+    date: dateDeLaValeur(opco[premier.cle as 'frais_transport'], opco),
+  };
+}
+
+/** Délai de validation : texte libre ou objet { description, source_url } ; jamais « null ». */
+function delaiValidation(opco: OpcoData): CaseComparatif {
+  const element = elementsDeTexte(opco.delai_validation).find((e) => e.trim() !== '');
+  if (!element) return { ...VIDE, date: opco.derniere_verification ?? null };
+  return { texte: premierePhrase(element), confiance: null, source: sourceDuTexte(opco.delai_validation), date: opco.derniere_verification ?? null };
+}
+
+/** Une ligne par OPCO, triée par nom : chaque case dit la même chose que la fiche de l'OPCO. */
+export function lignesDuComparatif(opcos: readonly OpcoData[], aujourdhui: Date): LigneComparatif[] {
+  return trierParNom(opcos).map((opco) => {
+    const lignes = lignesDuBareme(opco, opco.prise_en_charge_salaires_mode, opco.frais_restauration_unite);
+    const trouver = (cle: LigneBareme['cle']) => lignes.find((l) => l.cle === cle);
+    return {
+      slug: opco.slug,
+      nom: opco.name,
+      annee: anneeDuBareme(opco.slug),
+      enAttente: enAttenteDuBaremeSuivant(opco.slug, aujourdhui),
+      verifieLe: opco.derniere_verification ?? null,
+      source: opco.url_finance_page || null,
+      cases: {
+        cout_horaire_inter: caseDuPoste(trouver('cout_horaire_inter'), opco.cout_horaire_inter, opco),
+        cout_horaire_intra: caseDuPoste(trouver('cout_horaire_intra'), opco.cout_horaire_intra, opco),
+        cout_horaire_metier: caseDuPoste(trouver('cout_horaire_metier'), opco.cout_horaire_metier, opco),
+        budget_annuel: budgetAnnuel(opco, lignes),
+        prise_en_charge_salaires: caseDuPoste(trouver('prise_en_charge_salaires'), opco.prise_en_charge_salaires, opco),
+        frais_annexes: fraisAnnexes(opco, lignes),
+        delai_validation: delaiValidation(opco),
+      },
+    };
+  });
 }
