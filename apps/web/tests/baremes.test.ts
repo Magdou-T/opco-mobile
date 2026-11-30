@@ -123,7 +123,7 @@ function lignesCsv(): string[][] {
     .replace(/^﻿/, '')
     .trimEnd()
     .split('\r\n')
-    .map((l) => [...l.matchAll(/("(?:[^"]|"")*"|[^;]*)(?:;|$)/g)].map((m) => m[1].replace(/^"(.*)"$/s, '$1').replace(/""/g, '"')).slice(0, 13));
+    .map((l) => [...l.matchAll(/("(?:[^"]|"")*"|[^;]*)(?:;|$)/g)].map((m) => m[1].replace(/^"([\s\S]*)"$/, '$1').replace(/""/g, '"')).slice(0, 13));
 }
 test('CSV, ligne de branche : OPCO EP coiffure à 25 €/h, jamais « Selon branche » sur une ligne de branche', () => {
   const [entete, ...lignes] = lignesCsv();

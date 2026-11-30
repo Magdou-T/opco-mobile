@@ -2,7 +2,7 @@ import Link from 'next/link';
 import { ConfidenceBadge } from '@/components/ui/ConfidenceBadge';
 import { Icon } from '@/components/ui/Icon';
 import { COLONNES_COMPARATIF } from '@/lib/baremes';
-import type { CaseComparatif, ColonneComparatif, LigneComparatif } from '@/lib/baremes';
+import type { CaseComparatif, LigneComparatif } from '@/lib/baremes';
 import { cx } from '@/lib/cx';
 import { dateFr, de } from '@/lib/format';
 

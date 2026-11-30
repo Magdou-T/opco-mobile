@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useCallback, useEffect, useMemo } from 'react';
+import { useState, useCallback, useMemo } from 'react';
 import { EMBEDDED_OPCOS, ID_PROFIL_PRINCIPAL, champsDuProfilPrincipal, createInitialWizardState } from '@opco/core';
 import type { ChampsProfil, ProjetType, WizardState } from '@opco/core';
 import { etatDepuisAdresse } from '@/lib/adresse-simulateur';
@@ -49,9 +49,22 @@ export interface ActionsDuGroupe {
   basculerModePrix: (versGroupe: boolean) => void;
 }
 
+/**
+ * État de départ du simulateur : vide, ou ouvert sur un OPCO et une branche par l'adresse (`?opco=...&branche=...`),
+ * lue une seule fois à la création de l'état ; `reset` ne la relit pas, celui qui recommence repart d'un état vide.
+ * Au rendu serveur (export statique), pas d'adresse : état vide. La première étape (Projet) n'affiche aucun des champs
+ * posés par l'adresse, le rendu serveur et le premier rendu du navigateur restent donc identiques. `window.location`
+ * plutôt que `useSearchParams`, qui demande un `Suspense` en export statique.
+ */
+function etatDeDepart(): WizardState {
+  const initial = createInitialWizardState();
+  if (typeof window === 'undefined') return initial;
+  return normaliserGroupe({ ...initial, ...etatDepuisAdresse(window.location.search, EMBEDDED_OPCOS) });
+}
+
 export function useWizard() {
   const [currentStepIndex, setCurrentStepIndex] = useState(0);
-  const [state, setState] = useState<WizardState>(createInitialWizardState);
+  const [state, setState] = useState<WizardState>(etatDeDepart);
   const [showResults, setShowResults] = useState(false);
   // État propre au site : les questions auxquelles l'utilisateur a répondu « Je ne sais pas » (la valeur reste null pour
   // le moteur). Toute écriture d'une de ces questions par `updateState` efface sa réponse (`reponsesInconnuesApres`).
@@ -132,14 +145,6 @@ export function useWizard() {
   const calculate = useCallback(() => {
     setShowResults(true);
   }, []);
-
-  // Ouverture par l'adresse (`?opco=...&branche=...`) : appliquée une seule fois, au montage. `reset` ne la relit pas :
-  // celui qui recommence une simulation repart d'un état vide. `window.location` plutôt que `useSearchParams`, qui
-  // demande un `Suspense` en export statique.
-  useEffect(() => {
-    const depuisAdresse = etatDepuisAdresse(window.location.search, EMBEDDED_OPCOS);
-    if (Object.keys(depuisAdresse).length > 0) updateState(depuisAdresse);
-  }, [updateState]);
 
   const reset = useCallback(() => {
     setState(createInitialWizardState());
