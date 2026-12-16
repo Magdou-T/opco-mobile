@@ -68,7 +68,7 @@ export const MENTIONS: MentionsLegales = {
     adresseSiege: '20 avenue Gabriel Péri, 95870 Bezons',
     villeRcs: 'Pontoise',
     tvaIntracommunautaire: 'Exonération de TVA (article 261-4-4° du CGI)',
-    // Boîte du site, tenue par SFG Développement (identité de novembre 2026) ; les droits RGPD restent ci-dessous.
+    // Boîte du site, tenue par SFG Développement (identité de novembre 2026) ; elle reçoit aussi les demandes RGPD.
     courriel: 'contact@financementopco.fr',
     telephone: ['01', '82', '41', '02', '41'].join(INSECABLE),
   },
@@ -88,7 +88,7 @@ export const MENTIONS: MentionsLegales = {
     baseLegaleContact: "Intérêt légitime de répondre à votre demande (article 6, paragraphe 1, point f, du RGPD)",
     dureeConservationContact: `3${INSECABLE}ans à compter du dernier contact`,
     adresseExerciceDroits:
-      'contact@sfgdeveloppement.fr, ou par courrier : DPO / Référent protection des données, SFG Développement, 20 avenue Gabriel Péri, 95870 Bezons',
+      'contact@financementopco.fr, ou par courrier : DPO / Référent protection des données, SFG Développement, 20 avenue Gabriel Péri, 95870 Bezons',
     delegueProtectionDonnees:
       'Non désigné. Un référent à la protection des données traite les demandes, aux coordonnées ci-dessus.',
   },
