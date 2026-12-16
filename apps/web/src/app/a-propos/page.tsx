@@ -8,6 +8,7 @@ import { ID_EDITEUR, grapheDePage } from '@/lib/donnees-structurees';
 import { trierParNom } from '@/lib/fiche';
 import { dateFr } from '@/lib/format';
 import { MENTIONS } from '@/lib/mentions';
+import { MESURE_ACTIVE } from '@/lib/mesure-audience';
 import { PAGES, REVUE_DES_GUIDES, metadonnees } from '@/lib/metadonnees';
 
 export const metadata: Metadata = metadonnees(PAGES.aPropos);
@@ -169,8 +170,9 @@ export default function AProposPage() {
               publiés.
             </li>
             <li>
-              Il ne conserve rien : le simulateur calcule dans votre navigateur, sans compte, sans cookie et sans
-              outil de mesure d&apos;audience.
+              {MESURE_ACTIVE
+                ? "Il ne conserve rien : le simulateur calcule dans votre navigateur, sans compte et sans cookie. La mesure d'audience, sans cookie elle aussi, ne reçoit aucune de vos réponses."
+                : "Il ne conserve rien : le simulateur calcule dans votre navigateur, sans compte, sans cookie et sans outil de mesure d'audience."}
             </li>
           </ul>
         </GuideSection>
