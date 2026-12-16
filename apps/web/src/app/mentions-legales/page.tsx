@@ -14,6 +14,8 @@ import {
 } from '@/lib/mentions';
 import type { Champ } from '@/lib/mentions';
 import { PAGES, metadonnees } from '@/lib/metadonnees';
+import { OppositionMesure } from '@/components/site/MesureAudience';
+import { MESURE_ACTIVE, SCRIPT_OPPOSITION } from '@/lib/mesure-audience';
 
 export const metadata: Metadata = metadonnees(PAGES.mentions);
 
@@ -120,8 +122,10 @@ export default function MentionsLegalesPage() {
     donnees: (
       <>
         <p>
-          Le site ne dépose aucun cookie, n&apos;utilise aucun outil de mesure d&apos;audience et ne charge aucun script
-          d&apos;un autre site. Le simulateur calcule dans votre navigateur&nbsp;: aucune réponse n&apos;est conservée,
+          {MESURE_ACTIVE
+            ? "Le site ne dépose aucun cookie. Il ne charge aucun script d'un autre site, à part celui de sa mesure d'audience décrite plus bas."
+            : "Le site ne dépose aucun cookie, n'utilise aucun outil de mesure d'audience et ne charge aucun script d'un autre site."}{' '}
+          Le simulateur calcule dans votre navigateur&nbsp;: aucune réponse n&apos;est conservée,
           et toutes disparaissent quand vous fermez ou rechargez la page. Seuls le texte de la recherche
           d&apos;entreprise et, pour le montant express, le numéro SIRET de l&apos;entreprise choisie quittent votre
           navigateur.
@@ -138,6 +142,22 @@ export default function MentionsLegalesPage() {
           de la Table SIRET-OPCO de France compétences pour cet établissement. Rien d&apos;autre n&apos;est envoyé&nbsp;; le
           calcul se fait dans votre navigateur et le site n&apos;en garde rien.
         </p>
+        {MESURE_ACTIVE && (
+          <div id="mesure-audience">
+            <p>
+              <strong>Mesure d&apos;audience.</strong>{' '}Pour savoir quelles pages sont utiles et améliorer le site, SFG
+              Développement mesure la fréquentation avec Matomo, un outil installé sur son propre hébergement
+              (stats.formationobligatoire.fr). Cette mesure fonctionne sans cookie. Elle reçoit l&apos;adresse de la
+              page sans ses paramètres, son titre, la page d&apos;où vous venez et, quand un calcul aboutit, le nom de
+              l&apos;OPCO concerné&nbsp;: jamais votre saisie, un numéro SIRET ou un montant. Les adresses IP sont
+              tronquées, les données ne servent qu&apos;à établir des statistiques anonymes, ne sont croisées avec aucun
+              autre traitement, ne sont transmises à personne et sont supprimées au bout de 25&nbsp;mois. Elle est
+              configurée selon les conditions d&apos;exemption de consentement définies par la CNIL. Vous pouvez vous y
+              opposer ci-dessous.
+            </p>
+            <OppositionMesure script={SCRIPT_OPPOSITION} />
+          </div>
+        )}
         <p>
           <strong>Formulaire de contact.</strong>{' '}Le site n&apos;envoie rien&nbsp;: le formulaire ouvre votre messagerie
           avec un message adressé à contact@financementopco.fr, la boîte de SFG Développement, que vous envoyez

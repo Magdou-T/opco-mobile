@@ -18,6 +18,7 @@ import {
   relaisDuPlanConventionnel,
 } from '@/lib/resultats';
 import type { NoteOpco } from '@/lib/resultats';
+import { suivreEvenement } from '@/lib/mesure-audience';
 import { AidesList } from './AidesList';
 import { EnTeteResultats, ID_TITRE_RESULTATS, focaliserTitreResultats } from './EtatsResultats';
 import type { ProprietesEcranResultats } from './EtatsResultats';
@@ -48,6 +49,8 @@ export function EcranResultats({ state, onEdit, onReset }: ProprietesEcranResult
   // Le titre n'existait pas quand le parcours a affiché les résultats (code chargé à la demande) : l'écran pose le focus
   // sur son titre dès son montage.
   useEffect(focaliserTitreResultats, []);
+  // Mesure d'audience : un calcul du simulateur abouti, sans aucune réponse du parcours.
+  useEffect(() => suivreEvenement('Calcul', 'Simulateur'), []);
 
   // Calcul (lib/resultats.ts) : dérivation pure de l'état, à la date du jour lue ici.
   const { opco, funding, variante, aidesEvaluees, plan, portail, groupe, aujourdhui } = useMemo(() => {

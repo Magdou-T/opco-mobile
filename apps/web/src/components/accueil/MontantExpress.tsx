@@ -27,6 +27,7 @@ import { idccSaisi, siretAInterroger } from '@/lib/encart-express';
 import { dateFr, formatEuro } from '@/lib/format';
 import { INSECABLE } from '@/lib/insecable';
 import { LIEN_MENTIONS } from '@/lib/mentions';
+import { suivreEvenement } from '@/lib/mesure-audience';
 import { numeroLisible } from '@/lib/numeros';
 import { lireNombre } from '@/lib/saisie';
 import { interrogerTableSiretOpco } from '@/lib/table-siret-opco';
@@ -206,20 +207,21 @@ export function MontantExpress() {
       const m = await charger();
       const lue = mode === 'entreprise' && lectureDuCalcul ? await lectureDuCalcul.promesse : null;
       if (generation.current !== maGeneration) return;
-      setIssue(
-        m.montantExpress(
-          {
-            entreprise: mode === 'entreprise' ? entreprise : null,
-            siret: mode === 'entreprise' ? siret : null,
-            idcc: mode === 'idcc' ? idccValide : null,
-            siro: mode === 'entreprise' && siret ? (lue ?? { statut: 'erreur' }) : null,
-            heures: lusHeures.valeur,
-            cout: lusCout.valeur,
-            type: choixDuType ? type : 'transverse',
-          },
-          new Date(),
-        ),
+      const resultat = m.montantExpress(
+        {
+          entreprise: mode === 'entreprise' ? entreprise : null,
+          siret: mode === 'entreprise' ? siret : null,
+          idcc: mode === 'idcc' ? idccValide : null,
+          siro: mode === 'entreprise' && siret ? (lue ?? { statut: 'erreur' }) : null,
+          heures: lusHeures.valeur,
+          cout: lusCout.valeur,
+          type: choixDuType ? type : 'transverse',
+        },
+        new Date(),
       );
+      setIssue(resultat);
+      // Mesure d'audience : le nom de l'OPCO seulement, jamais la saisie ni le montant.
+      suivreEvenement('Calcul', 'Montant express', resultat.type === 'montant' ? resultat.opco.nom : 'Sans montant');
       focusApres.current = 'resultat';
     } catch {
       setErreurs({ calcul: "Le calcul n'a pas pu être chargé. Vérifiez votre connexion, puis réessayez." });

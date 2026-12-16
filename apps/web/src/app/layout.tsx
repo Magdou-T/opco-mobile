@@ -8,6 +8,8 @@ import { grapheDuSite } from "@/lib/donnees-structurees";
 import { SCRIPT_DETECTION_INTEGRATION } from "@/lib/integration";
 import { SCRIPT_MOUVEMENT } from "@/lib/mouvement";
 import { Mouvement } from "@/components/site/Mouvement";
+import { MesureAudience } from "@/components/site/MesureAudience";
+import { SCRIPT_MATOMO } from "@/lib/mesure-audience";
 import { ADRESSE_DU_SITE, GABARIT_DU_TITRE, PAGES } from "@/lib/metadonnees";
 
 // Charte financementopco (kit d'identité de novembre 2026) : titres en Newsreader (500, italique pour l'accent, axe de
@@ -65,6 +67,8 @@ export default function RootLayout({
         <script dangerouslySetInnerHTML={{ __html: SCRIPT_MOUVEMENT }} />
         {/* Éditeur et site (Schema.org) : chaque page y renvoie par leur @id (lib/donnees-structurees.ts). */}
         <DonneesStructurees graphe={grapheDuSite()} />
+        {/* Mesure d'audience sans cookie (lib/mesure-audience.ts) : absente tant qu'aucun numéro de site n'est renseigné. */}
+        {SCRIPT_MATOMO && <script dangerouslySetInnerHTML={{ __html: SCRIPT_MATOMO }} />}
       </head>
       <body className="flex min-h-full flex-col bg-papier text-texte">
         <a
@@ -79,6 +83,7 @@ export default function RootLayout({
         </div>
         <SiteFooter />
         <Mouvement />
+        <MesureAudience />
       </body>
     </html>
   );
