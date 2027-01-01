@@ -120,12 +120,12 @@ describe("modélisation des fonds d'assurance formation : la restriction de cumu
 
   it("le montant de l'AGEFICE et celui du FAFCEA dépendent de la contribution versée : aucun des deux n'est « exact », et les deux tranches sont dans le libellé", () => {
     // AGEFICE : 3 000 € d'enveloppe annuelle avec une CFP d'au moins 7 €, 600 € au-dessous (page « Les plafonds financiers pour
-    // l'année 2026 ») ; le montant chiffré par le plan suppose la première tranche : c'est une estimation.
+    // l'année 2027 ») ; le montant chiffré par le plan suppose la première tranche : c'est une estimation.
     const agefice = aide('faf-agefice');
     expect(agefice.confidence).toBe('estimated');
     expect(agefice.montant.libelle).toContain("3 000 € si la CFP versée est d'au moins 7 €");
     expect(agefice.montant.libelle).toContain('600 € par an si la CFP est inférieure à 7 €');
-    expect(agefice.sources.some((s) => /Cotisant < 7€ .* 600€/.test(s.extrait))).toBe(true);
+    expect(agefice.sources.some((s) => /Cotisant < 7 ?€ .* 600 ?€/.test(s.extrait))).toBe(true);
     // FAFCEA : 600 € par an et par entreprise avec une CFP d'au plus 85 € (formations à compter du 1er septembre 2026) ; sa confiance,
     // « depends_on_branche », est déjà la plus faible : l'aide dépend aussi du secteur (alimentation, bâtiment, services et fabrication).
     const fafcea = aide('faf-fafcea');
@@ -174,14 +174,14 @@ const options = (plan: PlanFinancement): string[] => plan.options.map((o) => o.i
 describe("plan : quand le fonds est le seul financement du dirigeant, il est empilé contre le coût de la formation", () => {
   // Formation courte de 21 h à 1 200 €, CPF inconnu (formation « à vérifier » pour le CPF : jamais compté).
   // Le montant de l'AGEFICE est une estimation : il suppose une CFP d'au moins 7 € (au-dessous, l'enveloppe annuelle tombe à 600 €)
-  // et une formation en présentiel (35 €/h en distanciel synchrone, 20 €/h en distanciel asynchrone). La ligne du plan porte donc la
+  // et une formation en présentiel (35 €/h en distanciel synchrone, 15 €/h en distanciel asynchrone). La ligne du plan porte donc la
   // confiance « estimated », pas « exact ».
-  it("AGEFICE (commerçant) : 42 €/h en présentiel x 21 h = 882 €, sous l'enveloppe annuelle de 3 000 € et sous le coût ; reste 1 200 - 882 = 318 €", () => {
+  it("AGEFICE (commerçant) : 45 €/h en présentiel x 21 h = 945 €, sous l'enveloppe annuelle de 3 000 € et sous le coût ; reste 1 200 - 945 = 255 €", () => {
     const { plan } = jouer({ ...FORMATION_COURTE, statutDirigeant: 'commercant' });
-    expect(plan.financements).toEqual([expect.objectContaining({ id: 'faf-agefice', montant: 882, confidence: 'estimated' })]);
+    expect(plan.financements).toEqual([expect.objectContaining({ id: 'faf-agefice', montant: 945, confidence: 'estimated' })]);
     expect(options(plan)).not.toContain('faf-agefice');
-    expect(plan.totalFinance).toBe(882);
-    expect(plan.resteACharge).toBe(318);
+    expect(plan.totalFinance).toBe(945);
+    expect(plan.resteACharge).toBe(255);
     coutRespecte(plan, 1200);
   });
 
@@ -222,7 +222,7 @@ describe('plan : avec le CPF, le plan retient une seule des deux aides et propos
   const uneSeuleLigne = (plan: PlanFinancement, ids: string[]) => expect(plan.financements.filter((l) => ids.includes(l.id))).toHaveLength(1);
 
   describe('AGEFICE, formation RNCP de 140 h à 9 000 € (64,29 €/h)', () => {
-    // AGEFICE : 42 €/h x 140 h = 5 880 €, ramené à l'enveloppe de 5 000 € pour une formation RNCP (CFP d'au moins 7 €) ; 5 000 € est
+    // AGEFICE : 45 €/h x 140 h = 6 300 €, ramené à l'enveloppe de 5 000 € pour une formation RNCP (CFP d'au moins 7 €) ; 5 000 € est
     // sous le coût de 9 000 €. CPF : le solde du titulaire, dans la limite du coût.
     const parcours: Partial<WizardState> = {
       ...FORMATION_RNCP, statutDirigeant: 'commercant', pedagogyCostTotal: 9000, pedagogyCostPerHour: 64.29,
@@ -341,9 +341,9 @@ describe('plan : avec le CPF, le plan retient une seule des deux aides et propos
 
 describe('plan : une VAE financée par le CPF écarte aussi le fonds, que le plan retienne nat-cpf ou nat-vae', () => {
   // VAE de 24 h à 9 000 €, solde CPF de 6 000 €. nat-cpf et nat-vae prélèvent le même solde, chacune 6 000 € (le plafond de 5 000 €
-  // borne les droits acquis chaque année, pas le solde du compte, qui comprend aussi les dotations). Fonds : AGEFICE 42 x 24 h =
-  // 1 008 € ; FAFCEA et FIF PL non chiffrés (le FAFCEA n'intervient pour une VAE qu'en cas de refus du CPF). Sans la déclaration du
-  // CPF par le fonds, celui-ci serait empilé en plus : 6 000 + 1 008 = 7 008 € pour l'AGEFICE.
+  // borne les droits acquis chaque année, pas le solde du compte, qui comprend aussi les dotations). Fonds : AGEFICE 45 x 24 h =
+  // 1 080 € ; FAFCEA et FIF PL non chiffrés (le FAFCEA n'intervient pour une VAE qu'en cas de refus du CPF). Sans la déclaration du
+  // CPF par le fonds, celui-ci serait empilé en plus : 6 000 + 1 080 = 7 080 € pour l'AGEFICE.
   //   - formation éligible au CPF : à montants égaux, nat-cpf, que nat-vae et le fonds citent, est retenue ; nat-vae et le fonds sont
   //     deux options au choix avec elle ;
   //   - éligibilité au CPF inconnue : nat-cpf est « à vérifier », jamais comptée ; nat-vae (sans critère d'éligibilité au CPF) est

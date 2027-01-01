@@ -647,6 +647,66 @@
           "description": "300 salariés et plus : pas de fonds mutualisés Compétences+."
         }
       ]
+    },
+    {
+      "id": "cooperatives-de-consommateurs",
+      "branche_nom": "Coopératives de consommateurs",
+      "idcc": [
+        "3205"
+      ],
+      "source_url": "https://www.lopcommerce.com/media/n3jhhqbc/cpc_cooperatives_consommateurs.pdf",
+      "confidence": "exact",
+      "note": "Critères applicables à compter du 1er janvier 2027. « Dernière mise à jour suite SPP 10/11/2026 » « CRITÈRES DE PRISE EN CHARGE EN VIGUEUR A COMPTER du 01012027 BRANCHE DES COOPERATIVES DE CONSOMMATEURS » « PRISE EN CHARGE POUR LES ENTREPRISES EMPLOYANT MOINS DE 11 SALARIES Budget annuel : 3.000 €, comprenant → L’action de formation, plafonné à 40 €/h → Salaires : plafonnés à 14,5 €/h » (vérifié le 2027-01-01)",
+      "cout_horaire_inter": {
+        "value": 40,
+        "confidence": "exact",
+        "source_url": "https://www.lopcommerce.com/media/n3jhhqbc/cpc_cooperatives_consommateurs.pdf",
+        "note": "Action de formation plafonnée à 40 €/h, imputée sur le budget annuel. « PRISE EN CHARGE POUR LES ENTREPRISES EMPLOYANT MOINS DE 11 SALARIES Budget annuel : 3.000 €, comprenant → L’action de formation, plafonné à 40 €/h → Salaires : plafonnés à 14,5 €/h » (vérifié le 2027-01-01)"
+      },
+      "prise_en_charge_salaires": {
+        "value": 14.5,
+        "confidence": "exact",
+        "source_url": "https://www.lopcommerce.com/media/n3jhhqbc/cpc_cooperatives_consommateurs.pdf",
+        "note": "Salaires plafonnés à 14,50 €/h, imputés sur le budget annuel. « PRISE EN CHARGE POUR LES ENTREPRISES EMPLOYANT MOINS DE 11 SALARIES Budget annuel : 3.000 €, comprenant → L’action de formation, plafonné à 40 €/h → Salaires : plafonnés à 14,5 €/h » (vérifié le 2027-01-01)"
+      },
+      "prise_en_charge_salaires_mode": "euro_par_heure",
+      "budget_annuel_max": {
+        "value": null,
+        "confidence": "exact",
+        "source_url": "https://www.lopcommerce.com/media/n3jhhqbc/cpc_cooperatives_consommateurs.pdf",
+        "note": "Budget annuel global selon la taille : 3 000 € (moins de 11 salariés), 6 000 € (11 à 49) ; voir le détail par taille d'entreprise de la branche. « PRISE EN CHARGE POUR LES ENTREPRISES EMPLOYANT MOINS DE 11 SALARIES Budget annuel : 3.000 €, comprenant → L’action de formation, plafonné à 40 €/h → Salaires : plafonnés à 14,5 €/h » « PRISE EN CHARGE POUR LES ENTREPRISES EMPLOYANT DE 11 A 49 SALARIES Budget annuel : 6.000 €, comprenant → L’action de formation, plafonné à 40 €/h → Salaires : plafonnés à 14,5 €/h » (vérifié le 2027-01-01)"
+      },
+      "budget_annuel_description": "Coopératives de consommateurs (IDCC 3205), critères en vigueur au 1er janvier 2027 : 3 000 €/an (moins de 11 salariés), 6 000 €/an (11-49), action de formation plafonnée à 40 €/h et salaires à 14,50 €/h.",
+      "plafonds_par_taille": [
+        {
+          "taille": "less_11",
+          "cout_horaire_max": null,
+          "budget_annuel_max": 3000,
+          "quota_horaire_max": null,
+          "description": "Moins de 11 salariés : budget annuel 3 000 € (action de formation plafonnée à 40 €/h, salaires plafonnés à 14,50 €/h)."
+        },
+        {
+          "taille": "11_49",
+          "cout_horaire_max": null,
+          "budget_annuel_max": 6000,
+          "quota_horaire_max": null,
+          "description": "11 à 49 salariés : budget annuel 6 000 € (action de formation plafonnée à 40 €/h, salaires plafonnés à 14,50 €/h)."
+        },
+        {
+          "taille": "50_299",
+          "cout_horaire_max": null,
+          "budget_annuel_max": null,
+          "quota_horaire_max": null,
+          "description": "50 salariés et plus : pas de fonds mutualisés Compétences+ ; contribution conventionnelle et versements volontaires selon la branche."
+        },
+        {
+          "taille": "300_plus",
+          "cout_horaire_max": null,
+          "budget_annuel_max": null,
+          "quota_horaire_max": null,
+          "description": "300 salariés et plus : pas de fonds mutualisés Compétences+."
+        }
+      ]
     }
   ],
   "alertes": [

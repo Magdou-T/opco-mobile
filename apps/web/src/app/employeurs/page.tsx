@@ -117,7 +117,7 @@ const GUIDES = [
   {
     href: '/opco/',
     titre: 'Les 11 OPCO',
-    texte: 'Une fiche par OPCO : barèmes de prise en charge 2026, frais annexes, actions collectives et sources.',
+    texte: 'Une fiche par OPCO : barèmes de prise en charge en vigueur, frais annexes, actions collectives et sources.',
   },
 ];
 
@@ -237,7 +237,7 @@ export default function EmployeursPage() {
             pour les contrats conclus depuis le 8 mars 2026, dépend de la taille de
             l&apos;entreprise et du niveau du diplôme.
           </p>
-          <p>Pour un contrat d&apos;apprentissage qui commence avant le 1er janvier 2027&nbsp;:</p>
+          <p>Pour un contrat d&apos;apprentissage qui commence avant le 1er janvier 2028&nbsp;:</p>
           <ul className="list-disc space-y-2 pl-5">
             <li>
               Moins de 250 salariés : 5 000 € jusqu&apos;au bac, 4 500 € à bac+2, 2 000 € à
@@ -254,10 +254,10 @@ export default function EmployeursPage() {
             </li>
           </ul>
           <p>
-            Pour 2027, le projet de loi de finances prévoit de reconduire ces montants, mais nous
-            n&apos;avions trouvé aucun décret au 27 novembre 2026. Seule l&apos;aide unique de
-            5 000 € (moins de 250 salariés, diplôme jusqu&apos;au bac) ne dépend d&apos;aucune
-            date : elle est inscrite dans le Code du travail. Salaire minimum de l&apos;apprenti et
+            Ces montants, fixés pour 2026, sont reconduits pour les contrats de 2027 par le décret
+            n° 2026-1306 du 28 décembre 2026. L&apos;aide unique de 5 000 € (moins de 250 salariés,
+            diplôme jusqu&apos;au bac) ne dépend d&apos;aucune date : elle est inscrite dans le
+            Code du travail. Salaire minimum de l&apos;apprenti et
             frais annexes pris en charge : voir notre guide{' '}
             <Link href="/alternance/" className="lien">
               Alternance
@@ -434,7 +434,7 @@ export default function EmployeursPage() {
 
       <GuideCta
         title="Chiffrez la prise en charge de votre projet"
-        text="Le simulateur identifie votre OPCO à partir du nom ou du SIREN de votre entreprise et applique ses barèmes 2026 à votre projet de formation."
+        text="Le simulateur identifie votre OPCO à partir du nom ou du SIREN de votre entreprise et applique ses barèmes en vigueur à votre projet de formation."
         href="/simulateur/"
         label="Estimer mon financement"
       />

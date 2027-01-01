@@ -105,7 +105,7 @@ export default function SalariesPage() {
             votre <span className="mark">formation</span>
           </>
         }
-        lead="Formation utile à votre poste ou changement de métier : ce n'est ni le même financeur ni les mêmes droits. Voici ce que vous pouvez demander en 2026, et à qui."
+        lead="Formation utile à votre poste ou changement de métier : ce n'est ni le même financeur ni les mêmes droits. Voici ce que vous pouvez demander en 2027, et à qui."
       />
 
       <GuideBody toc={TOC}>
@@ -155,13 +155,14 @@ export default function SalariesPage() {
             Votre employeur ne peut pas vous imposer d&apos;utiliser votre CPF, mais il peut
             l&apos;abonder depuis son espace EDEF, ce qui vous dispense des 150 €.
           </p>
-          <Callout tone="warn" title="Budget 2027 : un complément envisagé, pas adopté">
-            Pour les formations validées depuis le 2 octobre 2026, Mon Compte Formation annonce un
-            complément pouvant atteindre 200 €, à régler en 2027 si le projet de loi de finances est
-            adopté. Au 27 novembre 2026, le texte est en discussion au Parlement. Détails sur notre
+          <Callout tone="warn" title="Loi de finances pour 2027 : une majoration votée, un montant à fixer">
+            La loi de finances pour 2027 crée une majoration de la participation pour les demandes
+            faites depuis le 1er octobre 2026, hors formations prioritaires ou cofinancées. Mon
+            Compte Formation avait annoncé un complément pouvant atteindre 200 € ; le décret qui
+            doit en fixer le montant n&apos;était pas paru au 1er janvier 2027. Détails sur notre
             page{' '}
             <Link href="/cpf/" className="lien">
-              CPF 2026
+              CPF 2027
             </Link>
             .
           </Callout>
@@ -379,11 +380,6 @@ export default function SalariesPage() {
             En dessous de 50 salariés, pas d&apos;abondement automatique, mais l&apos;employeur qui
             manque à ses obligations de formation peut être condamné à des dommages et intérêts.
           </p>
-          <Callout tone="info" title="Tous les 2 ans, sur 6 ans : l'ancienne règle">
-            La fiche CPF de service-public.gouv.fr cite encore un entretien tous les 2 ans et une
-            période de 6 ans. La fiche consacrée à l&apos;entretien, vérifiée le 1er octobre 2026,
-            retient 4 et 8 ans.
-          </Callout>
           <p className="text-sm text-texte-discret">
             Source :{' '}
             <Source href="https://www.service-public.gouv.fr/particuliers/vosdroits/F32040">

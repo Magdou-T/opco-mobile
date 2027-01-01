@@ -42,7 +42,7 @@ const TOC = [
   { id: 'rattachement', label: 'À quel OPCO êtes-vous rattaché ?' },
   { id: 'financements', label: 'Ce que finance un OPCO' },
   { id: 'moins-50', label: 'La règle des 50 salariés' },
-  { id: 'reconversion', label: 'La période de reconversion (2026)' },
+  { id: 'reconversion', label: 'La période de reconversion (depuis 2026)' },
 ];
 
 export default function ComprendreLesOpcoPage() {
@@ -159,7 +159,7 @@ export default function ComprendreLesOpcoPage() {
                   <td data-label="Ce qui est pris en charge" className={CELLULE}>Forfait horaire fixé par la branche (9,15 €/h à défaut d&apos;accord)</td>
                 </tr>
                 <tr className={LIGNE}>
-                  <th scope="row" className={TITRE_LIGNE}>Période de reconversion <Etiquette tone="orange" className="ml-1 align-middle">Nouveau 2026</Etiquette></th>
+                  <th scope="row" className={TITRE_LIGNE}>Période de reconversion <Etiquette tone="orange" className="ml-1 align-middle">Depuis 2026</Etiquette></th>
                   <td data-label="Pour qui" className={CELLULE}>Tous salariés, toutes tailles</td>
                   <td data-label="Ce qui est pris en charge" className={CELLULE}>9,15 €/h à défaut d&apos;accord de branche, montant moyen de prise en charge par OPCO fixé à 5 000 € (art. D.6332-90)</td>
                 </tr>
@@ -219,7 +219,7 @@ export default function ComprendreLesOpcoPage() {
           </ul>
         </GuideSection>
 
-        <GuideSection id="reconversion" number="05" title="La période de reconversion (nouveau 2026)">
+        <GuideSection id="reconversion" number="05" title="La période de reconversion (depuis 2026)">
           <p>
             Issue de la loi n° 2025-989 du 24 octobre 2025, la{' '}
             <strong>période de reconversion</strong>{' '}est entrée en vigueur le{' '}

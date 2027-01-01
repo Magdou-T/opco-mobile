@@ -81,7 +81,7 @@ export default function ObligationsPage() {
               <thead className="bg-lin-soft">
                 <tr>
                   <th scope="col" className={cx(EN_TETE, 'text-left')}>Contribution</th>
-                  <th scope="col" className={cx(EN_TETE, 'text-right')}>Taux 2026</th>
+                  <th scope="col" className={cx(EN_TETE, 'text-right')}>Taux 2027</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-filet">
@@ -276,7 +276,7 @@ export default function ObligationsPage() {
 
       <GuideCta
         title="Vérifiez ce que votre OPCO peut prendre en charge"
-        text="Le simulateur applique les barèmes 2026 de votre OPCO à votre projet de formation et signale les plafonds applicables."
+        text="Le simulateur applique les barèmes en vigueur de votre OPCO à votre projet de formation et signale les plafonds applicables."
         href="/simulateur/"
         label="Lancer le simulateur"
       />

@@ -1,11 +1,12 @@
 import Link from 'next/link';
 import type { ReactNode } from 'react';
 import { EMBEDDED_OPCOS } from '@opco/core';
-import { ANNEE_DU_REFERENTIEL } from '@/lib/baremes';
+import { ANNEE_DES_BAREMES, ANNEE_DU_REFERENTIEL } from '@/lib/baremes';
 import { moisAnneeFr, verificationLaPlusRecente } from '@/lib/format';
 import { CONTACT_EMAIL } from '@/lib/contact';
 import { LIEN_MENTIONS } from '@/lib/mentions';
 import { Logo } from '@/components/site/Logo';
+import { PastilleActualisation } from '@/components/site/PastilleActualisation';
 import { Icon } from '@/components/ui/Icon';
 
 /**
@@ -13,9 +14,12 @@ import { Icon } from '@/components/ui/Icon';
  * date du build. Composant serveur : les données des OPCO ne partent pas dans le code envoyé au navigateur.
  */
 const DERNIERE_VERIFICATION = verificationLaPlusRecente(EMBEDDED_OPCOS);
+/** « Barèmes 2026 et 2027 » tant que tous les OPCO n'ont pas publié le barème de l'année, « Barèmes 2027 » ensuite. */
+const PREMIERE_ANNEE = Math.min(...Object.values(ANNEE_DES_BAREMES));
+const ANNEES = PREMIERE_ANNEE === ANNEE_DU_REFERENTIEL ? `${ANNEE_DU_REFERENTIEL}` : `${PREMIERE_ANNEE} et ${ANNEE_DU_REFERENTIEL}`;
 const CRITERES = DERNIERE_VERIFICATION
-  ? `Critères 2026 · vérifiés en ${moisAnneeFr(DERNIERE_VERIFICATION)}`
-  : 'Critères 2026';
+  ? `Barèmes ${ANNEES} · dernière vérification en ${moisAnneeFr(DERNIERE_VERIFICATION)}`
+  : `Barèmes ${ANNEES}`;
 
 const PROFILS = [
   { href: '/employeurs', label: 'Employeurs' },
@@ -138,7 +142,10 @@ export function SiteFooter() {
               {LIEN_MENTIONS.libelle}
             </Link>
           </p>
-          <p className="shrink-0 font-mono whitespace-nowrap text-texte-sur-encre">{CRITERES}</p>
+          <div className="flex shrink-0 flex-col items-start gap-2 md:items-end">
+            <PastilleActualisation surFondSombre />
+            <p className="font-mono whitespace-nowrap text-texte-sur-encre">{CRITERES}</p>
+          </div>
         </div>
       </div>
     </footer>

@@ -19,6 +19,7 @@ import { MontantExpress } from '@/components/accueil/MontantExpress';
 import { BandeAppel } from '@/components/site/BandeAppel';
 import { DonneesStructurees } from '@/components/site/DonneesStructurees';
 import { QuestionsFrequentes } from '@/components/site/QuestionsFrequentes';
+import { PastilleActualisation } from '@/components/site/PastilleActualisation';
 import { VignetteEtape } from '@/components/site/VignettesEtapes';
 import { Button } from '@/components/ui/Button';
 import { ConfidenceBadge } from '@/components/ui/ConfidenceBadge';
@@ -279,8 +280,11 @@ export default function Home() {
       <section>
         <div className="mx-auto grid max-w-6xl items-start gap-12 px-4 pt-12 pb-16 sm:px-6 sm:pt-16 lg:grid-cols-[minmax(0,1.15fr)_minmax(0,0.85fr)] lg:gap-16 lg:pt-20 lg:pb-24">
           <div>
+            <p className="apparition mb-4">
+              <PastilleActualisation />
+            </p>
             <p className="surtitre apparition">
-              Critères officiels 2026 · {EMBEDDED_OPCOS.length} OPCO · gratuit, sans inscription
+              Critères officiels · {EMBEDDED_OPCOS.length} OPCO · gratuit, sans inscription
             </p>
             <h1 className="apparition mt-6 text-affiche text-texte" style={delai(60)}>
               Votre entreprise cotise. Votre formation peut être <span className="mark">prise en charge</span>.

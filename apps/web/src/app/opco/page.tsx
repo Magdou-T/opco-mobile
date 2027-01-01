@@ -10,6 +10,7 @@ import { extrait } from '@/lib/extrait';
 import { trierParNom } from '@/lib/fiche';
 import { adresseAbsolue, grapheDePage } from '@/lib/donnees-structurees';
 import { dateFr, typo, verificationLaPlusRecente } from '@/lib/format';
+import { LIBELLE_DES_ANNEES } from '@/lib/baremes';
 import { PAGES, metadonnees } from '@/lib/metadonnees';
 
 export const metadata: Metadata = metadonnees(PAGES.opco);
@@ -50,7 +51,7 @@ export default function OpcoIndexPage() {
       <DonneesStructurees graphe={GRAPHE} />
       <header className="border-b border-filet/70">
         <div className="mx-auto max-w-6xl px-4 pt-10 pb-12 sm:px-6 md:pt-14 md:pb-16">
-          <p className="surtitre apparition">Le répertoire · critères 2026</p>
+          <p className="surtitre apparition">Le répertoire · critères {LIBELLE_DES_ANNEES}</p>
           <h1 className="apparition mt-5 max-w-4xl text-affiche font-bold text-texte [--delai:60ms]">
             Les {OPCOS.length} <span className="mark">opérateurs</span> de compétences
           </h1>

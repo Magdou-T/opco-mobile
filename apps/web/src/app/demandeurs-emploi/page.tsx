@@ -34,17 +34,17 @@ const QUESTIONS: QuestionReponse[] = [
   {
     question: "Comment faire financer une formation quand on est demandeur d'emploi ?",
     reponse:
-      "Commencez par votre CPF : en tant que demandeur d'emploi, vous ne payez pas la participation obligatoire. Si le solde ne suffit pas, France Travail peut compléter avec l'aide individuelle à la formation (AIF), après validation du projet par votre conseiller. La Région finance aussi des formations, et une formation agréée par la Région ou l'État est rémunérée.",
+      "Commencez par votre CPF : en tant que demandeur d'emploi, vous ne payez pas la majoration de la participation, et la participation de 150 € ne vous est pas réclamée pour les formations prioritaires ou cofinancées. Si le solde ne suffit pas, France Travail peut compléter avec l'aide individuelle à la formation (AIF), après validation du projet par votre conseiller. La Région finance aussi des formations, et une formation agréée par la Région ou l'État est rémunérée.",
   },
   {
     question: "Demandeur d'emploi : faut-il payer les 150 € de reste à charge du CPF ?",
     reponse:
-      "Non, pas aujourd'hui : le Code du travail précise que la participation de 150 € n'est pas due par les demandeurs d'emploi. Attention pour les formations validées depuis le 2 octobre 2026 : si le projet de loi de finances 2027 est adopté, une participation de base pourrait être réclamée en 2027, sauf formation d'un secteur prioritaire ou cofinancée.",
+      "Cela dépend de la formation. Depuis la loi de finances pour 2027, applicable aux demandes faites depuis le 1er octobre 2026, l'exonération des demandeurs d'emploi ne vaut plus pour toutes les formations : elle reste acquise notamment pour celles des métiers en tension ou des secteurs prioritaires et pour celles qu'un tiers cofinance. Vous ne payez jamais la majoration. Le décret d'application est attendu : vérifiez le montant affiché avant de valider.",
   },
   {
     question: 'AIF de France Travail : quelles conditions ?',
     reponse:
-      "L'AIF paie les frais pédagogiques quand votre CPF ne suffit pas ou que vous n'avez pas de droits. Trois critères en 2026 : un lien direct avec l'objectif d'emploi de votre projet personnalisé, une formation adaptée au marché local de l'emploi et aucun autre financeur principal possible. Vous devez être inscrit à France Travail.",
+      "L'AIF paie les frais pédagogiques quand votre CPF ne suffit pas ou que vous n'avez pas de droits. Trois critères : un lien direct avec l'objectif d'emploi de votre projet personnalisé, une formation adaptée au marché local de l'emploi et aucun autre financeur principal possible. Vous devez être inscrit à France Travail.",
   },
   {
     question: "Comment demander l'AIF ?",
@@ -85,7 +85,7 @@ const GRAPHE = grapheDePage({
 });
 
 const TOC = [
-  { id: 'cpf', label: 'Votre CPF, sans participation forfaitaire' },
+  { id: 'cpf', label: 'Votre CPF et la participation forfaitaire' },
   { id: 'aif', label: "L'aide individuelle à la formation (AIF)" },
   { id: 'region', label: 'Les formations de la Région' },
   { id: 'remuneration', label: 'Être rémunéré pendant la formation' },
@@ -108,29 +108,30 @@ export default function DemandeursEmploiPage() {
             financer votre <span className="mark">formation</span>
           </>
         }
-        lead="CPF sans participation forfaitaire, aide individuelle à la formation de France Travail, formations de la Région, POEI : sans emploi, vous avez accès à plusieurs financements, qui s'utilisent dans un ordre précis. Selon votre situation, vous pouvez aussi être rémunéré pendant la formation."
+        lead="CPF, aide individuelle à la formation de France Travail, formations de la Région, POEI : sans emploi, vous avez accès à plusieurs financements, qui s'utilisent dans un ordre précis. Selon votre situation, vous pouvez aussi être rémunéré pendant la formation."
       />
 
       <GuideBody toc={TOC}>
-        <GuideSection id="cpf" number="01" title="Votre CPF, sans participation forfaitaire">
+        <GuideSection id="cpf" number="01" title="Votre CPF et la participation forfaitaire">
           <p>
-            Demandeur d&apos;emploi, vous commencez par votre compte personnel de formation, et
-            vous ne payez pas la participation obligatoire de 150 € que versent les autres
-            titulaires, salariés notamment, depuis avril 2026. Si votre solde ne couvre pas le prix
-            de la formation, France Travail, la Région, un OPCO ou une entreprise peuvent le
-            compléter.
+            Demandeur d&apos;emploi, vous commencez par votre compte personnel de formation.
+            Jusqu&apos;ici, vous ne payiez pas la participation obligatoire de 150 € que versent
+            les autres titulaires, salariés notamment, depuis avril 2026. Si votre solde ne couvre
+            pas le prix de la formation, France Travail, la Région, un OPCO ou une entreprise
+            peuvent le compléter.
           </p>
           <p>
-            La règle figure à l&apos;article L6323-7 du Code du travail, qui précise que la
-            participation «&nbsp;n&apos;est due ni par les demandeurs d&apos;emploi&nbsp;». Si Mon
-            Compte Formation vous réclame malgré tout ces 150 €, signalez-le à votre conseiller
+            La loi de finances pour 2027 a réécrit l&apos;article L6323-7 du Code du travail&nbsp;:
+            l&apos;exonération des demandeurs d&apos;emploi ne vaut plus pour toutes les formations.
+            Si Mon Compte Formation vous réclame une participation, parlez-en à votre conseiller
             France Travail avant de valider l&apos;inscription&nbsp;: il vérifiera votre situation.
           </p>
-          <Callout tone="warn" title="Formations validées depuis le 2 octobre 2026">
-            Selon Mon Compte Formation, si le projet de loi de finances pour 2027 est adopté, un demandeur
-            d&apos;emploi pourra devoir la participation de base pour une formation validée depuis le 2 octobre
-            2026, sauf si elle relève d&apos;un secteur prioritaire ou si elle est cofinancée ; le bilan de
-            compétences serait concerné dans tous les cas. Le texte n&apos;est pas adopté au 27 novembre 2026.
+          <Callout tone="warn" title="Demandes faites depuis le 1er octobre 2026">
+            La loi de finances pour 2027 (article 179) est promulguée : un demandeur d&apos;emploi
+            peut devoir la participation de base, sauf notamment si la formation mène à un métier en
+            tension ou relève d&apos;un secteur prioritaire, ou si un tiers la cofinance. Il ne paie
+            jamais la majoration. Le décret d&apos;application n&apos;était pas paru au 1er janvier 2027 ;
+            en attendant, service-public indique que les règles affichées sur sa fiche restent valables.
             Détail et montants dans notre{' '}
             <Link href="/cpf/" className="lien">
               guide du CPF
@@ -183,7 +184,7 @@ export default function DemandeursEmploiPage() {
           <p>
             Elle s&apos;adresse aux demandeurs d&apos;emploi inscrits à France Travail, indemnisés
             ou non, ainsi qu&apos;aux personnes en contrat de sécurisation professionnelle (CSP).
-            France Travail retient trois critères en 2026&nbsp;:
+            France Travail retient trois critères&nbsp;:
           </p>
           <ul className="list-disc space-y-2 pl-5">
             <li>
@@ -253,7 +254,7 @@ export default function DemandeursEmploiPage() {
           {/* Sous 640 px, chaque ligne devient une carte (en-têtes repris devant chaque cellule) : aucun défilement. */}
           <div className="overflow-clip rounded-carte border border-filet bg-white shadow-douce">
             <table className="w-full text-sm max-sm:block">
-              <caption className="sr-only">Rémunérations pendant une formation, selon votre situation (2026)</caption>
+              <caption className="sr-only">Rémunérations pendant une formation, selon votre situation (montants en vigueur en janvier 2027)</caption>
               <thead className="bg-lin-soft max-sm:sr-only">
                 <tr>
                   <th scope="col" className={EN_TETE}>Votre situation</th>
@@ -286,10 +287,11 @@ export default function DemandeursEmploiPage() {
             </table>
           </div>
           <p>
-            La RFF existe toujours en 2026. Elle prend le relais de l&apos;ARE ou de l&apos;ASP, et
+            La RFF est reconduite pour les formations prescrites jusqu&apos;au 31 décembre 2027
+            (délibération de France Travail du 17 décembre 2026). Elle prend le relais de l&apos;ARE ou de l&apos;ASP, et
             la durée cumulée de versement des deux ne dépasse pas 3 ans pour une même formation.
             Les montants de la RFFT et de la RFF sont ceux de service-public (pages vérifiées le
-            1er avril 2026)&nbsp;; France Travail confirme le montant de 775,65 € par mois pour 2026.
+            1er avril 2026)&nbsp;; le plafond de 775,65 € par mois est revalorisé chaque 1er avril.
           </p>
           <p className="text-sm text-texte-discret">
             Sources :{' '}
@@ -327,7 +329,7 @@ export default function DemandeursEmploiPage() {
             formation en tutorat interne et peut obtenir un cofinancement de son OPCO, un argument
             à rappeler au recruteur. S&apos;il vous embauche ensuite en alternance, notre guide{' '}
             <Link href="/alternance/" className="lien">
-              Alternance 2026
+              Alternance 2027
             </Link>{' '}
             détaille ses aides.
           </p>

@@ -188,7 +188,7 @@ export default function QuelEstMonOpcoPage() {
               <a href="#conventions" className="lien">
                 tableau des conventions collectives
               </a>{' '}
-              de cette page, qui donne l&apos;OPCO et renvoie vers sa fiche (barèmes 2026, frais annexes,
+              de cette page, qui donne l&apos;OPCO et renvoie vers sa fiche (barèmes en vigueur, frais annexes,
               dispositifs).
             </li>
             <li>
@@ -336,7 +336,7 @@ export default function QuelEstMonOpcoPage() {
 
       <GuideCta
         title="Votre OPCO trouvé, chiffrez votre projet"
-        text="Le simulateur applique les barèmes 2026 de votre OPCO à votre formation et ajoute les autres financements possibles."
+        text="Le simulateur applique les barèmes en vigueur de votre OPCO à votre formation et ajoute les autres financements possibles."
         href="/simulateur/"
         label="Estimer mon financement"
       />

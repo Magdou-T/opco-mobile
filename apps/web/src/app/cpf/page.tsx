@@ -30,18 +30,18 @@ const FIL = { page: 'CPF' };
 
 /**
  * Questions fréquentes : affichées en dernière section et reprises mot pour mot dans les données structurées. Chaque
- * réponse vient du dossier de faits vérifiés du 27/11/2026 (service-public.gouv.fr, moncompteformation.gouv.fr, Sénat).
+ * réponse vient du dossier de faits vérifiés du 27/11/2026, revu le 01/01/2027 (loi de finances pour 2027, article 179) (service-public.gouv.fr, moncompteformation.gouv.fr, Sénat).
  */
 const QUESTIONS: QuestionReponse[] = [
   {
-    question: 'Combien coûte une formation CPF en 2026 ?',
+    question: 'Combien coûte une formation CPF en 2027 ?',
     reponse:
-      "Depuis avril 2026, vous payez 150 € à chaque achat de formation avec votre CPF, au moment de l'inscription. Pour une formation à 1 000 €, vous mobilisez donc 850 € de droits. Vous êtes exonéré si vous êtes demandeur d'emploi, si votre employeur abonde la formation ou si votre OPCO la finance.",
+      "Au 1er janvier 2027, vous payez 150 € à chaque achat de formation avec votre CPF, au moment de l'inscription. Pour une formation à 1 000 €, vous mobilisez donc 850 € de droits. Vous êtes exonéré si votre employeur abonde la formation ou si votre OPCO la finance. La loi de finances pour 2027 ajoute une majoration pour certaines formations : son montant attend un décret.",
   },
   {
     question: 'Faudra-t-il payer un complément de 200 € en 2027 ?',
     reponse:
-      'Peut-être. Pour toute formation validée depuis le 2 octobre 2026, Mon Compte Formation annonce un complément pouvant atteindre 200 €, à régler en 2027 si le projet de loi de finances est adopté. Au 27 novembre 2026, ce texte est en discussion au Parlement : vérifiez le montant affiché en validant votre dossier.',
+      "La loi le prévoit, mais le montant n'est pas fixé. La loi de finances pour 2027 crée une majoration de la participation pour les demandes faites depuis le 1er octobre 2026, hors demandeurs d'emploi et hors formations prioritaires ou cofinancées. Mon Compte Formation avait annoncé jusqu'à 200 € ; le décret qui doit fixer le montant n'était pas paru au 1er janvier 2027.",
   },
   {
     question: "Combien d'argent reçoit-on sur son CPF chaque année ?",
@@ -83,7 +83,7 @@ const GRAPHE = grapheDePage({
 
 const TOC = [
   { id: 'droits', label: 'Combien vous avez' },
-  { id: 'reste-a-charge', label: 'Le reste à charge en 2026' },
+  { id: 'reste-a-charge', label: 'Le reste à charge en 2027' },
   { id: 'formations', label: 'Ce que vous pouvez financer' },
   { id: 'temps-de-travail', label: 'Pendant ou hors temps de travail' },
   { id: 'abondements', label: 'Compléter votre solde' },
@@ -101,12 +101,12 @@ export default function CpfPage() {
         eyebrow="Guide · compte personnel de formation"
         title={
           <>
-            CPF 2026&nbsp;: ce que vous avez,
+            CPF 2027&nbsp;: ce que vous avez,
             <br />
             ce que vous <span className="mark">payez</span>
           </>
         }
-        lead="Chaque année de travail alimente votre compte personnel de formation. Depuis avril 2026, chaque achat vous coûte aussi 150 €, sauf exonération, et le budget 2027 pourrait alourdir la note. Voici les règles en vigueur au 27 novembre 2026, sources officielles à l'appui."
+        lead="Chaque année de travail alimente votre compte personnel de formation. Depuis avril 2026, chaque achat vous coûte aussi 150 €, sauf exonération, et la loi de finances pour 2027 y ajoute une majoration dont le montant reste à fixer par décret. Voici les règles en vigueur au 1er janvier 2027, sources officielles à l'appui."
       />
 
       <GuideBody toc={TOC}>
@@ -196,12 +196,13 @@ export default function CpfPage() {
           </p>
         </GuideSection>
 
-        <GuideSection id="reste-a-charge" number="02" title="Le reste à charge en 2026 : 150 € par formation">
+        <GuideSection id="reste-a-charge" number="02" title="Le reste à charge en 2027 : 150 € par formation">
           <p>
             Depuis avril 2026, vous payez 150 € de votre poche à chaque achat de formation avec
             votre CPF, par carte bancaire ou virement au moment de l&apos;inscription, faute de
-            quoi celle-ci n&apos;est pas validée. Vous êtes exonéré si vous êtes demandeur
-            d&apos;emploi, si votre employeur abonde la formation ou si votre OPCO la finance.
+            quoi celle-ci n&apos;est pas validée. Vous êtes exonéré si votre employeur abonde la
+            formation ou si votre OPCO la finance. Pour les demandeurs d&apos;emploi, la loi de
+            finances pour 2027 change la règle&nbsp;: voyez plus bas.
           </p>
           <p>
             Cette participation existe depuis le 2 mai 2024 : 100 € au départ, 103,20 € au
@@ -221,43 +222,42 @@ export default function CpfPage() {
             Un abondement du compte d&apos;engagement citoyen ou d&apos;un fonds d&apos;assurance
             formation des indépendants ne vous exonère pas. Seuls votre employeur ou votre OPCO
             peuvent prendre ces 150 € en charge à votre place. Le montant est revu chaque
-            1er janvier : celui de 2027 n&apos;est pas connu au 27 novembre 2026.
+            1er janvier : au 1er janvier 2027, service-public affiche toujours 150 € et nous
+            n&apos;avons trouvé aucun texte de revalorisation.
           </p>
 
-          <h3 className={SOUS_TITRE}>Projet de loi de finances pour 2027 : envisagé, pas adopté</h3>
+          <h3 className={SOUS_TITRE}>Loi de finances pour 2027 : une majoration votée, un montant à fixer</h3>
           <p>
-            Mon Compte Formation prévient que toute formation validée à partir du 2 octobre 2026
-            peut donner lieu, en 2027, à un complément pouvant atteindre 200 €, si le projet de loi
-            de finances pour 2027 est adopté. En confirmant l&apos;achat, vous vous engagez à le
-            régler le cas échéant : le reste à charge pourrait atteindre 350 €.
+            La loi de finances pour 2027 (loi n° 2026-1330 du 30 décembre 2026, article 179)
+            réécrit la règle de la participation. Elle vise les demandes faites à compter du
+            1er octobre 2026 et crée deux étages : la participation de base, et une majoration
+            pour une partie des formations.
           </p>
           <p>
-            Le texte en cause est l&apos;article 89 de ce projet, déposé le 1er octobre 2026 : il
-            viserait les demandes faites à compter de cette date et renvoie le montant de la
-            majoration à un décret.
+            La majoration ne concerne pas les demandeurs d&apos;emploi. Elle épargne aussi les
+            formations qui mènent à des métiers en tension ou à des secteurs prioritaires (défense,
+            industrie, artisanat, souveraineté alimentaire, transition écologique, numérique,
+            médico-social), le projet de transition professionnelle et les formations qu&apos;un
+            financeur désigné par la loi cofinance au moins à hauteur de la participation. La liste
+            des certifications prioritaires doit être fixée par arrêté.
           </p>
           <p>
-            Seraient épargnés : les formations des secteurs prioritaires (défense, industrie,
-            souveraineté alimentaire, transition écologique, numérique, médico-social), dont la
-            liste doit être fixée par arrêté en 2027 ; la plupart des formations cofinancées par un
-            tiers à hauteur d&apos;au moins 150 € ; la VAE ; les travailleurs en ESAT. Demandeur
-            d&apos;emploi, vous resteriez exonéré pour une formation prioritaire ou cofinancée, et
-            paieriez sinon la participation de base, sans majoration.
+            Le montant de la majoration ne figure pas dans la loi : un décret doit le fixer, et il
+            n&apos;était pas paru au 1er janvier 2027. Mon Compte Formation avait annoncé, pour les
+            formations validées depuis le 2 octobre 2026, un complément pouvant atteindre 200 €,
+            soit un reste à charge de 350 € au plus.
           </p>
           <p>
-            Au 27 novembre 2026, le texte est en discussion au Parlement. Faute d&apos;adoption de sa
-            première partie, il a été considéré comme rejeté par l&apos;Assemblée nationale le
-            4 novembre, puis transmis au Sénat le 19 novembre ; la séance publique y est prévue
-            jusqu&apos;au 9 décembre. Le 19 novembre, la commission des finances du Sénat a proposé
-            sept amendements à l&apos;article 89, dont le maintien de l&apos;exonération pour les
-            demandeurs d&apos;emploi les plus éloignés de l&apos;emploi. Une proposition de
-            commission ne vaut pas adoption.
+            Demandeur d&apos;emploi, vous ne payez pas la majoration. La loi ne garde en revanche
+            votre exonération de la participation de base que pour certaines formations, notamment
+            celles des métiers en tension ou des secteurs prioritaires et celles qu&apos;un tiers
+            cofinance suffisamment.
           </p>
-          <Callout tone="warn" title="Rien n'est adopté : vérifiez le montant au moment de valider">
-            Un projet de loi de finances n&apos;est pas une loi tant que le Parlement ne l&apos;a
-            pas adopté définitivement ; service-public.gouv.fr rappelle que les règles actuelles
-            restent valables en attendant. Avant de confirmer un achat, vérifiez le montant affiché
-            sur Mon Compte Formation au moment de valider votre dossier.
+          <Callout tone="warn" title="Décret attendu : vérifiez le montant au moment de valider">
+            Tant que le décret d&apos;application n&apos;est pas paru, service-public.gouv.fr
+            indique que les règles affichées sur sa fiche restent valables : 150 € par achat, avec
+            les exonérations décrites plus haut. Avant de confirmer un achat, vérifiez le montant
+            affiché sur Mon Compte Formation au moment de valider votre dossier.
           </Callout>
           <p className="text-sm text-texte-discret">
             Sources :{' '}
@@ -273,12 +273,8 @@ export default function CpfPage() {
               règles au 2 octobre 2026
             </Source>
             {' · '}
-            <Source href="https://www.assemblee-nationale.fr/dyn/opendata/PRJLANR5L17B3210.html">
-              projet de loi n° 3210
-            </Source>
-            {' · '}
-            <Source href="https://www.senat.fr/rap/l26-156-332/l26-156-332_mono.html">
-              rapport du Sénat
+            <Source href="https://www.legifrance.gouv.fr/eli/loi/2026/12/30/2026-1330/jo/article_179">
+              loi n° 2026-1330, article 179
             </Source>
             {' · '}
             <Source href="https://www.senat.fr/dossier-legislatif/pjlf2027.html">
@@ -301,7 +297,7 @@ export default function CpfPage() {
           </p>
           <div className="overflow-clip rounded-carte border border-filet bg-white shadow-douce">
             <table className="w-full text-sm max-sm:block">
-              <caption className="sr-only">Plafonds 2026 de vos droits CPF par type d&apos;action</caption>
+              <caption className="sr-only">Plafonds de vos droits CPF par type d&apos;action</caption>
               <thead className="bg-lin-soft max-sm:sr-only">
                 <tr>
                   <th scope="col" className={EN_TETE}>Action</th>

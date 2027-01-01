@@ -82,10 +82,10 @@
     "value": 5000,
     "confidence": "exact",
     "source_url": "https://www.uniformation.fr/entreprise/formation/dispositifs-de-formation/plan-de-developpement-des-competences/financement",
-    "note": "Fonds légaux 2026 : une demande d'aide financière par an et par entreprise de moins de 50 salariés, plafonnée à 5 000 €. Les fonds conventionnels de branche peuvent s'y ajouter (voir variantes de branche). Critères 2027 annoncés : identiques à ceux de 2026 pour les moins de 50 salariés, sauf pour les entreprises sans convention collective, dont les formations certifiantes RNCP entreront aussi dans le plafond de 5 000 €. « Mis à jour le 26 novembre 2026 » « Pour l'année 2027, les critères de prise en charge pour une entreprise de moins de 50 salariés (1 entreprise = 1 numéro de siren) restent identiques à ceux de 2026, à l'exception des entreprises ne relevant pas d’une convention collective : contrairement à 2026, le plafond de 5 000 € s’applique également à leurs actions de formation visant une certification inscrite au RNCP. » « Pour l'année 2026, si vous êtes une entreprise de moins de 50 salariés (1 entreprise = 1 numéro de siren) vous avez accès à 1 demande d'aide financière par an, dans la limite d'un plafond de 5 000€ et dans la limite des fonds disponibles. » « Pour les entreprises ne relevant pas d'une convention collective, ce plafond ne s'applique pas pour les actions de formation visant une certification inscrite au RNCP. » (vérifié le 2026-11-27)"
+    "note": "Fonds légaux 2027 : une demande d'aide financière par an et par entreprise de moins de 50 salariés, plafonnée à 5 000 €. Les fonds conventionnels de branche peuvent s'y ajouter (voir variantes de branche). Critères 2027 en vigueur depuis le 1er janvier 2027 : identiques à ceux de 2026 pour les moins de 50 salariés, sauf pour les entreprises sans convention collective, dont les formations certifiantes RNCP entrent désormais aussi dans le plafond de 5 000 €. « Mis à jour le 4 décembre 2026 » « Pour l'année 2027, les critères de prise en charge pour une entreprise de moins de 50 salariés (1 entreprise = 1 numéro de siren) restent identiques à ceux de 2026, à l'exception des entreprises ne relevant pas d’une convention collective : contrairement à 2026, le plafond de 5 000 € s’applique également à leurs actions de formation visant une certification inscrite au RNCP. » « Pour l'année 2026, si vous êtes une entreprise de moins de 50 salariés (1 entreprise = 1 numéro de siren) vous avez accès à 1 demande d'aide financière par an, dans la limite d'un plafond de 5 000€ et dans la limite des fonds disponibles. » « Pour les entreprises ne relevant pas d'une convention collective, ce plafond ne s'applique pas pour les actions de formation visant une certification inscrite au RNCP. » (vérifié le 2027-01-01)"
   },
   "budget_annuel_portee": "global",
-  "budget_annuel_description": "Fonds légaux 2026 (moins de 50 salariés) : 1 demande d'aide financière par an, plafonnée à 5 000 € (coûts pédagogiques, frais annexes et le cas échéant rémunération), dans la limite des fonds disponibles ; plafond non applicable aux formations certifiantes RNCP des entreprises sans convention collective. Fonds conventionnels selon la branche (ex. ACI 15 000 €, régies de quartier 10 000 €, ÉCLAT et tourisme social sans plafond). Critères 2027 annoncés le 26/11/2026 : identiques pour les moins de 50 salariés, sauf pour les entreprises sans convention collective, dont les formations certifiantes RNCP entreront aussi dans le plafond de 5 000 €.",
+  "budget_annuel_description": "Fonds légaux 2027 (moins de 50 salariés) : 1 demande d'aide financière par an, plafonnée à 5 000 € (coûts pédagogiques, frais annexes et le cas échéant rémunération), dans la limite des fonds disponibles ; depuis 2027, le plafond s'applique aussi aux formations certifiantes RNCP des entreprises sans convention collective. Fonds conventionnels selon la branche (ex. ACI 15 000 €, régies de quartier 10 000 €, ÉCLAT et tourisme social sans plafond). Critères 2027 (page mise à jour le 04/12/2026) : identiques à ceux de 2026 pour les moins de 50 salariés, hors ce changement.",
   "plafonds_par_taille": [
     {
       "taille": "less_11",
@@ -154,7 +154,7 @@
     "note": "« bilans de compétences > prise en charge dans la limite de 65€ TTC/heure par stagiaire et dans la limite de 24 heures » (vérifié le 2026-10-05)"
   },
   "limite_dossiers_an": "Fonds légaux : 1 demande d'aide financière par an et par entreprise (SIREN) de moins de 50 salariés ; fonds conventionnels selon la branche (ex. ALISFA 7, 10 ou 25 demandes selon la taille ; ÉCLAT et tourisme social sans limite en 2026).",
-  "specificites": "Critères 2026 (page mise à jour le 26/11/2026) : 1 demande d'aide financière par an plafonnée à 5 000 € (moins de 50 salariés) | Critères 2027 annoncés : identiques pour les moins de 50 salariés, sauf pour les entreprises sans convention collective, dont les formations certifiantes RNCP entreront aussi dans le plafond de 5 000 € | Barème horaire dégressif pour les certifiantes : 65 €/h jusqu'à 105 h, 15 €/h au-delà ; groupe de 5 personnes ou plus : 1 800 €/jour | Salaire : 13 €/h uniquement pour les moins de 11 salariés avec remplacement | Fonds conventionnels très variables selon la branche | Offre clés en main : frais pédagogiques et déjeuners de groupe pris en charge sans avance de frais | PIC IAE 2026 rouvert le 17/07/2026 (demandes avant le 31/12/2026) | Pas d'e-mail générique publié : téléphone employeurs 0969 32 79 79 et formulaires en ligne",
+  "specificites": "Critères 2027 (page mise à jour le 04/12/2026) : 1 demande d'aide financière par an plafonnée à 5 000 € (moins de 50 salariés) | Identiques à 2026 pour les moins de 50 salariés, sauf pour les entreprises sans convention collective, dont les formations certifiantes RNCP entrent désormais aussi dans le plafond de 5 000 € | Nouvelles thématiques 2027 : cybersécurité, accompagnement numérique, enjeux climatiques | Barème horaire dégressif pour les certifiantes : 65 €/h jusqu'à 105 h, 15 €/h au-delà ; groupe de 5 personnes ou plus : 1 800 €/jour | Salaire : 13 €/h uniquement pour les moins de 11 salariés avec remplacement | Fonds conventionnels très variables selon la branche | Offre clés en main : frais pédagogiques et déjeuners de groupe pris en charge sans avance de frais | PIC IAE 2026 : dépôt des demandes clos depuis le 31/12/2026, formations accordées à réaliser avant le 30/04/2027 | Pas d'e-mail générique publié : téléphone employeurs 0969 32 79 79 et formulaires en ligne",
   "points_cles_maximisation": "Utiliser d'abord l'offre clés en main (100 % des coûts pédagogiques, sans consommer la demande annuelle d'aide financière) | Vérifier les fonds conventionnels de sa branche (ÉCLAT, tourisme social sans plafond ; ACI 15 000 € ; régies 10 000 €) | Pour une formation certifiante longue, tenir compte du taux de 15 €/h au-delà de 105 h | Regrouper plusieurs salariés sur une même demande (même session) | Déposer avant le démarrage et confirmer le démarrage en ligne",
   "sources": [
     "https://www.uniformation.fr/entreprise/formation/dispositifs-de-formation/plan-de-developpement-des-competences/financement",
@@ -167,7 +167,7 @@
     "https://www.uniformation.fr/actualites/uniformation-cofinance-le-bilan-de-competences-des-salaries-de-45-ans-et-plus",
     "https://www.uniformation.fr/contacts"
   ],
-  "derniere_verification": "2026-11-27",
+  "derniere_verification": "2027-01-01",
   "dispositifs_complementaires": [
     {
       "id": "offre-cles-en-main",
@@ -220,7 +220,7 @@
         "Structure de l'insertion par l'activité économique (ou entreprise à but d'emploi) adhérente à Uniformation ; EITI non éligibles",
         "Salariés en CDDI, CDDU, CDI inclusion, contrat d'emploi pénitentiaire, contrat passerelle ou CDI conventionné (EBE)",
         "Formations réalisées entre le 23 mars 2026 et le 30 avril 2027",
-        "Demande avant le démarrage de la formation et avant le 31 décembre 2026 ; plafond par structure, dans la limite des fonds"
+        "Dépôt des demandes clos depuis le 31 décembre 2026 (la demande devait précéder le démarrage de la formation) ; aucune reconduction annoncée au 1er janvier 2027"
       ],
       "demarches": "Espace privé Uniformation : Mes dossiers > Saisir > Avant > Demande d'aide financière, avec devis et programme ; demande de remboursement dans le mois suivant la fin de la formation.",
       "tailles_eligibles": null,
@@ -576,11 +576,11 @@
   "alertes": [
     {
       "type": "changement_criteres",
-      "branche": "Entreprises sans convention collective (moins de 50 salariés) : critères 2027",
+      "branche": "Entreprises sans convention collective (moins de 50 salariés) : critères 2027 en vigueur",
       "idcc": [],
       "source_url": "https://www.uniformation.fr/entreprise/formation/dispositifs-de-formation/plan-de-developpement-des-competences/financement",
       "extrait": "Pour l'année 2027, les critères de prise en charge pour une entreprise de moins de 50 salariés (1 entreprise = 1 numéro de siren) restent identiques à ceux de 2026, à l'exception des entreprises ne relevant pas d’une convention collective : contrairement à 2026, le plafond de 5 000 € s’applique également à leurs actions de formation visant une certification inscrite au RNCP.",
-      "verifie_le": "2026-11-27"
+      "verifie_le": "2027-01-01"
     }
   ]
 }
