@@ -1,5 +1,25 @@
 [
   {
+    "date_effet": "2027-01-01",
+    "opco": "constructys",
+    "branche": "travaux-publics",
+    "champ": "budget_annuel_max",
+    "avant": "4 000 € HT/an (entreprises de moins de 50 salariés)",
+    "apres": "3 500 € HT/an (entreprises de moins de 50 salariés, actions démarrant à compter du 1er janvier 2027)",
+    "source_url": "https://www.constructys.fr/decouvrez-les-modalites-de-participation-financiere-2027",
+    "extrait": "d’un budget annuel de 3 500 € pour les entreprises de – 50 salariés"
+  },
+  {
+    "date_effet": "2027-01-01",
+    "opco": "constructys",
+    "branche": "negoce-materiaux",
+    "champ": "budget_annuel_max",
+    "avant": "2 000 € HT/an (moins de 11 salariés), 6 000 € HT/an (11 à 49 salariés)",
+    "apres": "1 300 € HT/an (moins de 11 salariés), 4 000 € HT/an (11 à 49 salariés), actions démarrant à compter du 1er janvier 2027",
+    "source_url": "https://www.constructys.fr/decouvrez-les-modalites-de-participation-financiere-2027",
+    "extrait": "d’un budget annuel de 1 300 € pour les entreprises de – 11 salariés"
+  },
+  {
     "date_effet": "2026-10-21",
     "opco": "akto",
     "branche": "hcr",

@@ -824,7 +824,7 @@ describe('corrections des barèmes (tâche 8c)', () => {
     const notes: string[] = [];
     const parcourir = (valeur: unknown) => {
       if (typeof valeur === 'string') {
-        if (/fiche Modalites_\w+_PDC_2026\.pdf/.test(valeur)) notes.push(valeur);
+        if (/fiche Modalites_\w+_PDC_2027\.pdf/.test(valeur)) notes.push(valeur);
       } else if (valeur && typeof valeur === 'object') {
         for (const v of Object.values(valeur)) parcourir(v);
       }
@@ -832,7 +832,7 @@ describe('corrections des barèmes (tâche 8c)', () => {
     parcourir(par('constructys'));
     expect(notes.length).toBeGreaterThan(30);
     for (const n of notes) {
-      expect(n).toMatch(/https:\/\/www\.constructys\.fr\/wp-content\/uploads\/(BATIMENT|TP|NEGOCE)-Modalites-2026\.zip/);
+      expect(n).toMatch(/https:\/\/www\.constructys\.fr\/wp-content\/uploads\/(BATIMENT|TP|NEGOCE)-Modalites-2027\.zip/);
     }
   });
 
@@ -866,7 +866,8 @@ describe('corrections des barèmes (tâche 8c)', () => {
       }
     };
     parcourir(par('atlas'));
-    expect(notes.length).toBeGreaterThanOrEqual(17);
+    // 16 depuis le 01/01/2027 : les frais d'apprentissage ont été relus en ligne (premier équipement par niveau), sans copie archivée.
+    expect(notes.length).toBeGreaterThanOrEqual(16);
     for (const n of notes) expect(n).toMatch(/https:\/\/web\.archive\.org\/web\/20260618\d{6}\/https:\/\/www\.opco-atlas\.fr\/criteres-financement\//);
     const atlas = JSON.stringify(par('atlas'));
     for (const snapshot of [
@@ -921,7 +922,7 @@ describe('corrections des barèmes (tâche 8c)', () => {
     const s = par('opco-sante').prise_en_charge_salaires;
     expect(s.source_url).toBe('https://www.service-public.gouv.fr/particuliers/vosdroits/F2300');
     expect(s.note).toContain('suit le SMIC horaire');
-    expect(extraits(s.note).some((e) => contientValeur(e, 12.31))).toBe(true);
+    expect(extraits(s.note).some((e) => contientValeur(e, 12.51))).toBe(true);
   });
 
   it('OPCO EP cabinets dentaires : le forfait repas est estimé comme l\'hébergement (frais annexes réservés aux moins de 11 salariés)', () => {
@@ -950,9 +951,13 @@ describe('corrections des barèmes (tâche 8c)', () => {
   });
 
   it('revue du 2026-11-27 : les fiches revérifiées portent cette date ; celles dont le site était indisponible gardent la leur', () => {
-    for (const slug of ['afdas', 'akto', 'constructys', 'ocapiat', 'opco-ep', 'opco-sante', 'opco2i', 'uniformation']) {
+    for (const slug of ['afdas', 'akto', 'ocapiat', 'opco-ep', 'opco-sante', 'opco2i']) {
       expect(par(slug).derniere_verification, slug).toBe('2026-11-27');
     }
+    // Constructys : modalités 2027 publiées le 17/12/2026 (budgets annuels des Travaux publics et du Négoce), relues le 01/01/2027.
+    expect(par('constructys').derniere_verification).toBe('2027-01-01');
+    // Uniformation : critères 2027 en vigueur (page mise à jour le 04/12/2026), relus le 01/01/2027.
+    expect(par('uniformation').derniere_verification).toBe('2027-01-01');
     // Sites de L'Opcommerce (incident de sécurité) et d'OPCO Mobilités hors ligne le 27/11/2026 ; grilles par branche
     // d'ATLAS non consultables sans formulaire : dates de la revue d'octobre conservées.
     expect(par('opcommerce').derniere_verification).toBe('2026-10-06');

@@ -29,7 +29,7 @@ const GRAPHE = grapheDePage({
       publisher: { '@id': ID_EDITEUR },
       featureList: [
         "Identification de l'OPCO à partir du nom ou du SIREN de l'entreprise",
-        "Application des barèmes 2026 de l'OPCO au projet de formation",
+        "Application des barèmes en vigueur de l'OPCO au projet de formation",
         "Recherche des aides du CPF, de la Région, de France Travail, de Transitions Pro, de l'Agefiph et du FSE+",
         'Plan de financement imprimable, chaque aide avec sa source officielle',
       ],

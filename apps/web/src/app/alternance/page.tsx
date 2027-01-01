@@ -30,22 +30,23 @@ export const metadata: Metadata = metadonnees(PAGES.alternance);
 const FIL = { page: 'Alternance', intermediaires: [{ nom: 'Employeurs', chemin: '/employeurs/' }] };
 
 /* Questions fréquentes : affichées en dernière section et reprises mot pour mot dans les données structurées. Faits
-   du dossier de vérification du 27/11/2026 (sections 2, 3 et 6). */
+   du dossier de vérification du 27/11/2026 (sections 2, 3 et 6), revus le 01/01/2027 : Smic du 1er décembre 2026
+   (décret n° 2026-1082), aide exceptionnelle prolongée (décret n° 2026-1306). */
 const QUESTIONS: QuestionReponse[] = [
   {
-    question: "Aide à l'embauche d'un apprenti en 2026 : quel montant ?",
+    question: "Aide à l'embauche d'un apprenti en 2027 : quel montant ?",
     reponse:
-      "Pour un contrat conclu depuis le 8 mars 2026 et débutant avant 2027 : moins de 250 salariés, 5 000 € jusqu'au bac, 4 500 € à bac+2, 2 000 € à bac+3 et plus. À partir de 250 salariés : 2 000 €, 1 500 € et 750 €, sous condition d'alternants dans l'effectif. Apprenti reconnu travailleur handicapé : 6 000 €.",
+      "Pour un contrat qui commence avant le 1er janvier 2028, comme en 2026 : moins de 250 salariés, 5 000 € jusqu'au bac, 4 500 € à bac+2, 2 000 € à bac+3 et plus. À partir de 250 salariés : 2 000 €, 1 500 € et 750 €, sous condition d'alternants dans l'effectif. Apprenti reconnu travailleur handicapé : 6 000 €.",
   },
   {
-    question: "Aide à l'apprentissage en 2027 : sera-t-elle maintenue ?",
+    question: "Aide à l'apprentissage en 2027 : est-elle maintenue ?",
     reponse:
-      "Le projet de loi de finances pour 2027 prévoit de reconduire l'aide exceptionnelle avec les mêmes montants qu'en 2026, pour les contrats débutant à partir du 1er janvier 2027. Le décret n'était pas paru au 27 novembre 2026. À défaut, seule l'aide unique de 5 000 € s'appliquerait : entreprises de moins de 250 salariés, diplôme jusqu'au bac.",
+      "Oui. Le décret n° 2026-1306 du 28 décembre 2026 prolonge d'un an l'aide exceptionnelle, avec les mêmes montants qu'en 2026 : elle vaut pour les contrats qui commencent avant le 1er janvier 2028. L'aide unique de 5 000 € (moins de 250 salariés, diplôme jusqu'au bac) est inscrite dans le Code du travail, sans date limite.",
   },
   {
-    question: "Combien coûte un apprenti à l'employeur en 2026 ?",
+    question: "Combien coûte un apprenti à l'employeur en 2027 ?",
     reponse:
-      "Le coût dépend surtout du salaire : de 27 % du Smic avant 18 ans en première année à 100 % à partir de 26 ans, soit de 504,09 € à 1 867,02 € brut par mois. Les cotisations patronales bénéficient de la RGDU. Pour un bac+3 ou plus, ajoutez 750 € de participation, puis déduisez l'aide à l'embauche.",
+      "Le coût dépend surtout du salaire : de 27 % du Smic avant 18 ans en première année à 100 % à partir de 26 ans, soit de 512,28 € à 1 897,35 € brut par mois. Les cotisations patronales bénéficient de la RGDU. Pour un bac+3 ou plus, ajoutez 750 € de participation, puis déduisez l'aide à l'embauche.",
   },
   {
     question: 'Participation de 750 € pour un apprenti : qui doit payer ?',
@@ -53,9 +54,9 @@ const QUESTIONS: QuestionReponse[] = [
       "Depuis le 1er juillet 2025, l'employeur verse 750 € par contrat d'apprentissage préparant un diplôme de niveau 6 ou plus, soit bac+3 et au-delà. Le CFA vous envoie la facture à l'issue des 45 premiers jours. En cas de rupture pendant cette période, vous devez 50 % du financement dû, dans la limite de 750 €.",
   },
   {
-    question: "Salaire d'un apprenti en 2026 : quelle grille ?",
+    question: "Salaire d'un apprenti en 2027 : quelle grille ?",
     reponse:
-      "Depuis la hausse du Smic du 1er juin 2026, en première année : 504,09 € brut avant 18 ans, 802,82 € de 18 à 20 ans, 989,52 € de 21 à 25 ans, 1 867,02 € à partir de 26 ans. Les taux augmentent chaque année. À partir de 21 ans, le minimum conventionnel s'applique s'il est plus favorable.",
+      "Depuis la hausse du Smic du 1er décembre 2026, en première année : 512,28 € brut avant 18 ans, 815,86 € de 18 à 20 ans, 1 005,60 € de 21 à 25 ans, 1 897,35 € à partir de 26 ans. Les taux augmentent chaque année. À partir de 21 ans, le minimum conventionnel s'applique s'il est plus favorable.",
   },
   {
     question: 'Existe-t-il encore une aide exceptionnelle au contrat de professionnalisation ?',
@@ -96,18 +97,18 @@ export default function AlternancePage() {
         eyebrow="Guide · employeurs"
         title={
           <>
-            Alternance 2026&nbsp;:<br />
+            Alternance 2027&nbsp;:<br />
             coût, aides et prise en charge <span className="mark">OPCO</span>
           </>
         }
-        lead="Vous recrutez un apprenti ou un salarié en contrat de professionnalisation. L'OPCO finance sa formation et l'État verse une aide la première année d'un contrat d'apprentissage. Voici les montants de 2026 et ce qui reste suspendu à un décret pour les contrats de 2027."
+        lead="Vous recrutez un apprenti ou un salarié en contrat de professionnalisation. L'OPCO finance sa formation et l'État verse une aide la première année d'un contrat d'apprentissage. Voici les montants en vigueur en 2027 : l'aide à l'embauche est reconduite et les salaires suivent le Smic relevé au 1er décembre 2026."
       />
 
       <GuideBody toc={TOC}>
-        <GuideSection id="aide-apprenti" number="01" title="L'aide à l'embauche d'un apprenti en 2026">
+        <GuideSection id="aide-apprenti" number="01" title="L'aide à l'embauche d'un apprenti en 2027">
           <p>
-            Pour un contrat d&apos;apprentissage conclu depuis le 8 mars 2026 et commencé avant le
-            1er janvier 2027, l&apos;aide de la première année dépend de la taille de
+            Pour un contrat d&apos;apprentissage qui commence avant le 1er janvier 2028,
+            l&apos;aide de la première année dépend de la taille de
             l&apos;entreprise et du diplôme&nbsp;: de 5 000 € (moins de 250 salariés, jusqu&apos;au
             bac) à 750 € (250 salariés et plus, bac+3 à bac+5). Elle atteint 6 000 € pour un
             apprenti reconnu travailleur handicapé.
@@ -116,7 +117,7 @@ export default function AlternancePage() {
           <div className={CARTE}>
             <table className="w-full text-sm max-sm:block">
               <caption className="sr-only">
-                Aide à l&apos;embauche d&apos;un apprenti, première année, contrats conclus depuis le 8 mars 2026
+                Aide à l&apos;embauche d&apos;un apprenti, première année, contrats commençant avant le 1er janvier 2028
               </caption>
               <thead className="bg-lin-soft max-sm:sr-only">
                 <tr>
@@ -153,12 +154,14 @@ export default function AlternancePage() {
             L&apos;aide unique de 5 000 € n&apos;a pas de date limite&nbsp;: elle est inscrite dans
             le Code du travail (articles D6243-1 à D6243-4) et ne se cumule pas avec l&apos;aide
             exceptionnelle. Les autres montants relèvent de l&apos;aide exceptionnelle fixée par le
-            décret n° 2026-168 du 6 mars 2026. Pour les contrats conclus du 1er janvier au 7 mars
-            2026, seule l&apos;aide unique s&apos;appliquait.
+            décret n° 2026-168 du 6 mars 2026, prolongée d&apos;un an par le décret n° 2026-1306 du
+            28 décembre 2026. Pour les contrats conclus du 1er janvier au 7 mars 2026, seule
+            l&apos;aide unique s&apos;appliquait.
           </p>
           <p>
             À partir de 250 salariés, l&apos;aide est subordonnée à un objectif d&apos;alternants
-            dans l&apos;effectif, à atteindre au 31 décembre 2027. Les seuils et leur mode de calcul
+            dans l&apos;effectif, à atteindre au 31 décembre 2028 pour un contrat de 2027 (au
+            31 décembre 2027 pour un contrat de 2026). Les seuils et leur mode de calcul
             figurent sur la{' '}
             <Source href="https://entreprendre.service-public.gouv.fr/vosdroits/F23556">
               fiche F23556 de service-public
@@ -189,42 +192,35 @@ export default function AlternancePage() {
           </p>
         </GuideSection>
 
-        <GuideSection id="aide-2027" number="02" title="Contrats débutant en 2027 : ce qui est prévu">
+        <GuideSection id="aide-2027" number="02" title="Contrats débutant en 2027 : l'aide est reconduite">
           <p>
-            Pour les contrats débutant à partir du 1er janvier 2027, le projet de loi de finances
-            pour 2027 prévoit de reconduire l&apos;aide exceptionnelle avec les mêmes montants
-            qu&apos;en 2026. Le décret qui doit la fixer n&apos;était pas paru au 27 novembre
-            2026&nbsp;: à défaut, seule l&apos;aide unique de 5 000 € resterait applicable (moins
-            de 250 salariés, diplôme jusqu&apos;au bac).
+            Le décret n° 2026-1306 du 28 décembre 2026 repousse d&apos;un an la date limite de
+            l&apos;aide exceptionnelle&nbsp;: elle vaut pour les contrats d&apos;apprentissage qui
+            commencent avant le 1er janvier 2028. Les montants sont ceux de 2026, repris dans le
+            tableau ci-dessus.
           </p>
           <p>
-            Le projet annuel de performances annexé au budget l&apos;écrit ainsi&nbsp;:{' '}
-            «&nbsp;Pour 2027, il est prévu que l&apos;aide exceptionnelle aux employeurs
-            d&apos;apprentis soit reconduite&nbsp;». Le rapport du Sénat déposé le 19 novembre 2026
-            va dans le même sens. Rien n&apos;est acquis pour autant&nbsp;: le budget est en
-            discussion au Parlement et le décret reste à publier.
+            L&apos;incertitude de l&apos;automne 2026 est donc levée&nbsp;: un contrat signé fin
+            2026 qui commence en janvier 2027 ouvre droit aux mêmes montants qu&apos;un contrat
+            commencé en 2026. L&apos;aide unique de 5 000 € (moins de 250 salariés, diplôme
+            jusqu&apos;au bac) reste inscrite dans le Code du travail, sans date limite.
           </p>
           <p>
-            C&apos;est la date de début du contrat qui compte, pas celle de sa signature. Un
-            contrat conclu en décembre 2026 qui commence en janvier 2027 sort du barème de 2026.
-            Si le calendrier du CFA le permet, un contrat qui débute avant le 1er janvier 2027 garde
-            les montants du tableau ci-dessus.
+            Rien n&apos;est fixé, en revanche, pour les contrats qui commenceront à partir du
+            1er janvier 2028.
           </p>
-          <Callout tone="warn" title="Avant de signer un contrat qui débute en 2027">
-            Vérifiez la publication du décret sur la fiche F23556 de service-public ou au Journal
-            officiel.
+          <Callout tone="info" title="À partir de 250 salariés">
+            Pour un contrat de 2027, l&apos;objectif d&apos;alternants dans l&apos;effectif
+            s&apos;apprécie au 31 décembre 2028. Relisez les seuils sur la fiche F23556 de
+            service-public avant de compter sur l&apos;aide.
           </Callout>
           <p className="text-sm text-texte-discret">
             Sources :{' '}
-            <Source href="https://www.assemblee-nationale.fr/dyn/contenu/visualisation/1128284/file/PAP%202027%20-%20Travail%20emploi%20et%20administration%20des%20minist%C3%A8res%20sociaux.pdf">
-              projet annuel de performances 2027
-            </Source>
-            {' · '}
-            <Source href="https://www.senat.fr/rap/l26-156-332/l26-156-332_mono.html">
-              Sénat, rapport général n° 156
-            </Source>
-            {' · '}
             <Source href="https://entreprendre.service-public.gouv.fr/vosdroits/F23556">fiche F23556</Source>
+            {' · '}
+            <Source href="https://www.legifrance.gouv.fr/loda/id/JORFTEXT000055377251">
+              décret n° 2026-1306 du 28 décembre 2026
+            </Source>
           </p>
         </GuideSection>
 
@@ -237,7 +233,7 @@ export default function AlternancePage() {
           </p>
           <div className={CARTE}>
             <table className="w-full text-sm max-sm:block">
-              <caption className="sr-only">Prise en charge d&apos;un contrat d&apos;apprentissage en 2026</caption>
+              <caption className="sr-only">Prise en charge d&apos;un contrat d&apos;apprentissage en 2027</caption>
               <thead className="bg-lin-soft max-sm:sr-only">
                 <tr>
                   <th scope="col" className={EN_TETE}>Poste</th>
@@ -280,7 +276,7 @@ export default function AlternancePage() {
           <p>
             Les 750 € sont dus depuis le 1er juillet 2025, quelle que soit la durée du contrat
             (article R6332-25-1 du Code du travail)&nbsp;; nous n&apos;avons trouvé aucune évolution
-            de ce montant en 2026. Le CFA vous adresse la facture à l&apos;issue des 45 premiers
+            de ce montant au 1er janvier 2027. Le CFA vous adresse la facture à l&apos;issue des 45 premiers
             jours. Si le contrat est rompu pendant ces 45 premiers jours de formation pratique, vous
             devez 50 % du financement dû par l&apos;OPCO pour la période effectuée, dans la limite
             de 750 €. L&apos;employeur qui reprend un apprenti après une rupture ne paie que 200 €.
@@ -327,15 +323,15 @@ export default function AlternancePage() {
         <GuideSection id="salaire" number="04" title="Salaire de l'apprenti et cotisations">
           <p>
             Le salaire minimum d&apos;un apprenti est un pourcentage du Smic qui dépend de son âge
-            et de l&apos;année du contrat. Au 1er juin 2026, il va de
-            504,09 € brut par mois avant 18 ans en première année à 1 867,02 € à partir de 26 ans.
+            et de l&apos;année du contrat. Depuis le 1er décembre 2026, il va de
+            512,28 € brut par mois avant 18 ans en première année à 1 897,35 € à partir de 26 ans.
             Les cotisations patronales bénéficient de la réduction générale dégressive unique
             (RGDU).
           </p>
           <div className={CARTE}>
             <table className="w-full text-sm max-sm:block">
               <caption className="sr-only">
-                Salaire minimum de l&apos;apprenti en pourcentage du Smic, brut mensuel, au 1er juin 2026
+                Salaire minimum de l&apos;apprenti en pourcentage du Smic, brut mensuel, depuis le 1er décembre 2026
               </caption>
               <thead className="bg-lin-soft max-sm:sr-only">
                 <tr>
@@ -349,23 +345,23 @@ export default function AlternancePage() {
               <tbody className="divide-y divide-filet max-sm:block">
                 <tr className={LIGNE}>
                   <th scope="row" className={TITRE_LIGNE}>1re année</th>
-                  <td data-label="Moins de 18 ans" className={CELLULE}>27 % (504,09 €)</td>
-                  <td data-label="18 à 20 ans" className={CELLULE}>43 % (802,82 €)</td>
-                  <td data-label="21 à 25 ans" className={CELLULE}>53 % (989,52 €)</td>
-                  <td data-label="26 ans et plus" className={CELLULE}>100 % (1 867,02 €)</td>
+                  <td data-label="Moins de 18 ans" className={CELLULE}>27 % (512,28 €)</td>
+                  <td data-label="18 à 20 ans" className={CELLULE}>43 % (815,86 €)</td>
+                  <td data-label="21 à 25 ans" className={CELLULE}>53 % (1 005,60 €)</td>
+                  <td data-label="26 ans et plus" className={CELLULE}>100 % (1 897,35 €)</td>
                 </tr>
                 <tr className={LIGNE}>
                   <th scope="row" className={TITRE_LIGNE}>2e année</th>
-                  <td data-label="Moins de 18 ans" className={CELLULE}>39 % (728,14 €)</td>
-                  <td data-label="18 à 20 ans" className={CELLULE}>51 % (952,18 €)</td>
-                  <td data-label="21 à 25 ans" className={CELLULE}>61 % (1 138,88 €)</td>
+                  <td data-label="Moins de 18 ans" className={CELLULE}>39 % (739,97 €)</td>
+                  <td data-label="18 à 20 ans" className={CELLULE}>51 % (967,65 €)</td>
+                  <td data-label="21 à 25 ans" className={CELLULE}>61 % (1 157,38 €)</td>
                   <td data-label="26 ans et plus" className={CELLULE}>100 %</td>
                 </tr>
                 <tr className={LIGNE}>
                   <th scope="row" className={TITRE_LIGNE}>3e année</th>
-                  <td data-label="Moins de 18 ans" className={CELLULE}>55 % (1 026,86 €)</td>
-                  <td data-label="18 à 20 ans" className={CELLULE}>67 % (1 250,90 €)</td>
-                  <td data-label="21 à 25 ans" className={CELLULE}>78 % (1 456,27 €)</td>
+                  <td data-label="Moins de 18 ans" className={CELLULE}>55 % (1 043,54 €)</td>
+                  <td data-label="18 à 20 ans" className={CELLULE}>67 % (1 271,22 €)</td>
+                  <td data-label="21 à 25 ans" className={CELLULE}>78 % (1 479,93 €)</td>
                   <td data-label="26 ans et plus" className={CELLULE}>100 %</td>
                 </tr>
               </tbody>
@@ -374,20 +370,21 @@ export default function AlternancePage() {
           <p>
             De 21 à 25 ans, le minimum devient le même pourcentage du salaire minimum
             conventionnel s&apos;il est plus élevé&nbsp;; à partir de 26 ans, le salaire
-            conventionnel s&apos;il est plus élevé. Base de calcul&nbsp;: le Smic de 12,31 € brut de
-            l&apos;heure depuis le 1er juin 2026, soit 1 867,02 € brut par mois pour 35 heures.
+            conventionnel s&apos;il est plus élevé. Base de calcul&nbsp;: le Smic de 12,51 € brut de
+            l&apos;heure depuis le 1er décembre 2026 (décret n° 2026-1082 du 25 novembre 2026), soit
+            1 897,35 € brut par mois pour 35 heures. Il n&apos;a pas été relevé au 1er janvier 2027.
           </p>
           <p>
             Côté salarié, pour un contrat conclu depuis le 1er mars 2025, l&apos;apprenti ne paie ni
             cotisations salariales ni CSG-CRDS sur la part de son salaire inférieure à 50 % du Smic,
-            soit 933,51 € par mois depuis le 1er juin 2026. Les contrats commencés au plus tard le
+            soit 948,68 € par mois depuis le 1er décembre 2026. Les contrats commencés au plus tard le
             28 février 2025 gardent l&apos;ancienne limite de 79 % du Smic.
           </p>
           <p>
             Côté employeur privé, il n&apos;existe plus d&apos;exonération propre à
             l&apos;apprentissage depuis 2019&nbsp;: les cotisations patronales bénéficient des
             allègements généraux, devenus au 1er janvier 2026 la RGDU. Elle s&apos;applique aux
-            salaires inférieurs à 3 Smic, pour tous les contrats en alternance, temps partiel
+            salaires inférieurs à 3 fois le Smic en vigueur au 1er janvier 2026, pour tous les contrats en alternance, temps partiel
             compris. Les employeurs publics gardent une exonération spécifique de leurs cotisations
             patronales de sécurité sociale, hors accidents du travail.
           </p>
@@ -397,11 +394,9 @@ export default function AlternancePage() {
               fiche F2918 (salaire de l&apos;apprenti)
             </Source>
             {' · '}
-            <Source href="https://www.legifrance.gouv.fr/loda/article_lc/LEGIARTI000054128446">
-              arrêté du 22 mai 2026 (Smic)
+            <Source href="https://www.service-public.gouv.fr/particuliers/vosdroits/F2300">
+              fiche F2300 (Smic, décret n° 2026-1082)
             </Source>
-            {' · '}
-            <Source href="https://www.service-public.gouv.fr/particuliers/vosdroits/F2300">fiche F2300</Source>
             {' · '}
             <Source href="https://www.assemblee-nationale.fr/dyn/contenu/visualisation/1128284/file/PAP%202027%20-%20Travail%20emploi%20et%20administration%20des%20minist%C3%A8res%20sociaux.pdf">
               projet annuel de performances 2027

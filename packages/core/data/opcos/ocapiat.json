@@ -484,5 +484,15 @@
         }
       ]
     }
+  ],
+  "alertes": [
+    {
+      "type": "acces_restreint",
+      "branche": "Toutes branches : règles 2027 (conseil d'administration du 08/12/2026) non consultables, le document lié renvoie une erreur",
+      "idcc": [],
+      "source_url": "https://www.ocapiat.fr/informations-legales-et-reglementaires/",
+      "extrait": "Nos règles de prise en charge sont téléchargeables en cliquant sur Conditions de gestion et de financement.",
+      "verifie_le": "2027-01-01"
+    }
   ]
 }

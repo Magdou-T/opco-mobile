@@ -61,7 +61,7 @@ const TERMES_SAISIS: Terme[] = [
     id: 'agefice',
     nom: 'AGEFICE',
     definition:
-      "Fonds d'assurance formation des dirigeants non salariés du commerce, de l'industrie et des services, et de leurs conjoints collaborateurs ou associés. En 2026, il finance jusqu'à 3 000 € par an si la CFP atteint au moins 7 €, 600 € en dessous.",
+      "Fonds d'assurance formation des dirigeants non salariés du commerce, de l'industrie et des services, et de leurs conjoints collaborateurs ou associés. En 2027, il finance jusqu'à 3 000 € par an si la CFP atteint au moins 7 €, 600 € en dessous, à 45 € de l'heure au plus en présentiel.",
     lien: { href: '/quel-est-mon-opco/#cas', libelle: 'Quel est mon OPCO : cas particuliers, dont les indépendants' },
   },
   {
@@ -99,7 +99,7 @@ const TERMES_SAISIS: Terme[] = [
     nom: 'CFP',
     developpe: 'contribution à la formation professionnelle',
     definition:
-      "Contribution que les travailleurs indépendants versent en une fois, en novembre : en 2026, 0,25 % du plafond annuel de la sécurité sociale pour les commerçants et les professions libérales, 0,29 % pour les artisans. Chez les employeurs, la contribution formation fait partie de la CUFPA.",
+      "Contribution que les travailleurs indépendants versent en une fois, en novembre : en 2027, 0,25 % du plafond annuel de la sécurité sociale pour les commerçants et les professions libérales, 0,29 % pour les artisans. Chez les employeurs, la contribution formation fait partie de la CUFPA.",
     lien: { href: '/obligations/#contributions', libelle: 'Obligations des entreprises : ce que votre entreprise verse' },
   },
   {
@@ -122,7 +122,7 @@ const TERMES_SAISIS: Terme[] = [
     developpe: 'compte personnel de formation',
     definition:
       "Compte en euros crédité de 500 € par année de travail pour un salarié au moins à mi-temps, dans la limite de 5 000 €, ou de 800 € par an jusqu'à 8 000 € pour certains publics. Les droits appartiennent au salarié, qui les mobilise sur Mon Compte Formation.",
-    lien: { href: '/cpf/', libelle: 'CPF 2026 : droits, reste à charge et démarches' },
+    lien: { href: '/cpf/', libelle: 'CPF 2027 : droits, reste à charge et démarches' },
   },
   {
     id: 'csp',
@@ -176,7 +176,7 @@ const TERMES_SAISIS: Terme[] = [
     id: 'fafcea',
     nom: 'FAFCEA',
     definition:
-      "Fonds d'assurance formation des chefs d'entreprise artisanale, de leurs conjoints collaborateurs ou associés et des auxiliaires familiaux. Pour les formations débutant depuis le 1er septembre 2026, il plafonne sa prise en charge à 600 € par an et par entreprise quand la CFP est inférieure ou égale à 85 €.",
+      "Fonds d'assurance formation des chefs d'entreprise artisanale, de leurs conjoints collaborateurs ou associés et des auxiliaires familiaux. En 2027, comme depuis le 1er septembre 2026, il plafonne sa prise en charge à 600 € par an et par entreprise quand la CFP est inférieure ou égale à 85 €.",
     lien: { href: '/quel-est-mon-opco/#cas', libelle: 'Quel est mon OPCO : cas particuliers, dont les indépendants' },
   },
   {
@@ -236,8 +236,8 @@ const TERMES_SAISIS: Terme[] = [
     id: 'participation-forfaitaire',
     nom: 'Participation forfaitaire',
     definition:
-      "Somme que le titulaire paie à chaque achat de formation avec son CPF : 150 € depuis le 2 avril 2026. Elle n'est pas due par les demandeurs d'emploi, ni quand l'employeur abonde la formation.",
-    lien: { href: '/cpf/#reste-a-charge', libelle: 'CPF : le reste à charge en 2026' },
+      "Somme que le titulaire paie à chaque achat de formation avec son CPF : 150 € depuis le 2 avril 2026. Elle n'est pas due quand l'employeur abonde la formation. La loi de finances pour 2027 y ajoute une majoration, dont le montant attend un décret, et limite l'exonération des demandeurs d'emploi à certaines formations.",
+    lien: { href: '/cpf/#reste-a-charge', libelle: 'CPF : le reste à charge en 2027' },
   },
   {
     id: 'periode-de-reconversion',
@@ -364,7 +364,7 @@ const TERMES_SAISIS: Terme[] = [
     id: 'vivea',
     nom: 'VIVÉA',
     definition:
-      "Fonds d'assurance formation des actifs non salariés agricoles : chefs d'exploitation, entrepreneurs du paysage, collaborateurs, aides familiaux, cotisants de solidarité. En 2026, il finance jusqu'à 2 000 € par an et par bénéficiaire, non reportables.",
+      "Fonds d'assurance formation des actifs non salariés agricoles : chefs d'exploitation, entrepreneurs du paysage, collaborateurs, aides familiaux, cotisants de solidarité. Depuis le 1er janvier 2027, il n'applique plus de plafond annuel de 2 000 € par bénéficiaire : il finance 20 € de l'heure dans le cas général et 35 € pour ses formations prioritaires.",
     lien: { href: '/quel-est-mon-opco/#cas', libelle: 'Quel est mon OPCO : cas particuliers, dont les indépendants' },
   },
 ];
@@ -488,8 +488,8 @@ const SOURCES: { site: string; liens: { href: string; nom: string }[] }[] = [
   {
     site: "Fonds d'assurance formation",
     liens: [
-      { href: 'https://communication-agefice.fr/plafonds-financiers-annee-2026/', nom: 'AGEFICE' },
-      { href: 'https://www.fafcea.com/actualites/evolution-criteres-prise-en-charge-formation-2026/', nom: 'FAFCEA' },
+      { href: 'https://communication-agefice.fr/plafonds-financiers-annee-2027/', nom: 'AGEFICE' },
+      { href: 'https://www.fafcea.com/consulter-les-criteres-de-prise-en-charge/', nom: 'FAFCEA' },
       { href: 'https://fifpl.fr/professions-liberales/suis-je-eligible/', nom: 'FIF PL' },
       { href: 'https://www.fafpm.org/', nom: 'FAF PM' },
       { href: 'https://vivea.fr/chef-dentreprise-agricole/nos-criteres-de-prise-en-charge/', nom: 'VIVÉA' },

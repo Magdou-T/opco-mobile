@@ -26,6 +26,7 @@ import {
   resumeDesAlertes,
   sectionsDeLaFiche,
 } from '@/lib/fiche';
+import { anneeDuBareme } from '@/lib/baremes';
 import type { IdSection } from '@/lib/fiche';
 import { CUMUL_ORDRE, dateFr, de, typo } from '@/lib/format';
 import { grapheDePage } from '@/lib/donnees-structurees';
@@ -141,7 +142,7 @@ export default async function OpcoFichePage({
 
           <div className="mt-6 grid gap-8 lg:mt-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,24rem)] lg:items-end lg:gap-14">
             <div>
-              <p className="surtitre apparition">Fiche OPCO · critères 2026</p>
+              <p className="surtitre apparition">Fiche OPCO · critères {anneeDuBareme(opco.slug)}</p>
               <h1 className="apparition mt-4 text-affiche font-bold text-texte [--delai:60ms]">{opco.name}</h1>
               {opco.nom_complet && (
                 <p className="apparition mt-3 max-w-2xl text-chapeau text-texte-doux [--delai:140ms]">{typo(opco.nom_complet)}</p>
@@ -216,7 +217,7 @@ export default async function OpcoFichePage({
             <TitreDeSection
               id="titre-bareme"
               titre="Barème général du plan de développement des compétences (PDC)"
-              chapeau={`Montants publiés par ${opco.name} pour 2026, poste par poste.`}
+              chapeau={`Montants publiés par ${opco.name} pour ${anneeDuBareme(opco.slug)}, poste par poste.`}
             />
             <div className="mt-6 space-y-4">
               <LegendeBareme lignes={[...lignes, ...lignesDesBranches]} />

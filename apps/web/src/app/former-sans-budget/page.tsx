@@ -175,13 +175,12 @@ export default function FormerSansBudgetPage() {
               <strong>Participation forfaitaire</strong> : depuis le 2 avril 2026, le salarié paie
               150 € sur chaque formation CPF,{' '}
               <strong>sauf si l&apos;employeur cofinance la formation par un abondement</strong>.
-              Pour les formations validées depuis le 2 octobre 2026, le projet de loi de finances
-              pour 2027 (article 89) prévoit un complément de participation ; Mon Compte Formation
-              annonce un montant pouvant atteindre 200 €, à régler en 2027. Ce texte n&apos;est pas
-              adopté au 27 novembre 2026 : rejeté par l&apos;Assemblée nationale le 4 novembre, il
-              est en discussion au Sénat depuis le 19 novembre. Les secteurs prioritaires et la
-              plupart des formations cofinancées par un tiers à hauteur d&apos;au moins 150 € en
-              seraient exonérés.
+              Pour les demandes faites depuis le 1er octobre 2026, la loi de finances pour 2027
+              (article 179) ajoute une majoration ; Mon Compte Formation avait annoncé un montant
+              pouvant atteindre 200 €. Le décret qui doit le fixer n&apos;était pas paru au
+              1er janvier 2027. Les formations des secteurs prioritaires et celles qu&apos;un
+              financeur désigné par la loi cofinance au moins à hauteur de la participation en
+              sont exonérées.
             </li>
             <li>
               <strong>Abondements employeur</strong> : versés via le portail des financeurs
@@ -333,7 +332,7 @@ export default function FormerSansBudgetPage() {
           </ul>
         </GuideSection>
 
-        <GuideSection id="disparus" number="06" title="Ce qui n'existe plus en 2026">
+        <GuideSection id="disparus" number="06" title="Ce qui n'existe plus">
           <ul className="list-disc space-y-2 pl-5">
             <li>
               <strong>FNE-Formation</strong>{' '}: aucun nouveau conventionnement depuis 2025 ; les

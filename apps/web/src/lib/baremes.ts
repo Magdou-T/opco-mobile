@@ -41,18 +41,23 @@ export const ANNEE_DES_BAREMES: Readonly<Record<string, number>> = {
   afdas: 2026,
   akto: 2026,
   atlas: 2026,
-  constructys: 2026,
+  constructys: 2027,
   ocapiat: 2026,
   'opco-ep': 2026,
   'opco-mobilites': 2026,
   'opco-sante': 2026,
   opco2i: 2026,
   opcommerce: 2026,
-  uniformation: 2026,
+  uniformation: 2027,
 };
 
 /** Année du référentiel (titre de /baremes-opco/, nom du jeu de données) : la plus récente des barèmes. */
 export const ANNEE_DU_REFERENTIEL: number = Math.max(...Object.values(ANNEE_DES_BAREMES));
+
+/** « 2026 et 2027 » tant que tous les OPCO n'ont pas publié le barème de l'année, « 2027 » ensuite. */
+const PREMIERE_ANNEE_DES_BAREMES = Math.min(...Object.values(ANNEE_DES_BAREMES));
+export const LIBELLE_DES_ANNEES: string =
+  PREMIERE_ANNEE_DES_BAREMES === ANNEE_DU_REFERENTIEL ? `${ANNEE_DU_REFERENTIEL}` : `${PREMIERE_ANNEE_DES_BAREMES} et ${ANNEE_DU_REFERENTIEL}`;
 
 export function anneeDuBareme(slug: string): number {
   return ANNEE_DES_BAREMES[slug];

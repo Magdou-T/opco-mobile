@@ -237,15 +237,15 @@ describe("calcul de l'écran (calculer)", () => {
   });
 
   test("date de référence des aides : le début de formation s'il est futur, sinon la date du jour", () => {
-    // L'aide exceptionnelle à l'apprentissage (PME, niveau 5) prend fin le 31/12/2026.
+    // L'aide exceptionnelle à l'apprentissage (PME, niveau 5) prend fin le 31/12/2027 (prolongée d'un an par le décret n° 2026-1306).
     const id = 'nat-aide-exceptionnelle-apprentissage-pme-niveau5';
     const apprenti = { ...SCENARIOS.apprenti, niveauFormationVise: 5 as const };
     const statut = (debut: string | null, jour: string) =>
       calculer(etat({ ...apprenti, dateDebutFormation: debut }), jour).aidesEvaluees.find((a) => a.id === id);
     assert.notEqual(statut(null, DATE)?.statut, 'non_eligible');
-    const futur = statut('2027-03', DATE);
+    const futur = statut('2028-03', DATE);
     assert.equal(futur?.statut, 'non_eligible');
-    assert.ok(futur?.raisons.some((r) => r.includes('terminé le 31/12/2026')), futur?.raisons.join(' | '));
+    assert.ok(futur?.raisons.some((r) => r.includes('terminé le 31/12/2027')), futur?.raisons.join(' | '));
     // Un début déjà passé ne compte pas : la date du jour fait référence.
     assert.notEqual(statut('2026-01', DATE)?.statut, 'non_eligible');
   });

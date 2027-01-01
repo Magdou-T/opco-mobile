@@ -26,7 +26,8 @@ test('dateDeLaValeur se replie sur la date de l’OPCO, puis sur rien', () => {
   assert.equal(dateDeLaValeur(null, {}), null);
 });
 test('chaque OPCO a une année de barème', () => {
-  for (const o of EMBEDDED_OPCOS) assert.equal(anneeDuBareme(o.slug), 2026);
+  // Constructys a publié ses modalités 2027 le 17/12/2026 ; Uniformation a publié ses critères 2027 le 04/12/2026 ; les neuf autres OPCO gardent leur barème 2026.
+  for (const o of EMBEDDED_OPCOS) assert.equal(anneeDuBareme(o.slug), ['constructys', 'uniformation'].includes(o.slug) ? 2027 : 2026);
   assert.equal(Object.keys(ANNEE_DES_BAREMES).length, EMBEDDED_OPCOS.length);
   assert.equal(enAttenteDuBaremeSuivant('akto', new Date('2026-12-31')), false);
   assert.equal(enAttenteDuBaremeSuivant('akto', new Date('2027-01-02')), true);
@@ -50,7 +51,7 @@ test('chaque case chiffrée a une source', () => {
 test('sept colonnes, chaque ligne a une case par colonne, jamais de texte vide ni « null »', () => {
   assert.equal(COLONNES_COMPARATIF.length, 7);
   for (const l of lignesDuComparatif(EMBEDDED_OPCOS, AUJOURDHUI)) {
-    assert.equal(l.annee, 2026);
+    assert.equal(l.annee, ['constructys', 'uniformation'].includes(l.slug) ? 2027 : 2026);
     assert.equal(l.enAttente, false);
     for (const { cle } of COLONNES_COMPARATIF) {
       const c = l.cases[cle];
@@ -67,7 +68,9 @@ test('Constructys : forfait de 8 % repris dans les frais annexes, avec sa source
   assert.match(c.cases.frais_annexes.date ?? '', /^\d{4}-\d{2}-\d{2}$/);
 });
 test('comparatif : en attente dès 2027', () => {
-  assert.ok(lignesDuComparatif(EMBEDDED_OPCOS, new Date('2027-01-02')).every((l) => l.enAttente));
+  const lignes = lignesDuComparatif(EMBEDDED_OPCOS, new Date('2027-01-02'));
+  assert.ok(lignes.filter((l) => !['constructys', 'uniformation'].includes(l.slug)).every((l) => l.enAttente));
+  assert.ok(lignes.filter((l) => ['constructys', 'uniformation'].includes(l.slug)).every((l) => !l.enAttente));
 });
 test('comparatif : « non publié » seulement pour une valeur non exacte', () => {
   const l = lignesDuComparatif(EMBEDDED_OPCOS, AUJOURDHUI);
@@ -91,18 +94,19 @@ test('comparatif : frais annexes selon la branche ou sans montant fixe', () => {
   assert.match(frais('opco-sante').texte, /^Hébergement/);
 });
 
-test("36 pages de branche, aucune pour l'enveloppe AKTO épuisée", () => {
+test("37 pages de branche, aucune pour l'enveloppe AKTO épuisée", () => {
+  // 37 depuis le 01/01/2027 : coopératives de consommateurs (Opcommerce, IDCC 3205).
   const b = branchesPubliees(EMBEDDED_OPCOS);
-  assert.equal(b.length, 36);
+  assert.equal(b.length, 37);
   assert.ok(!b.some((x) => VARIANTES_SANS_PAGE.includes(x.variante.id)));
   for (const id of VARIANTES_SANS_PAGE) assert.ok(EMBEDDED_OPCOS.some((o) => o.variantes_branche?.some((v) => v.id === id)));
-  assert.equal(new Set(b.map((x) => x.chemin)).size, 36);
+  assert.equal(new Set(b.map((x) => x.chemin)).size, 37);
 });
 test("titre sans numéro d'IDCC, même pour le bâtiment", () => {
   const bat = branchesPubliees(EMBEDDED_OPCOS).find((x) => x.variante.id === 'batiment')!;
   assert.equal(bat.variante.idcc.length > 10, true);
   assert.doesNotMatch(bat.titre, /IDCC|\d{4}\)/);
-  assert.match(bat.titre, /: barème Constructys 2026$/);
+  assert.match(bat.titre, /: barème Constructys 2027$/);
 });
 test('échéances : 5 au 30/11/2026, chez 4 OPCO', () => {
   const e = echeancesPubliees(EMBEDDED_OPCOS);
@@ -110,10 +114,10 @@ test('échéances : 5 au 30/11/2026, chez 4 OPCO', () => {
   assert.equal(e.reduce((n, g) => n + g.alertes.length, 0), 5);
 });
 
-test('CSV : BOM, séparateur point-virgule, 1 + 11 + 36 lignes', () => {
+test('CSV : BOM, séparateur point-virgule, 1 + 11 + 37 lignes', () => {
   const csv = csvDesBaremes(EMBEDDED_OPCOS, new Date('2026-12-01'));
   assert.equal(csv.charCodeAt(0), 0xfeff);
-  assert.equal(csv.trimEnd().split('\r\n').length, 48);
+  assert.equal(csv.trimEnd().split('\r\n').length, 49);
   assert.match(csv.split('\r\n')[0], /^\uFEFFopco;branche;idcc;annee;/);
 });
 /** Lignes du CSV découpées en champs (RFC 4180 : champ entre guillemets doublés ou champ simple). */
@@ -135,7 +139,7 @@ test('CSV, ligne de branche : OPCO EP coiffure à 25 €/h, jamais « Selon bran
   // Le coût intra, que l'OPCO renvoie aux branches et que la branche ne fixe pas : « non publié ».
   assert.equal(coiffure[col('Coût horaire intra-entreprise')], 'non publié');
   const deBranche = lignes.filter((l) => l[col('branche')] !== '');
-  assert.equal(deBranche.length, 36);
+  assert.equal(deBranche.length, 37);
   for (const l of deBranche) assert.ok(!l.join(';').includes('Selon branche'), l.slice(0, 2).join(' '));
   // Les lignes d'OPCO gardent « Selon branche ».
   assert.ok(lignes.some((l) => l[col('branche')] === '' && l.includes('Selon branche')));
@@ -175,7 +179,7 @@ test('CSV : les champs à ; « » ou guillemets sont entre guillemets doublés',
 
 test('année du référentiel : la plus récente des barèmes', () => {
   assert.equal(ANNEE_DU_REFERENTIEL, Math.max(...Object.values(ANNEE_DES_BAREMES)));
-  assert.equal(ANNEE_DU_REFERENTIEL, 2026);
+  assert.equal(ANNEE_DU_REFERENTIEL, 2027);
 });
 test('Dataset sous Licence Ouverte avec le CSV', () => {
   const n = noeudJeuDeDonnees('2026-11-27');
@@ -189,7 +193,7 @@ test('Dataset sous Licence Ouverte avec le CSV', () => {
   assert.equal(n.dateModified, '2026-11-27');
   assert.deepEqual(n.creator, { '@id': ID_EDITEUR });
   assert.equal(n.isAccessibleForFree, true);
-  assert.match(String(n.name), /2026/);
+  assert.match(String(n.name), /2027/);
   // Google demande une description de 50 caractères au moins.
   assert.ok(String(n.description).length >= 50);
 });
@@ -294,12 +298,12 @@ test('exemple : aucun quand la branche ne publie pas de plafond horaire (ou un p
   assert.equal(exempleDeCalcul(BRANCHE('eclat')), null);
   assert.equal(exempleDeCalcul(BRANCHE('commerces-detail-non-alimentaires')), null);
   const avecExemple = branchesPubliees(EMBEDDED_OPCOS).filter((b) => exempleDeCalcul(b) !== null);
-  assert.equal(avecExemple.length, 22);
+  assert.equal(avecExemple.length, 23);
 });
 test("alertes de la page de branche : celles qui la visent et toutes celles de l'OPCO sans code IDCC, quel que soit leur type", () => {
   const types = (id: string) => alertesDeLaPageDeBranche(BRANCHE(id)).map((a) => a.type);
-  assert.deepEqual(types('organismes-de-formation'), ['fonds_epuises', 'dispositif_termine', 'changement_paiement', 'echeance']);
-  assert.deepEqual(types('hcr'), ['dispositif_termine', 'changement_paiement', 'echeance']);
+  assert.deepEqual(types('organismes-de-formation'), ['acces_restreint', 'fonds_epuises', 'dispositif_termine', 'changement_paiement', 'echeance', 'changement_paiement']);
+  assert.deepEqual(types('hcr'), ['acces_restreint', 'dispositif_termine', 'changement_paiement', 'echeance', 'changement_paiement']);
   assert.deepEqual(types('batiment'), ['changement_criteres', 'changement_paiement', 'dispositif_non_confirme']);
   assert.deepEqual(types('sport'), ['acces_restreint']);
   assert.deepEqual(types('optique-lunetterie'), ['acces_restreint', 'echeance', 'echeance']);
@@ -330,11 +334,13 @@ test('journal : la baisse du plafond horaire du Bâtiment (Constructys) après l
   assert.deepEqual(
     lignes.map((l) => [l.dateEffet, l.opco.slug, l.branche?.chemin]),
     [
+      ['2027-01-01', 'constructys', '/opco/constructys/travaux-publics/'],
+      ['2027-01-01', 'constructys', '/opco/constructys/negoce-materiaux/'],
       ['2026-10-21', 'akto', '/opco/akto/hcr/'],
       ['2026-06-01', 'constructys', '/opco/constructys/batiment/'],
     ],
   );
-  const batiment = lignes[1];
+  const batiment = lignes[3];
   assert.equal(batiment.champ, 'Coût horaire inter-entreprises');
   // L'extrait est celui de l'alerte que Constructys publie pour le Bâtiment, mot pour mot.
   const alerte = BRANCHE('batiment').opco.alertes!.find((a) => a.type === 'changement_criteres' && a.idcc.includes('0007'))!;

@@ -96,7 +96,7 @@
   "vae_possible": true,
   "vae_details": "Interprofession : VAE et bilans de compétences plafonnés à 1 500 €. HCR : 2 000 € (certifications de la branche) ou 1 500 € (autres RNCP), pour 24 h d'accompagnement. Organismes de formation : pas de prise en charge.",
   "limite_dossiers_an": "Dans la limite du budget annuel par entreprise fixé par la branche et des fonds disponibles",
-  "specificites": "Règles de prise en charge propres à chaque branche (une vingtaine) | Espace Formation : coûts pédagogiques pris en charge à 100 % pour les moins de 50 salariés, en général sans déduction du budget annuel | Automne 2026 : enveloppe PDC épuisée dans 12 branches (textile hors Espace Formation ; commerces de gros, organismes de formation et restauration rapide, Espace Formation compris ; déchet, autoroutes, quincaillerie, eau, travail du bois, exploitations forestières ; enseignement privé non lucratif et enseignement privé indépendant, relayés par des fonds conventionnels) | Date limite de dépôt des dossiers de formation 2026 : 20 novembre 2026 | FSE+ : dépôts clos depuis le 1er juillet 2026 (actions accordées réalisables jusqu'au 30/11/2026) | Réforme TVA au 1er octobre 2026",
+  "specificites": "Règles de prise en charge propres à chaque branche (une vingtaine) | Espace Formation : coûts pédagogiques pris en charge à 100 % pour les moins de 50 salariés, en général sans déduction du budget annuel | Début 2027 : financement du plan suspendu pour les moins de 50 salariés de 11 branches (déchet, autoroutes, commerces de gros, quincaillerie, enseignement privé non lucratif, entretien et location textile, exploitations forestières et scieries agricoles, organismes de formation, propreté, eau et assainissement, travail mécanique du bois), aucune demande 2027 acceptée tant que les budgets 2027 ne sont pas communiqués ; la page de la restauration rapide affiche aussi une enveloppe épuisée ; enseignement privé indépendant relayé par des fonds conventionnels | Date limite de dépôt des dossiers de formation 2026 : 20 novembre 2026 | FSE+ : dépôts clos depuis le 1er juillet 2026 (actions accordées réalisables jusqu'au 30/11/2026) | Réforme TVA au 1er octobre 2026 | Coûts salariaux, frais annexes et fonction tutorale remboursés hors taxe à partir du 15 janvier 2027",
   "points_cles_maximisation": "Privilégier Espace Formation (100 % des coûts pédagogiques, hors budget annuel dans la plupart des branches) | Vérifier la page « règles de prise en charge » de votre branche et l'état de son enveloppe | Déposer 30 jours avant le démarrage | Organismes de formation : plan conventionnel (10 000 €/an) en relais du PDC épuisé | AFEST : 20 €/h (formateur interne) ou 25 €/h (prestataire)",
   "plafonds_par_taille": [
     {
@@ -643,6 +643,24 @@
   "derniere_verification": "2026-11-27",
   "alertes": [
     {
+      "type": "acces_restreint",
+      "branche": "11 branches : aucune demande 2027 tant que les budgets ne sont pas ouverts",
+      "idcc": [],
+      "source_url": "https://www.akto.fr/breve/entreprises-moins-50-salaries-suspension-financement-formations-pdc/",
+      "extrait": "Aucune demande de prise en charge pour des actions de formation démarrant en 2027 ne peut être accordée ou mise en attente.",
+      "verifie_le": "2027-01-01"
+    },
+    {
+      "type": "fonds_epuises",
+      "branche": "Propreté et services associés (relais du Plan conventionnel)",
+      "idcc": [
+        "3043"
+      ],
+      "source_url": "https://www.akto.fr/regles-de-prise-en-charge-proprete/",
+      "extrait": "Les fonds attribués à votre branche au titre du Plan de Développement des Compétences (PDC) des entreprises de moins de 50 salariés sont épuisés.",
+      "verifie_le": "2027-01-01"
+    },
+    {
       "type": "fonds_epuises",
       "branche": "Organismes de formation",
       "idcc": [
@@ -805,6 +823,14 @@
       "source_url": "https://www.akto.fr/breve/date-limite-depot-dossiers-formation-akto-20-novembre-2026/",
       "extrait": "Pour pouvoir garantir leur traitement avant le 31 décembre 2026*, vos demandes de prise en charge de formation doivent être déposées auprès d’AKTO complètes et conformes au plus tard le 20 novembre 2026.",
       "verifie_le": "2026-11-27"
+    },
+    {
+      "type": "changement_paiement",
+      "branche": "Toutes branches : remboursements hors taxe au 15 janvier 2027",
+      "idcc": [],
+      "source_url": "https://www.akto.fr/regles-de-prise-en-charge-interprofession/",
+      "extrait": "À partir du 15 janvier 2027, les frais ci-dessous seront remboursés hors taxe par AKTO : Coûts salariaux Frais annexes Exercice de la fonction tutorale",
+      "verifie_le": "2027-01-01"
     }
   ]
 }

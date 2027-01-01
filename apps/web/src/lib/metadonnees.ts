@@ -10,7 +10,7 @@
 import type { Metadata } from 'next';
 import { EMBEDDED_OPCOS } from '@opco/core';
 import type { OpcoData } from '@opco/core';
-import { ANNEE_DU_REFERENTIEL, anneeDuBareme, dateDeLaBranche } from './baremes';
+import { ANNEE_DU_REFERENTIEL, LIBELLE_DES_ANNEES, anneeDuBareme, dateDeLaBranche } from './baremes';
 import type { BranchePubliee } from './baremes';
 import { dateFr, de, texteFr, verificationLaPlusRecente } from './format';
 
@@ -60,8 +60,14 @@ export function metadonnees(page: DescriptionDePage): Metadata {
   };
 }
 
+/**
+ * Date de la dernière actualisation d'ensemble du site (AAAA-MM-JJ) : celle qu'annonce la pastille « Site actualisé en… »
+ * (components/site/PastilleActualisation.tsx). À avancer seulement après une revue réelle des guides et des données.
+ */
+export const ACTUALISATION_DU_SITE = '2027-01-01';
+
 /** Date de la dernière revue des guides et des pages par profil. */
-export const REVUE_DES_GUIDES = '2026-11-27';
+export const REVUE_DES_GUIDES = '2027-01-01';
 
 /** Pages fixes du site. */
 export const PAGES = {
@@ -81,28 +87,28 @@ export const PAGES = {
   comprendre: {
     titre: 'Comprendre les OPCO : rôle, rattachement, financements',
     description:
-      "Les 11 opérateurs de compétences, le rattachement par IDCC et ce qu'ils financent en 2026 : plan de développement, alternance, période de reconversion.",
+      "Les 11 opérateurs de compétences, le rattachement par IDCC et ce qu'ils financent en 2027 : plan de développement, alternance, période de reconversion.",
     chemin: '/comprendre-les-opco/',
     modifieLe: REVUE_DES_GUIDES,
   },
   obligations: {
-    titre: 'Obligations formation des entreprises en 2026',
+    titre: 'Obligations formation des entreprises en 2027',
     description:
-      "CUFPA, taxe d'apprentissage, entretien de parcours professionnel, abondement correctif : ce que votre entreprise verse et doit organiser en 2026.",
+      "CUFPA, taxe d'apprentissage, entretien de parcours professionnel, abondement correctif : ce que votre entreprise verse et doit organiser en 2027.",
     chemin: '/obligations/',
     modifieLe: REVUE_DES_GUIDES,
   },
   formerSansBudget: {
     titre: 'Se former sans budget : actions collectives, CPF, FSE+',
     description:
-      "Actions collectives des OPCO, CPF, période de reconversion, FSE+ : les leviers 2026 pour former sans entamer le budget formation de l'entreprise.",
+      "Actions collectives des OPCO, CPF, période de reconversion, FSE+ : les leviers 2027 pour former sans entamer le budget formation de l'entreprise.",
     chemin: '/former-sans-budget/',
     modifieLe: REVUE_DES_GUIDES,
   },
   opco: {
-    titre: 'Les 11 OPCO : fiches et barèmes 2026',
+    titre: `Les 11 OPCO : fiches et barèmes ${LIBELLE_DES_ANNEES}`,
     description:
-      'Fiches des 11 OPCO : secteurs couverts, plafonds de prise en charge 2026, frais annexes, actions collectives, conditions et sources officielles.',
+      'Fiches des 11 OPCO : secteurs couverts, plafonds de prise en charge en vigueur, frais annexes, actions collectives, conditions et sources officielles.',
     chemin: '/opco/',
   },
   baremes: {
@@ -120,14 +126,14 @@ export const PAGES = {
   employeurs: {
     titre: 'Employeur : financer la formation de vos salariés',
     description:
-      "OPCO, plan de développement des compétences, alternance, POEI, Agefiph, Région : les financements 2026 de l'employeur selon la taille de l'entreprise.",
+      "OPCO, plan de développement des compétences, alternance, POEI, Agefiph, Région : les financements 2027 de l'employeur selon la taille de l'entreprise.",
     chemin: '/employeurs/',
     modifieLe: REVUE_DES_GUIDES,
   },
   salaries: {
     titre: 'Salarié : faire financer votre formation',
     description:
-      "CPF, plan de formation de l'employeur, projet de transition professionnelle, période de reconversion, VAE, bilan de compétences : vos droits en 2026.",
+      "CPF, plan de formation de l'employeur, projet de transition professionnelle, période de reconversion, VAE, bilan de compétences : vos droits en 2027.",
     chemin: '/salaries/',
     modifieLe: REVUE_DES_GUIDES,
   },
@@ -139,16 +145,16 @@ export const PAGES = {
     modifieLe: REVUE_DES_GUIDES,
   },
   cpf: {
-    titre: 'CPF 2026 : droits, reste à charge et démarches',
+    titre: 'CPF 2027 : droits, reste à charge et démarches',
     description:
-      'Compte personnel de formation en 2026 : droits acquis chaque année, plafonds, participation forfaitaire, abondements, formations éligibles et démarches.',
+      'Compte personnel de formation en 2027 : droits acquis chaque année, plafonds, participation forfaitaire, abondements, formations éligibles et démarches.',
     chemin: '/cpf/',
     modifieLe: REVUE_DES_GUIDES,
   },
   alternance: {
-    titre: 'Alternance 2026 : coût, aides et prise en charge OPCO',
+    titre: 'Alternance 2027 : coût, aides et prise en charge OPCO',
     description:
-      "Apprentissage et professionnalisation en 2026 : prise en charge par l'OPCO, aide à l'embauche, participation de l'employeur, salaire de l'alternant.",
+      "Apprentissage et professionnalisation en 2027 : prise en charge par l'OPCO, aide à l'embauche, participation de l'employeur, salaire de l'alternant.",
     chemin: '/alternance/',
     modifieLe: REVUE_DES_GUIDES,
   },
@@ -187,8 +193,8 @@ export const PAGES = {
 export function descriptionDeFiche(opco: Pick<OpcoData, 'slug' | 'name' | 'derniere_verification'>): DescriptionDePage {
   const verification = opco.derniere_verification ? `, vérifiés le ${dateFr(opco.derniere_verification)}` : '';
   return {
-    titre: `${opco.name} : barèmes et prise en charge 2026`,
-    description: `Plafonds de prise en charge ${de(opco.name)} en 2026${verification} : coût horaire, budget annuel par taille, frais annexes, branches et sources.`,
+    titre: `${opco.name} : barèmes et prise en charge ${anneeDuBareme(opco.slug)}`,
+    description: `Plafonds de prise en charge ${de(opco.name)} en ${anneeDuBareme(opco.slug)}${verification} : coût horaire, budget annuel par taille, frais annexes, branches et sources.`,
     chemin: `/opco/${opco.slug}/`,
   };
 }

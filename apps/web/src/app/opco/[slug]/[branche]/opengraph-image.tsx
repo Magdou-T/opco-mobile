@@ -4,7 +4,7 @@ import { dateFr, texteFr } from '@/lib/format';
 import { imageDePartage, TAILLE_IMAGE, TYPE_IMAGE } from '@/lib/image-de-partage';
 
 // Image de partage d'une page de branche : son titre et la date de vérification de la branche.
-export const alt = "Barème de prise en charge 2026 d'une branche professionnelle";
+export const alt = "Barème de prise en charge d'une branche professionnelle";
 export const size = TAILLE_IMAGE;
 export const contentType = TYPE_IMAGE;
 // Export statique : l'image est produite une fois, au build, pour les seules branches publiées.

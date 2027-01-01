@@ -365,7 +365,7 @@ describe('barème poste par poste', () => {
     const montants = Object.fromEntries(
       lignesDuBareme(sante, sante.prise_en_charge_salaires_mode, sante.frais_restauration_unite).map((l) => [l.cle, l.montant]),
     );
-    assert.equal(montants.prise_en_charge_salaires, `12,31${NBSP}€/h`);
+    assert.equal(montants.prise_en_charge_salaires, `12,51${NBSP}€/h`);
     assert.equal(montants.frais_hebergement, `150${NBSP}€/nuit`);
     assert.equal(montants.frais_restauration, `22${NBSP}€/repas`);
     assert.equal(montants.budget_annuel_max, `2${FINE}500${NBSP}€/an`);
@@ -672,10 +672,11 @@ describe('alertes', () => {
     assert.deepEqual(
       resumeDesAlertes(opco('akto').alertes ?? []).map((t) => [t.libelle, t.nombre]),
       [
-        // Revue du 27/11/2026 : enveloppe de la restauration rapide épuisée, date limite de dépôt 2026 au 20/11.
-        ['Fonds épuisés', 11],
+        // Revue du 01/01/2027 : propreté épuisée, demandes 2027 suspendues dans 11 branches, remboursement hors taxe au 15 janvier.
+        ['Fonds épuisés', 12],
+        ['Modalités de paiement modifiées', 2],
+        ['Accès restreint', 1],
         ['Dispositif terminé', 1],
-        ['Modalités de paiement modifiées', 1],
         ['Échéance', 1],
       ],
     );
@@ -693,7 +694,7 @@ describe('alertes', () => {
     const parBranche = Object.fromEntries((akto.variantes_branche ?? []).map((v) => [v.id, alertesDeLaBranche(akto.alertes ?? [], v.idcc).length]));
     assert.deepEqual(parBranche, {
       hcr: 0,
-      proprete: 0,
+      proprete: 1,
       'restauration-rapide': 1,
       'prevention-securite': 0,
       'organismes-de-formation': 1,
@@ -713,7 +714,7 @@ describe('plan de la fiche', () => {
       { id: 'bareme', libelle: 'Barème général' },
       { id: 'tailles', libelle: "Selon la taille de l'entreprise" },
       { id: 'branches', libelle: 'Barèmes par branche' },
-      { id: 'alertes', libelle: 'Alertes', compte: 14 },
+      { id: 'alertes', libelle: 'Alertes', compte: 17 },
       { id: 'dispositifs', libelle: 'Financements complémentaires' },
       { id: 'alternance', libelle: 'Alternance, CPF et VAE' },
       { id: 'pratique', libelle: 'En pratique' },
